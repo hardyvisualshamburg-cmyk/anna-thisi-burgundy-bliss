@@ -218,13 +218,17 @@ export default function EnvelopeScene({ playing, onOpen, onReveal }: { playing: 
   </div>;
 }
 function PointerInvalidation() {
-  const { gl, invalidate } = useThree();
+  const { gl, invalidate, pointer } = useThree();
   useEffect(() => {
     const element = gl.domElement.parentElement;
     if (!element) return;
-    const move = () => invalidate();
+    const move = (event: PointerEvent) => {
+      const rect = element.getBoundingClientRect();
+      pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
+      invalidate();
+    };
     element.addEventListener('pointermove', move);
     return () => element.removeEventListener('pointermove', move);
-  }, [gl, invalidate]);
+  }, [gl, invalidate, pointer]);
   return null;
 }
