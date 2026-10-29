@@ -1,24 +1,61 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { Cursor, Intro, useLenis } from "@/components/wedding/fx";
+import {
+  Countdown,
+  Faq,
+  Footer,
+  Gallery,
+  Hero,
+  Location,
+  Nav,
+  Palette,
+  Rsvp,
+  Schedule,
+  Story,
+} from "@/components/wedding/sections";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Anna & Thisi · 04.09.2027 · Wir heiraten" },
+      {
+        name: "description",
+        content: "Anna & Thisi heiraten am 04. September 2027 im Gasthaus Forster am See in Eching. Alle Infos & Zusage.",
+      },
+      { property: "og:title", content: "Anna & Thisi heiraten · 04.09.2027" },
+      { property: "og:description", content: "Gasthaus Forster am See, Eching – Ablauf, Location, Dresscode und Zusage." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [ready, setReady] = useState(false);
+  useLenis();
+  const { scrollYProgress } = useScroll();
+  const bar = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="grain">
+      <Intro onDone={() => setReady(true)} />
+      <Cursor />
+      <motion.div className="fixed inset-x-0 top-0 z-[55] h-[2px] origin-left bg-terracotta" style={{ scaleX: bar }} />
+      <Nav />
+      <main>
+        <Hero ready={ready} />
+        <Countdown />
+        <Story />
+        <Schedule />
+        <Location />
+        <Palette />
+        <Gallery />
+        <Rsvp />
+        <Faq />
+      </main>
+      <Footer />
     </div>
   );
 }
