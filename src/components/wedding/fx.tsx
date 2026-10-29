@@ -168,10 +168,14 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const reduce = useReducedMotion();
   useEffect(() => {
     const t = setTimeout(() => setShow(false), reduce ? 200 : 2600);
-    return () => clearTimeout(t);
+    const t2 = setTimeout(onDone, reduce ? 250 : 3000);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(t2);
+    };
   }, [reduce]);
   return (
-    <AnimatePresence onExitComplete={onDone}>
+    <AnimatePresence>
       {show && (
         <motion.div
           className="fixed inset-0 z-[90] flex items-center justify-center bg-ink text-cream"
