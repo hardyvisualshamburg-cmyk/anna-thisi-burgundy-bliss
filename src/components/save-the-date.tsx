@@ -167,7 +167,7 @@ function Card({ onReplay }: { onReplay: () => void }) {
 
         <motion.div {...item(1.65)} className="mt-7 flex gap-5 text-ink sm:gap-8" aria-label="Countdown">
           {["Tage", "Std", "Min", "Sek"].map((l, i) => (
-            <div key={l} className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between py-[14svh]">
+            <div key={l} className="flex flex-col items-center">
               <span className="font-serif text-2xl tabular-nums sm:text-3xl">{cd ? String(cd[i]).padStart(2, "0") : "––"}</span>
               <span className="text-[9px] uppercase tracking-[0.3em] text-muted-foreground">{l}</span>
             </div>
