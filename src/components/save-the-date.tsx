@@ -4,6 +4,7 @@ import {
   AnimatePresence,
   useMotionValue,
   animate,
+  cubicBezier,
   type MotionValue,
   useSpring,
   useTransform,
@@ -50,7 +51,9 @@ const ANT = [0.45, 0, 0.55, 1] as const;
 
 /* one timeline value t (seconds) drives every part -> zero React re-renders, GPU transforms only */
 function useSeg(t: MV, input: number[], output: number[], ease?: any) {
-  return useTransform(t, input, output, { clamp: true, ease });
+  const toFn = (e: any) => (typeof e === "function" ? e : e === "linear" || !e ? (x: number) => x : cubicBezier(e[0], e[1], e[2], e[3]));
+  const fns = ease === undefined ? undefined : Array.isArray(ease) && typeof ease[0] === "number" ? toFn(ease) : (ease as any[]).map(toFn);
+  return useTransform(t, input, output, { clamp: true, ease: fns });
 }
 
 function SealHalf({ t, side }: { t: MV; side: -1 | 1 }) {
