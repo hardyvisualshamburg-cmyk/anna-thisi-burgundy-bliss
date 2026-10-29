@@ -87,7 +87,7 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
   const flapMaterial = useMemo(() => {
     const m = new THREE.MeshPhysicalMaterial({ color: colors.paper, roughness: 0.72, side: THREE.DoubleSide, bumpMap: maps.grain, bumpScale: 0.009 });
     m.onBeforeCompile = shader => {
-      shader.uniforms.paperAngle = uniforms.angle; shader.uniforms.paperCurl = uniforms.curl;
+      shader.uniforms['paperAngle'] = uniforms.angle; shader.uniforms['paperCurl'] = uniforms.curl;
       shader.vertexShader = `uniform float paperAngle; uniform float paperCurl;\n${shader.vertexShader}`;
       shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', `
         float d = -position.y;
@@ -101,7 +101,7 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
   const cardMaterial = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ map: maps.card, roughness: 0.85, side: THREE.DoubleSide, bumpMap: maps.grain, bumpScale: 0.004 });
     m.onBeforeCompile = shader => {
-      shader.uniforms.cardBend = uniforms.cardBend;
+      shader.uniforms['cardBend'] = uniforms.cardBend;
       shader.vertexShader = `uniform float cardBend;\n${shader.vertexShader}`;
       shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(vec3(0., -cardBend*cos(position.y*1.1)*1.1, 1.));')
         .replace('#include <begin_vertex>', 'vec3 transformed = position; transformed.z += cardBend*sin(position.y*1.1);');
@@ -187,8 +187,9 @@ function PointerInvalidation() {
   useEffect(() => {
     const element = gl.domElement.parentElement;
     if (!element) return;
-    element.addEventListener('pointermove', invalidate);
-    return () => element.removeEventListener('pointermove', invalidate);
+    const move = () => invalidate();
+    element.addEventListener('pointermove', move);
+    return () => element.removeEventListener('pointermove', move);
   }, [gl, invalidate]);
   return null;
 }
