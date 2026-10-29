@@ -120,7 +120,7 @@ function Envelope({ phase, onOpen, reduce }: { phase: Phase; onOpen: () => void;
         aria-label="Umschlag öffnen"
         className="relative block w-[min(84vw,440px)] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-gold"
         style={{ aspectRatio: "1.45", rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}
-        whileTap={phase === "closed" ? { scale: 0.97 } : undefined}
+        whileTap={phase === "closed" ? { scale: 0.97 } : {}}
         animate={phase === "closed" && !reduce ? { y: [0, -8, 0] } : { y: 0 }}
         transition={phase === "closed" ? { duration: 4, repeat: Infinity, ease: "easeInOut" } : { duration: 0.4 }}
       >
