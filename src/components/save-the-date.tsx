@@ -49,8 +49,8 @@ function Seal({ phase }: { phase: Phase }) {
     <motion.div
       className="absolute inset-0"
       style={{ clipPath: side < 0 ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)" }}
-      animate={broken ? { x: side * 26, y: 34, rotate: side * 28, opacity: 0 } : { x: 0, y: 0, rotate: 0, opacity: 1 }}
-      transition={{ duration: 0.8, ease: OUT, delay: broken ? 0.12 : 0 }}
+      animate={broken ? { x: [0, side * 3, side * 34], y: [0, -2, 70], rotate: [0, side * 6, side * 48], opacity: [1, 1, 0] } : { x: 0, y: 0, rotate: 0, opacity: 1 }}
+      transition={broken ? { duration: 0.95, times: [0, 0.22, 1], ease: [0.32, 0, 0.67, 0], delay: 0.28 } : { duration: 0.3 }}
     >
       <div
         className="flex h-full w-full items-center justify-center rounded-full font-script text-2xl text-burgundy/70 shadow-[inset_0_-4px_8px_oklch(0.4_0.1_50/0.5),inset_0_3px_6px_oklch(0.95_0.08_80/0.6),0_6px_14px_-4px_oklch(0.2_0.05_30/0.6)] sm:text-3xl"
@@ -64,8 +64,8 @@ function Seal({ phase }: { phase: Phase }) {
     <motion.div
       className="absolute left-1/2 top-[52%] z-30 h-[19%] w-auto -translate-x-1/2 -translate-y-1/2"
       style={{ aspectRatio: "1" }}
-      animate={broken ? { scale: [1, 1.15, 1] } : { scale: 1 }}
-      transition={{ duration: 0.35 }}
+      animate={broken ? { scale: [1, 0.86, 1.14, 1], rotate: [0, -4, 3, 0] } : { scale: 1, rotate: 0 }}
+      transition={{ duration: 0.5, times: [0, 0.35, 0.7, 1], ease: "easeInOut" }}
     >
       {half(-1)}
       {half(1)}
@@ -106,12 +106,14 @@ function Envelope({ phase, onOpen, reduce }: { phase: Phase; onOpen: () => void;
       style={{ perspective: 1400 }}
       animate={
         phase === "open"
-          ? { y: "60vh", rotate: 6, opacity: 0, transition: { duration: 1.1, ease: EASE } }
+          ? { y: "70vh", rotate: 7, scale: 0.92, opacity: 0, transition: { duration: 1, ease: [0.55, 0, 0.75, 0.2] } }
           : cardUp
-            ? { y: "14%" }
-            : { y: 0 }
+            ? { y: "16%", scaleX: 1, scaleY: 1 }
+            : phase === "seal"
+              ? { y: 4, scaleX: [1, 1.035, 0.99, 1], scaleY: [1, 0.95, 1.02, 1] }
+              : { y: 0, scaleX: 1, scaleY: 1 }
       }
-      transition={{ duration: 1, ease: OUT }}
+      transition={phase === "seal" ? { duration: 0.55, times: [0, 0.35, 0.7, 1], ease: "easeInOut" } : { type: "spring", stiffness: 70, damping: 16, mass: 1 }}
     >
       <motion.button
         type="button"
@@ -133,8 +135,8 @@ function Envelope({ phase, onOpen, reduce }: { phase: Phase; onOpen: () => void;
         {/* card */}
         <motion.div
           className="absolute inset-x-[6%] top-[6%] h-[88%] rounded-sm bg-cream shadow-md"
-          animate={{ y: cardUp ? "-62%" : "0%" }}
-          transition={{ duration: 1.1, ease: OUT }}
+          animate={cardUp ? { y: "-64%", rotate: [0, -1.2, 0.4, 0] } : { y: "0%", rotate: 0 }}
+          transition={{ y: { type: "spring", stiffness: 55, damping: 11, mass: 0.9 }, rotate: { duration: 1.3, ease: "easeInOut" } }}
           style={{ zIndex: cardUp ? 25 : 5 }}
         >
           <div className="flex h-full flex-col items-center justify-center gap-1 text-ink">
@@ -158,7 +160,7 @@ function Envelope({ phase, onOpen, reduce }: { phase: Phase; onOpen: () => void;
           className="absolute inset-x-0 top-0 h-[58%] origin-top"
           style={{ transformStyle: "preserve-3d", zIndex: flapOpen ? 2 : 20 }}
           animate={{ rotateX: flapOpen ? 180 : 0 }}
-          transition={{ duration: 0.9, ease: EASE }}
+          transition={flapOpen ? { type: "spring", stiffness: 60, damping: 9, mass: 0.8 } : { duration: 0.4, ease: EASE }}
         >
           <div
             className="absolute inset-0 bg-teal brightness-[1.18]"
@@ -246,9 +248,9 @@ function Card({ onReplay }: { onReplay: () => void }) {
   return (
     <motion.main
       className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-cream p-3 sm:p-6"
-      initial={{ clipPath: "inset(32% 22% 32% 22% round 8px)" }}
-      animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)" }}
-      transition={{ duration: 1.2, ease: EASE }}
+      initial={{ clipPath: "inset(26% 14% 40% 14% round 4px)", scale: 1.04 }}
+      animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)", scale: 1 }}
+      transition={{ duration: 1.25, ease: [0.83, 0, 0.17, 1] }}
     >
       <div className="relative flex min-h-full w-full max-w-3xl flex-col items-center justify-center border border-terracotta/30 px-5 py-8 text-center outline outline-1 outline-offset-[-10px] outline-terracotta/15 sm:px-10">
         <Sprig className="absolute left-2 top-2 w-14 -scale-x-100 rotate-180 text-sage sm:w-20" delay={0.9} />
@@ -351,9 +353,9 @@ export function SaveTheDate() {
     if (phase !== "closed") return;
     if (reduce) return setPhase("open");
     setPhase("seal");
-    setTimeout(() => setPhase("flap"), 550);
-    setTimeout(() => setPhase("rise"), 1350);
-    setTimeout(() => setPhase("open"), 2450);
+    setTimeout(() => setPhase("flap"), 780);
+    setTimeout(() => setPhase("rise"), 1520);
+    setTimeout(() => setPhase("open"), 2750);
   };
 
   return (
