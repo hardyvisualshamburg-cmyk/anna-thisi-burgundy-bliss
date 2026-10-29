@@ -250,7 +250,7 @@ function Card({ onReplay }: { onReplay: () => void }) {
       animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)" }}
       transition={{ duration: 1.2, ease: EASE }}
     >
-      <div className="relative flex min-h-full w-full max-w-3xl flex-col items-center justify-center border border-terracotta/30 px-5 py-12 text-center outline outline-1 outline-offset-[-10px] outline-terracotta/15 sm:px-10">
+      <div className="relative flex min-h-full w-full max-w-3xl flex-col items-center justify-center border border-terracotta/30 px-5 py-8 text-center outline outline-1 outline-offset-[-10px] outline-terracotta/15 sm:px-10">
         <Sprig className="absolute left-2 top-2 w-14 -scale-x-100 rotate-180 text-sage sm:w-20" delay={0.9} />
         <Sprig className="absolute bottom-2 right-2 w-14 text-sage sm:w-20" delay={1.1} />
 
@@ -263,7 +263,7 @@ function Card({ onReplay }: { onReplay: () => void }) {
             <span key={n} className="block">
               <span className="block overflow-hidden pb-[0.06em]">
                 <motion.span
-                  className="block text-[clamp(3.5rem,17vw,8rem)]"
+                  className="block text-[clamp(3rem,min(17vw,12vh),8rem)]"
                   initial={{ y: "105%" }}
                   animate={{ y: 0 }}
                   transition={{ duration: 1.2, delay: 0.75 + i * 0.25, ease: OUT }}
