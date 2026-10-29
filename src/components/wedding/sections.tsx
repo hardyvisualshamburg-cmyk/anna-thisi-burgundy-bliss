@@ -169,7 +169,7 @@ export function Hero({ ready }: { ready: boolean }) {
           </motion.p>
           <h1 className="font-serif font-light leading-[0.85]">
             {names.map((n, ni) => (
-              <span key={n} className="block overflow-hidden">
+              <span key={n} className="block overflow-hidden pb-[0.08em]">
                 <span className="flex justify-center">
                   {n.split("").map((ch, i) => (
                     <motion.span
@@ -185,7 +185,7 @@ export function Hero({ ready }: { ready: boolean }) {
                 </span>
                 {ni === 0 && (
                   <motion.span
-                    className="-my-4 block font-script text-6xl text-peach md:-my-8 md:text-8xl"
+                    className="-my-2 block font-script text-7xl leading-none text-peach md:-my-4 md:text-9xl"
                     initial={{ opacity: 0, scale: 0.5, rotate: -20 }}
                     animate={ready ? { opacity: 1, scale: 1, rotate: 0 } : {}}
                     transition={{ delay: 0.9, duration: 1.2, ease: EASE_OUT }}
