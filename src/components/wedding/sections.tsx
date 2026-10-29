@@ -352,7 +352,7 @@ export function Story() {
           <span className="hidden text-[10px] uppercase tracking-[0.4em] text-taupe md:block">Scrollen →</span>
         </div>
         <div className="relative flex flex-1 items-center">
-          <motion.div style={{ x }} className="flex w-[400%] gap-0">
+          <motion.div style={{ x }} className="flex w-[400%] shrink-0">
             <div className="flex w-1/4 shrink-0 items-center px-5 md:px-12">
               <p className="max-w-2xl font-serif text-3xl font-light leading-snug md:text-6xl">
                 Zwei Menschen, <em className="text-peach">eine Geschichte</em> – und ganz viele Kapitel, die noch
