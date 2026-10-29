@@ -249,7 +249,7 @@ export function Petals({ count = 14 }: { count?: number }) {
         size: 8 + Math.random() * 14,
         dur: 12 + Math.random() * 14,
         delay: -Math.random() * 20,
-        color: colors[Math.floor(Math.random() * colors.length)],
+        color: colors[Math.floor(Math.random() * colors.length)] ?? "var(--peach)",
         drift: (Math.random() - 0.5) * 200,
       })),
     );

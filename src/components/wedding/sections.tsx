@@ -133,7 +133,7 @@ export function Hero({ ready }: { ready: boolean }) {
       ref={ref}
       className="relative h-[100svh] min-h-[600px]"
       onPointerMove={(e) => onMove(e.clientX, e.clientY)}
-      onTouchMove={(e) => onMove(e.touches[0].clientX, e.touches[0].clientY)}
+      onTouchMove={(e) => onMove(e.touches[0]?.clientX ?? 0, e.touches[0]?.clientY ?? 0)}
     >
       <motion.div
         className="absolute overflow-hidden"
