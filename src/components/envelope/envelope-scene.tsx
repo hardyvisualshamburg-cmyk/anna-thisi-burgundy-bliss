@@ -103,7 +103,7 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
   const uniforms = useMemo(() => ({ angle: { value: 0 }, curl: { value: 0 }, cardBend: { value: 0 } }), []);
   const maps = useMemo(() => textures(colors), [colors]);
   const flapGeometry = useMemo(paperTriangle, []);
-  const wax = useMemo(() => [waxHalf(-1), waxHalf(1)], []);
+  const wax = useMemo(() => [waxHalf(-1), waxHalf(1)] as const, []);
   const pockets = useMemo(() => [
     triangle([-2.2,1.5,0, -2.2,-1.5,0, 0,-0.15,0]),
     triangle([2.2,1.5,0, 0,-0.15,0, 2.2,-1.5,0]),
@@ -195,7 +195,7 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
         <mesh geometry={flapGeometry} material={flapMaterial} customDepthMaterial={flapDepth} position={[0, 1.5, 0.16]} castShadow receiveShadow frustumCulled={false} />
         <group ref={seal} position={[0, -0.18, 0.23]}>
           {[-1, 1].map((side, i) => <group key={side} ref={i === 0 ? leftSeal : rightSeal}>
-            <mesh geometry={wax[i]} castShadow receiveShadow><meshPhysicalMaterial color={colors.wax} roughness={0.3} metalness={0.28} clearcoat={0.5} clearcoatRoughness={0.35} bumpMap={maps.grain} bumpScale={0.018} /></mesh>
+            <mesh geometry={wax[side < 0 ? 0 : 1]} castShadow receiveShadow><meshPhysicalMaterial color={colors.wax} roughness={0.3} metalness={0.28} clearcoat={0.5} clearcoatRoughness={0.35} bumpMap={maps.grain} bumpScale={0.018} /></mesh>
           </group>)}
           <mesh position={[0, 0, 0.052]}><torusGeometry args={[0.235, 0.009, 6, 48]} /><meshStandardMaterial color={colors.wax} metalness={0.5} roughness={0.35} transparent opacity={playing ? 0 : 1} /></mesh>
           <mesh position={[0, 0, 0.058]} visible={!playing}><planeGeometry args={[0.44, 0.44]} /><meshStandardMaterial map={maps.label} transparent roughness={0.6} depthWrite={false} /></mesh>
