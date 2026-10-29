@@ -55,6 +55,14 @@
   --rose: oklch(0.56 0.1 22);
   --burgundy: oklch(0.34 0.11 20);
   --gold: oklch(0.74 0.1 75);
+  --scene-paper: #34666b;
+  --scene-lining: #b86548;
+  --scene-wax: #c49b50;
+  --scene-cream: #f5eee4;
+  --scene-ink: #392c29;
+  --scene-warm: #ffe3bd;
+  --scene-cool: #c1e0df;
+  --envelope-stage: radial-gradient(ellipse at 50% 40%, oklch(0.38 0.1 22), oklch(0.2 0.04 25) 70%);
 
   --background: var(--cream);
   --foreground: var(--ink);

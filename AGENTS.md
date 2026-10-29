@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- The invitation uses a lazy-loaded React Three Fiber scene on a client-rendered index route, because WebGL must not render during SSR.
+- Keep the opening timeline in pure TypeScript and derive every mesh pose from elapsed time; skipped frames must never stall or reorder the reveal.
+- Define WebGL-compatible sRGB palette companions in global CSS, so Three.js materials follow the site's semantic colors.
+- Render the scene on demand when idle, cap pixel density and use shader vertex deformation for paper; this bounds phone rendering work without heavy model downloads.

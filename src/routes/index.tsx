@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SaveTheDate } from "@/components/save-the-date";
 
 export const Route = createFileRoute("/")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Save the Date · Anna & Thisi · 04.09.2027" },
