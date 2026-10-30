@@ -62,6 +62,8 @@
   --scene-ink: #392c29;
   --scene-warm: #ffe3bd;
   --scene-cool: #c1e0df;
+  --scene-table: #7a5a4a;
+  --scene-fog: #2a1a1a;
   --envelope-stage: radial-gradient(ellipse at 50% 40%, oklch(0.38 0.1 22), oklch(0.2 0.04 25) 70%);
 
   --background: var(--cream);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { envelopePose, OPEN_DURATION } from './timeline';
+import { envelopePose, OPEN_DURATION, shardPose } from './timeline';
 
 describe('Real paper opening', () => {
   it('starts with the sealed flap closed', () => {
@@ -12,5 +12,14 @@ describe('Real paper opening', () => {
   it('finishes even when slow rendering skips frames', () => {
     expect(envelopePose(OPEN_DURATION + 0.5).complete).toBe(true);
     expect(envelopePose(OPEN_DURATION + 0.5).fill).toBe(1);
+  });
+});
+describe('Physical wax shards', () => {
+  it('come to rest on a surface instead of floating', () => {
+    for (const side of [-1, 1]) {
+      const a = shardPose(4, side), b = shardPose(4.5, side);
+      expect(a.vz).toBe(0);
+      expect(Math.abs(a.z - b.z)).toBeLessThan(1e-6);
+    }
   });
 });

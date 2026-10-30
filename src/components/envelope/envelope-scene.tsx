@@ -3,13 +3,13 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { Button } from '@/components/ui/button';
-import { envelopePose } from './timeline';
+import { cameraPose, envelopePose, SEAL_BREAK, shardPose } from './timeline';
 
 // RGB companions of the CSS palette: WebGL consumes linear/sRGB colors, not OKLCH.
 function palette() {
   const css = getComputedStyle(document.documentElement);
   const value = (name: string) => css.getPropertyValue(`--scene-${name}`).trim();
-  return { paper: value('paper'), lining: value('lining'), wax: value('wax'), cream: value('cream'), ink: value('ink'), warm: value('warm'), cool: value('cool') };
+  return { paper: value('paper'), lining: value('lining'), wax: value('wax'), cream: value('cream'), ink: value('ink'), warm: value('warm'), cool: value('cool'), table: value('table'), fog: value('fog') };
 }
 type Palette = ReturnType<typeof palette>;
 
@@ -92,16 +92,19 @@ function textures(colors: Palette) {
   };
   drawLabel();
   void document.fonts.ready.then(() => { draw(); drawLabel(); card.needsUpdate = true; });
-  return { grain, card, label };
+  const table = grain.clone(); table.repeat.set(26, 26); table.needsUpdate = true;
+  return { grain, card, label, table };
 }
 
 function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onReveal: () => void; colors: Palette; ready: () => void }) {
   const root = useRef<THREE.Group>(null), body = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), seal = useRef<THREE.Group>(null);
   const leftSeal = useRef<THREE.Group>(null), rightSeal = useRef<THREE.Group>(null);
   const start = useRef<number | null>(null), finished = useRef(false), first = useRef(true), slow = useRef(0);
-  const { viewport, invalidate, setDpr, pointer } = useThree();
-  const uniforms = useMemo(() => ({ angle: { value: 0 }, curl: { value: 0 }, cardBend: { value: 0 } }), []);
+  const { size, camera, invalidate, setDpr, pointer } = useThree();
+  const offset = useRef({ x: 0, y: 0 });
+  const uniforms = useMemo(() => ({ angle: { value: 0 }, curl: { value: 0 }, drape: { value: 0 }, cardBend: { value: 0 } }), []);
   const maps = useMemo(() => textures(colors), [colors]);
+  const fogScale = Math.max(1, 0.86 / (size.width / size.height));
   const flapGeometry = useMemo(paperTriangle, []);
   const wax = useMemo(() => [waxHalf(-1), waxHalf(1)] as const, []);
   const pockets = useMemo(() => [
@@ -112,14 +115,14 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
   const flapMaterial = useMemo(() => {
     const m = new THREE.MeshPhysicalMaterial({ color: colors.paper, roughness: 0.72, side: THREE.DoubleSide, bumpMap: maps.grain, bumpScale: 0.009 });
     m.onBeforeCompile = shader => {
-      shader.uniforms['paperAngle'] = uniforms.angle; shader.uniforms['paperCurl'] = uniforms.curl;
-      shader.vertexShader = `uniform float paperAngle; uniform float paperCurl;\n${shader.vertexShader}`;
+      shader.uniforms['paperAngle'] = uniforms.angle; shader.uniforms['paperCurl'] = uniforms.curl; shader.uniforms['paperDrape'] = uniforms.drape;
+      shader.vertexShader = `uniform float paperAngle; uniform float paperCurl; uniform float paperDrape;\n${shader.vertexShader}`;
       shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', `
         float d = -position.y;
         float a = paperAngle + paperCurl * sin(d / 1.76 * 3.14159265);
         float da = paperCurl * cos(d / 1.76 * 3.14159265) * 3.14159265 / 1.76;
         vec3 objectNormal = normalize(vec3(0., sin(a) + d*cos(a)*da, cos(a)-d*sin(a)*da));
-      `).replace('#include <begin_vertex>', `vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a));`);
+      `).replace('#include <begin_vertex>', `vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*smoothstep(0., 0.35, d)*0.255);`);
     };
     return m;
   }, [colors, maps, uniforms]);
@@ -136,9 +139,9 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
   const flapDepth = useMemo(() => {
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
     m.onBeforeCompile = shader => {
-      shader.uniforms['paperAngle'] = uniforms.angle; shader.uniforms['paperCurl'] = uniforms.curl;
-      shader.vertexShader = `uniform float paperAngle; uniform float paperCurl;\n${shader.vertexShader}`;
-      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'float d = -position.y; float a = paperAngle + paperCurl*sin(d/1.76*3.14159265); vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a));');
+      shader.uniforms['paperAngle'] = uniforms.angle; shader.uniforms['paperCurl'] = uniforms.curl; shader.uniforms['paperDrape'] = uniforms.drape;
+      shader.vertexShader = `uniform float paperAngle; uniform float paperCurl; uniform float paperDrape;\n${shader.vertexShader}`;
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'float d = -position.y; float a = paperAngle + paperCurl*sin(d/1.76*3.14159265); vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*smoothstep(0., 0.35, d)*0.255);');
     };
     return m;
   }, [uniforms]);
@@ -146,7 +149,7 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
     if (playing) { start.current = performance.now(); invalidate(); }
   }, [playing, invalidate]);
   useEffect(() => () => {
-    maps.grain.dispose(); maps.card.dispose(); maps.label.dispose(); flapMaterial.dispose(); flapDepth.dispose(); cardMaterial.dispose(); flapGeometry.dispose(); pockets.forEach(g => g.dispose()); wax.forEach(g => g.dispose());
+    maps.grain.dispose(); maps.card.dispose(); maps.label.dispose(); maps.table.dispose(); flapMaterial.dispose(); flapDepth.dispose(); cardMaterial.dispose(); flapGeometry.dispose(); pockets.forEach(g => g.dispose()); wax.forEach(g => g.dispose());
   }, [maps, flapMaterial, flapDepth, cardMaterial, flapGeometry, pockets, wax]);
 
   useFrame((_, delta) => {
@@ -155,38 +158,40 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
     const p = envelopePose(t);
     const r = root.current, b = body.current, c = card.current, s = seal.current;
     if (!r || !b || !c || !s) return;
-    const targetX = playing ? p.press * -0.09 : -0.065 - pointer.y * 0.075;
-    const targetY = playing ? 0 : -0.055 + pointer.x * 0.12;
-    const damping = 1 - Math.exp(-9 * Math.min(delta, 0.05));
-    r.rotation.x += (targetX - r.rotation.x) * damping;
-    r.rotation.y += (targetY - r.rotation.y) * damping;
-    b.position.y = p.envelopeY; b.rotation.z = p.fill * -0.11;
-    r.scale.setScalar(Math.min(1, viewport.width / 5.15, viewport.height / 6.4));
-    uniforms.angle.value = p.flap; uniforms.curl.value = p.curl;
+    const cam = cameraPose(t, size.width / size.height);
+    const k = 1 - Math.exp(-6 * Math.min(delta, 0.05));
+    const o = offset.current, ox = playing ? 0 : pointer.x * 0.55, oy = playing ? 0 : pointer.y * 0.35;
+    o.x += (ox - o.x) * k; o.y += (oy - o.y) * k;
+    camera.position.set(cam.position[0] + o.x * cam.distanceFactor, cam.position[1] + o.y * cam.distanceFactor, cam.position[2]);
+    camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
+    b.position.z = -p.press * 0.03;
+    uniforms.angle.value = p.flap; uniforms.curl.value = p.curl; uniforms.drape.value = p.drape;
     uniforms.cardBend.value = Math.sin(p.lift * Math.PI) * 0.17 * (1 - p.fill);
-    c.position.set(0, p.cardY, 0.025 + Math.max(0, p.lift - 0.95) * 5 + p.fill * 1.5);
-    c.scale.setScalar(p.cardScale); c.rotation.z = Math.sin(p.lift * Math.PI) * -0.025;
-    s.scale.setScalar(1 - p.press * 0.08); s.visible = p.sealRelease < 1;
+    c.position.set(0, 2.9 * p.lift, 0.025 + p.fill * 2.4 + Math.sin(p.lift * Math.PI) * 0.04);
+    c.scale.setScalar(1 + p.fill * 0.12); c.rotation.z = Math.sin(p.lift * Math.PI) * -0.03 * (1 - p.fill);
+    s.scale.setScalar(1 - p.press * 0.08);
     [leftSeal.current, rightSeal.current].forEach((half, i) => {
       if (!half) return;
-      const sign = i === 0 ? -1 : 1;
-      half.position.set(sign * p.sealRelease * 0.42, -p.sealRelease * p.sealRelease * 2.1, p.sealRelease * 0.7);
-      half.rotation.set(p.sealRelease * 1.7, sign * p.sealRelease * 1.4, sign * p.sealRelease * 0.6);
+      const sh = shardPose(playing ? t - SEAL_BREAK : 0, i === 0 ? -1 : 1);
+      half.position.set(sh.x, sh.y, sh.z); half.rotation.set(sh.rx, sh.ry, sh.rz);
     });
     if (playing && delta > 0.05 && ++slow.current === 12) setDpr(0.8);
     if (p.complete && !finished.current) { finished.current = true; onReveal(); }
-    if ((playing && !finished.current) || Math.abs(r.rotation.x - targetX) + Math.abs(r.rotation.y - targetY) > 0.0005) invalidate();
+    if ((playing && !finished.current) || Math.abs(o.x - ox) + Math.abs(o.y - oy) > 0.0005) invalidate();
   });
 
   return <>
-    <ambientLight intensity={0.85} />
-    <directionalLight position={[-3, 5, 6]} intensity={3} color={colors.warm} castShadow shadow-mapSize={[512, 512]} shadow-bias={-0.0005} shadow-normalBias={0.008} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={6} shadow-camera-bottom={-6} />
-    <directionalLight position={[4, -1, 3]} intensity={0.8} color={colors.cool} />
+    <color attach="background" args={[colors.fog]} />
+    <fog attach="fog" args={[colors.fog, 7 * fogScale, 19 * fogScale]} />
+    <ambientLight intensity={0.45} />
+    <spotLight position={[-3, 9, 4]} angle={0.6} penumbra={0.85} decay={0} intensity={3.4} color={colors.warm} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.01} />
+    <directionalLight position={[5, 3, -2]} intensity={0.7} color={colors.cool} />
     <Environment resolution={64} frames={1}>
-      <Lightformer intensity={2} position={[-3, 4, 5]} scale={[4, 6, 1]} color={colors.warm} />
-      <Lightformer intensity={1} position={[4, 0, 3]} scale={[2, 5, 1]} color={colors.cool} />
+      <Lightformer intensity={2} position={[-3, 5, 4]} scale={[4, 6, 1]} color={colors.warm} />
+      <Lightformer intensity={1} position={[4, 2, -3]} scale={[2, 5, 1]} color={colors.cool} />
     </Environment>
-    <group ref={root} position={[0, -0.2, 0]}>
+    <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[60, 60]} /><meshStandardMaterial color={colors.table} roughness={0.95} map={maps.table} bumpMap={maps.table} bumpScale={0.02} /></mesh>
+    <group ref={root} position={[0, 0.11, 0]} rotation-x={-Math.PI / 2}>
       <mesh ref={card} material={cardMaterial} castShadow receiveShadow><planeGeometry args={[4.02, 2.7, 14, 24]} /></mesh>
       <group ref={body}>
         <mesh position={[0, 0, -0.08]} receiveShadow><boxGeometry args={[4.4, 3, 0.055]} /><meshStandardMaterial color={colors.paper} roughness={0.85} bumpMap={maps.grain} bumpScale={0.012} /></mesh>
@@ -210,7 +215,7 @@ export default function EnvelopeScene({ playing, onOpen, onReveal }: { playing: 
   const [isReady, setReady] = useState(false);
   useEffect(() => { setColors(palette()); }, []);
   return <div className="absolute inset-0" data-scene-ready={isReady ? '' : undefined}>
-    {colors && <Canvas shadows frameloop="demand" dpr={[0.8, 1.5]} camera={{ position: [0, 0, 8.5], fov: 40, near: 0.1, far: 30 }} gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }} onPointerMove={() => {}}>
+    {colors && <Canvas shadows frameloop="demand" dpr={[0.8, 1.5]} camera={{ position: [0, 0, 8.5], fov: 40, near: 0.1, far: 30 }} gl={{ alpha: false, antialias: true, powerPreference: 'low-power' }} onPointerMove={() => {}}>
       <Scene playing={playing} onReveal={onReveal} colors={colors} ready={() => setReady(true)} />
       <PointerInvalidation />
     </Canvas>}
