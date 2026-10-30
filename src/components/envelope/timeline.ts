@@ -64,8 +64,8 @@ const lerp3 = (a: Vec3, b: Vec3, k: number): Vec3 => [a[0] + (b[0] - a[0]) * k, 
 
 export function cameraPose(t: number, aspect: number) {
   const blends = [smooth(0, 0.9, t), smooth(0.7, 2.1, t), smooth(1.7, 3.3, t), smooth(3.0, OPEN_DURATION, t)];
-  let [pos, tgt] = KEYS[0];
-  blends.forEach((k, i) => { pos = lerp3(pos, KEYS[i + 1][0], k); tgt = lerp3(tgt, KEYS[i + 1][1], k); });
+  let [pos, tgt] = KEYS[0]!;
+  blends.forEach((k, i) => { const key = KEYS[i + 1]!; pos = lerp3(pos, key[0], k); tgt = lerp3(tgt, key[1], k); });
   const f = Math.max(1, 0.86 / aspect); // pull back on portrait screens so the envelope fits
   return { position: lerp3(tgt, pos, f), target: tgt, distanceFactor: f };
 }
