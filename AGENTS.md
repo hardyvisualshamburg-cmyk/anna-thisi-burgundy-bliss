@@ -13,3 +13,4 @@
 - Keep the opening timeline in pure TypeScript and derive every mesh pose from elapsed time; skipped frames must never stall or reorder the reveal.
 - Define WebGL-compatible sRGB palette companions in global CSS, so Three.js materials follow the site's semantic colors.
 - Render the scene on demand when idle, cap pixel density and use shader vertex deformation for paper; this bounds phone rendering work without heavy model downloads.
+- The envelope lies on a 3D table and a timeline-driven camera rig frames each beat; wax shards use fixed-step physics in timeline.ts so results are deterministic regardless of frame rate.
