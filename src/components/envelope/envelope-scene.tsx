@@ -4,6 +4,7 @@ import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { Button } from '@/components/ui/button';
 import { cameraPose, envelopePose, SEAL_BREAK, shardPose } from './timeline';
+import { cardMaps, paperMaps, waxMaps, woodMaps } from './paper-textures';
 
 // RGB companions of the CSS palette: WebGL consumes linear/sRGB colors, not OKLCH.
 function palette() {
@@ -21,8 +22,9 @@ function paperTriangle() {
     const v = row / n;
     for (let col = 0; col <= n; col++) {
       const u = col / n;
-      pos.push((u - 0.5) * 4.4 * (1 - v), -v * 1.76, 0);
-      uv.push(u, v);
+      const x = (u - 0.5) * 4.4 * (1 - v), y = -v * 1.76;
+      pos.push(x, y, 0);
+      uv.push(x / 2, y / 2); // world-scaled UVs: one paper tile = 2 units
     }
   }
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
@@ -38,6 +40,9 @@ function paperTriangle() {
 function triangle(points: number[]) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  const uv: number[] = [];
+  for (let i = 0; i < points.length; i += 3) uv.push(points[i]! / 2, points[i + 1]! / 2);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.computeVertexNormals(); return g;
 }
 
@@ -53,67 +58,51 @@ function waxHalf(side: number) {
   g.computeVertexNormals(); return g;
 }
 
-function textures(colors: Palette) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
-      const v = 180 + ((x * 71 + y * 127 + x * y * 13) % 65);
-      ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(x, y, 1, 1);
-    }
-  }
-  const grain = new THREE.CanvasTexture(canvas);
-  grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(5, 4);
-  const cardCanvas = document.createElement('canvas');
-  cardCanvas.width = 1024; cardCanvas.height = 700;
-  const c = cardCanvas.getContext('2d');
-  const draw = () => {
-    if (!c) return;
-    c.fillStyle = colors.cream; c.fillRect(0, 0, 1024, 700);
-    c.strokeStyle = colors.lining; c.lineWidth = 1.5; c.strokeRect(24, 24, 976, 652);
-    c.textAlign = 'center'; c.fillStyle = colors.lining;
-    c.font = '24px Jost'; c.fillText('SAVE THE DATE', 512, 180);
-    c.fillStyle = colors.ink; c.font = '100px Pinyon Script'; c.fillText('Anna & Thisi', 512, 365);
-    c.font = '40px Cormorant Garamond'; c.fillText('04 · 09 · 2027', 512, 470);
-  };
-  draw();
-  const card = new THREE.CanvasTexture(cardCanvas); card.colorSpace = THREE.SRGBColorSpace;
-  const sealCanvas = document.createElement('canvas'); sealCanvas.width = sealCanvas.height = 256;
-  const sealCtx = sealCanvas.getContext('2d');
-  const label = new THREE.CanvasTexture(sealCanvas); label.colorSpace = THREE.SRGBColorSpace;
-  const drawLabel = () => {
-    if (!sealCtx) return;
-    sealCtx.clearRect(0, 0, 256, 256);
-    sealCtx.textAlign = 'center'; sealCtx.textBaseline = 'middle'; sealCtx.font = '92px Pinyon Script';
-    sealCtx.fillStyle = colors.cream; sealCtx.fillText('A&T', 128, 133);
-    sealCtx.fillStyle = colors.ink; sealCtx.fillText('A&T', 128, 130);
-    label.needsUpdate = true;
-  };
-  drawLabel();
-  void document.fonts.ready.then(() => { draw(); drawLabel(); card.needsUpdate = true; });
-  const table = grain.clone(); table.repeat.set(26, 26); table.needsUpdate = true;
-  return { grain, card, label, table };
+function scaleUV<T extends THREE.BufferGeometry>(g: T, sx: number, sy: number) {
+  const uv = g.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy);
+  return g;
+}
+
+function textures(colors: Palette, aniso: number) {
+  const paper = paperMaps(aniso), wood = woodMaps(aniso), wax = waxMaps(aniso), card = cardMaps(colors, aniso);
+  Object.values(wood).forEach(t => t.repeat.set(12, 12));
+  void document.fonts.ready.then(() => { card.draw(); wax.draw(); });
+  const all = [...Object.values(paper), ...Object.values(wood), wax.capAlbedo, wax.capNormal, wax.sideNormal, wax.fractureNormal, card.albedo, card.normal, card.orm];
+  return { paper, wood, wax, card, dispose: () => all.forEach(t => t.dispose()) };
 }
 
 function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onReveal: () => void; colors: Palette; ready: () => void }) {
   const root = useRef<THREE.Group>(null), body = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), seal = useRef<THREE.Group>(null);
   const leftSeal = useRef<THREE.Group>(null), rightSeal = useRef<THREE.Group>(null);
   const start = useRef<number | null>(null), finished = useRef(false), first = useRef(true), slow = useRef(0);
-  const { size, camera, invalidate, setDpr, pointer } = useThree();
+  const { size, camera, invalidate, setDpr, pointer, gl } = useThree();
   const offset = useRef({ x: 0, y: 0 });
   const uniforms = useMemo(() => ({ angle: { value: 0 }, curl: { value: 0 }, drape: { value: 0 }, cardBend: { value: 0 } }), []);
-  const maps = useMemo(() => textures(colors), [colors]);
+  const maps = useMemo(() => textures(colors, Math.min(8, gl.capabilities.getMaxAnisotropy())), [colors, gl]);
   const fogScale = Math.max(1, 0.86 / (size.width / size.height));
   const flapGeometry = useMemo(paperTriangle, []);
   const wax = useMemo(() => [waxHalf(-1), waxHalf(1)] as const, []);
+  const shells = useMemo(() => ({ box: scaleUV(new THREE.BoxGeometry(4.4, 3, 0.055), 2.2, 1.5), lining: scaleUV(new THREE.PlaneGeometry(4.3, 2.9), 2.15, 1.45) }), []);
+  const paperProps = useMemo(() => ({ map: maps.paper.albedo, normalMap: maps.paper.normal, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: maps.paper.rough, roughness: 1, sheen: 0.25, sheenRoughness: 0.8, sheenColor: new THREE.Color(colors.warm) }), [maps, colors]);
+  const mats = useMemo(() => {
+    const waxBase = { color: colors.wax, metalness: 0.25, clearcoat: 0.55, clearcoatRoughness: 0.4 };
+    return {
+      paper: new THREE.MeshPhysicalMaterial({ ...paperProps, color: colors.paper, side: THREE.DoubleSide }),
+      lining: new THREE.MeshPhysicalMaterial({ ...paperProps, color: colors.lining }),
+      cap: new THREE.MeshPhysicalMaterial({ ...waxBase, map: maps.wax.capAlbedo, normalMap: maps.wax.capNormal, roughness: 0.32 }),
+      waxSide: new THREE.MeshPhysicalMaterial({ ...waxBase, normalMap: maps.wax.sideNormal, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.38, side: THREE.DoubleSide }),
+      fracture: new THREE.MeshPhysicalMaterial({ ...waxBase, normalMap: maps.wax.fractureNormal, roughness: 0.6, clearcoat: 0, side: THREE.DoubleSide }),
+      table: new THREE.MeshStandardMaterial({ color: colors.table, map: maps.wood.albedo, normalMap: maps.wood.normal, normalScale: new THREE.Vector2(0.8, 0.8), roughnessMap: maps.wood.rough, roughness: 1 }),
+    };
+  }, [colors, maps, paperProps]);
   const pockets = useMemo(() => [
     triangle([-2.2,1.5,0, -2.2,-1.5,0, 0,-0.15,0]),
     triangle([2.2,1.5,0, 0,-0.15,0, 2.2,-1.5,0]),
     triangle([-2.2,-1.5,0, 2.2,-1.5,0, 0,0.06,0]),
   ], []);
   const flapMaterial = useMemo(() => {
-    const m = new THREE.MeshPhysicalMaterial({ color: colors.paper, roughness: 0.72, side: THREE.DoubleSide, bumpMap: maps.grain, bumpScale: 0.009 });
+    const m = new THREE.MeshPhysicalMaterial({ ...paperProps, color: colors.paper, side: THREE.DoubleSide });
     m.onBeforeCompile = shader => {
       shader.uniforms['paperAngle'] = uniforms.angle; shader.uniforms['paperCurl'] = uniforms.curl; shader.uniforms['paperDrape'] = uniforms.drape;
       shader.vertexShader = `uniform float paperAngle; uniform float paperCurl; uniform float paperDrape;\n${shader.vertexShader}`;
@@ -125,9 +114,9 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
       `).replace('#include <begin_vertex>', `vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*smoothstep(0., 0.35, d)*0.255);`);
     };
     return m;
-  }, [colors, maps, uniforms]);
+  }, [colors, paperProps, uniforms]);
   const cardMaterial = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ map: maps.card, roughness: 0.85, side: THREE.DoubleSide, bumpMap: maps.grain, bumpScale: 0.004 });
+    const m = new THREE.MeshStandardMaterial({ map: maps.card.albedo, normalMap: maps.card.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughnessMap: maps.card.orm, metalnessMap: maps.card.orm, roughness: 1, metalness: 1, side: THREE.DoubleSide });
     m.onBeforeCompile = shader => {
       shader.uniforms['cardBend'] = uniforms.cardBend;
       shader.vertexShader = `uniform float cardBend;\n${shader.vertexShader}`;
@@ -149,8 +138,9 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
     if (playing) { start.current = performance.now(); invalidate(); }
   }, [playing, invalidate]);
   useEffect(() => () => {
-    maps.grain.dispose(); maps.card.dispose(); maps.label.dispose(); maps.table.dispose(); flapMaterial.dispose(); flapDepth.dispose(); cardMaterial.dispose(); flapGeometry.dispose(); pockets.forEach(g => g.dispose()); wax.forEach(g => g.dispose());
-  }, [maps, flapMaterial, flapDepth, cardMaterial, flapGeometry, pockets, wax]);
+    maps.dispose(); flapMaterial.dispose(); flapDepth.dispose(); cardMaterial.dispose(); flapGeometry.dispose(); pockets.forEach(g => g.dispose()); wax.forEach(g => g.dispose());
+    Object.values(mats).forEach(m => m.dispose()); shells.box.dispose(); shells.lining.dispose();
+  }, [maps, mats, shells, flapMaterial, flapDepth, cardMaterial, flapGeometry, pockets, wax]);
 
   useFrame((_, delta) => {
     if (first.current) { first.current = false; requestAnimationFrame(ready); }
@@ -183,27 +173,26 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
   return <>
     <color attach="background" args={[colors.fog]} />
     <fog attach="fog" args={[colors.fog, 7 * fogScale, 19 * fogScale]} />
-    <ambientLight intensity={0.45} />
-    <spotLight position={[-3, 9, 4]} angle={0.6} penumbra={0.85} decay={0} intensity={3.4} color={colors.warm} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.01} />
+    <ambientLight intensity={0.32} />
+    <spotLight position={[-4.5, 7.5, 3.5]} angle={0.6} penumbra={0.85} decay={0} intensity={3.4} color={colors.warm} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.01} />
     <directionalLight position={[5, 3, -2]} intensity={0.7} color={colors.cool} />
     <Environment resolution={64} frames={1}>
       <Lightformer intensity={2} position={[-3, 5, 4]} scale={[4, 6, 1]} color={colors.warm} />
       <Lightformer intensity={1} position={[4, 2, -3]} scale={[2, 5, 1]} color={colors.cool} />
     </Environment>
-    <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[60, 60]} /><meshStandardMaterial color={colors.table} roughness={0.95} map={maps.table} bumpMap={maps.table} bumpScale={0.02} /></mesh>
+    <mesh rotation-x={-Math.PI / 2} receiveShadow material={mats.table}><planeGeometry args={[60, 60]} /></mesh>
     <group ref={root} position={[0, 0.11, 0]} rotation-x={-Math.PI / 2}>
       <mesh ref={card} material={cardMaterial} castShadow receiveShadow><planeGeometry args={[4.02, 2.7, 14, 24]} /></mesh>
       <group ref={body}>
-        <mesh position={[0, 0, -0.08]} receiveShadow><boxGeometry args={[4.4, 3, 0.055]} /><meshStandardMaterial color={colors.paper} roughness={0.85} bumpMap={maps.grain} bumpScale={0.012} /></mesh>
-        <mesh position={[0, 0, -0.049]} receiveShadow><planeGeometry args={[4.3, 2.9]} /><meshStandardMaterial color={colors.lining} roughness={0.9} /></mesh>
-        {pockets.map((geometry, i) => <mesh key={i} geometry={geometry} position={[0, 0, 0.09 + i * 0.008]} castShadow receiveShadow><meshStandardMaterial color={colors.paper} roughness={0.8} side={THREE.DoubleSide} bumpMap={maps.grain} bumpScale={0.012} /></mesh>)}
+        <mesh geometry={shells.box} material={mats.paper} position={[0, 0, -0.08]} receiveShadow />
+        <mesh geometry={shells.lining} material={mats.lining} position={[0, 0, -0.049]} receiveShadow />
+        {pockets.map((geometry, i) => <mesh key={i} geometry={geometry} material={mats.paper} position={[0, 0, 0.09 + i * 0.008]} castShadow receiveShadow />)}
         <mesh geometry={flapGeometry} material={flapMaterial} customDepthMaterial={flapDepth} position={[0, 1.5, 0.16]} castShadow receiveShadow frustumCulled={false} />
         <group ref={seal} position={[0, -0.18, 0.23]}>
           {[-1, 1].map((side, i) => <group key={side} ref={i === 0 ? leftSeal : rightSeal}>
-            <mesh geometry={wax[side < 0 ? 0 : 1]} castShadow receiveShadow><meshPhysicalMaterial color={colors.wax} roughness={0.3} metalness={0.28} clearcoat={0.5} clearcoatRoughness={0.35} bumpMap={maps.grain} bumpScale={0.018} /></mesh>
+            <mesh geometry={wax[side < 0 ? 0 : 1]} material={[mats.waxSide, mats.cap, mats.waxSide]} castShadow receiveShadow />
+            <mesh material={mats.fracture} rotation-y={Math.PI / 2}><planeGeometry args={[0.09, 0.64]} /></mesh>
           </group>)}
-          <mesh position={[0, 0, 0.052]}><torusGeometry args={[0.235, 0.009, 6, 48]} /><meshStandardMaterial color={colors.wax} metalness={0.5} roughness={0.35} transparent opacity={playing ? 0 : 1} /></mesh>
-          <mesh position={[0, 0, 0.058]} visible={!playing}><planeGeometry args={[0.44, 0.44]} /><meshStandardMaterial map={maps.label} transparent roughness={0.6} depthWrite={false} /></mesh>
         </group>
       </group>
     </group>
