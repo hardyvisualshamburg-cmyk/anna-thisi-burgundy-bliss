@@ -15,3 +15,4 @@
 - Render the scene on demand when idle, cap pixel density and use shader vertex deformation for paper; this bounds phone rendering work without heavy model downloads.
 - The envelope lies on a 3D table and a timeline-driven camera rig frames each beat; wax shards use fixed-step physics in timeline.ts so results are deterministic regardless of frame rate.
 - Scene surface detail (paper fibres, cotton card with letterpress/foil, wood, stamped wax) comes from seeded procedural canvas maps in paper-textures.ts; this keeps realism without image downloads and stays deterministic.
+- Dev builds read window.__envT (seconds) to freeze the opening timeline for screenshot checks of single beats.

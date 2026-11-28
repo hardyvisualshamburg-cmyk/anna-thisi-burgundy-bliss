@@ -72,13 +72,16 @@ function textures(colors: Palette, aniso: number) {
   return { paper, wood, wax, card, dispose: () => all.forEach(t => t.dispose()) };
 }
 
+// Paper layers sit flush, bottom to top, so no gaps show and nothing intersects.
+const LINING_Z = -0.051, CARD_Z = -0.046, POCKET_Z = -0.04, FLAP_Z = -0.026, SEAL_Z = FLAP_Z + 0.047;
+
 function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onReveal: () => void; colors: Palette; ready: () => void }) {
   const root = useRef<THREE.Group>(null), body = useRef<THREE.Group>(null), card = useRef<THREE.Mesh>(null), seal = useRef<THREE.Group>(null);
   const leftSeal = useRef<THREE.Group>(null), rightSeal = useRef<THREE.Group>(null);
   const start = useRef<number | null>(null), finished = useRef(false), first = useRef(true), slow = useRef(0);
   const { size, camera, invalidate, setDpr, pointer, gl } = useThree();
   const offset = useRef({ x: 0, y: 0 });
-  const uniforms = useMemo(() => ({ angle: { value: 0 }, curl: { value: 0 }, drape: { value: 0 }, cardBend: { value: 0 } }), []);
+  const uniforms = useMemo(() => ({ angle: { value: 0 }, curl: { value: 0 }, drape: { value: 0 }, cardBend: { value: 0 }, cardShift: { value: 0 } }), []);
   const maps = useMemo(() => textures(colors, Math.min(8, gl.capabilities.getMaxAnisotropy())), [colors, gl]);
   const fogScale = Math.max(1, 0.86 / (size.width / size.height));
   const flapGeometry = useMemo(paperTriangle, []);
@@ -111,17 +114,17 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
         float a = paperAngle + paperCurl * sin(d / 1.76 * 3.14159265);
         float da = paperCurl * cos(d / 1.76 * 3.14159265) * 3.14159265 / 1.76;
         vec3 objectNormal = normalize(vec3(0., sin(a) + d*cos(a)*da, cos(a)-d*sin(a)*da));
-      `).replace('#include <begin_vertex>', `vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*smoothstep(0., 0.35, d)*0.255);`);
+      `).replace('#include <begin_vertex>', `vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*smoothstep(0., 0.35, d)*0.08);`);
     };
     return m;
   }, [colors, paperProps, uniforms]);
   const cardMaterial = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ map: maps.card.albedo, normalMap: maps.card.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughnessMap: maps.card.orm, metalnessMap: maps.card.orm, roughness: 1, metalness: 1, side: THREE.DoubleSide });
     m.onBeforeCompile = shader => {
-      shader.uniforms['cardBend'] = uniforms.cardBend;
-      shader.vertexShader = `uniform float cardBend;\n${shader.vertexShader}`;
-      shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(vec3(0., -cardBend*cos(position.y*1.1)*1.1, 1.));')
-        .replace('#include <begin_vertex>', 'vec3 transformed = position; transformed.z += cardBend*sin(position.y*1.1);');
+      shader.uniforms['cardBend'] = uniforms.cardBend; shader.uniforms['cardShift'] = uniforms.cardShift;
+      shader.vertexShader = `uniform float cardBend; uniform float cardShift;\n${shader.vertexShader}`;
+      shader.vertexShader = shader.vertexShader.replace('#include <beginnormal_vertex>', 'float outY = max(0., position.y + cardShift - 1.5); vec3 objectNormal = normalize(vec3(0., -2.*cardBend*outY, 1.));')
+        .replace('#include <begin_vertex>', 'vec3 transformed = position; transformed.z += cardBend*outY*outY;');
     };
     return m;
   }, [maps, uniforms]);
@@ -130,7 +133,7 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
     m.onBeforeCompile = shader => {
       shader.uniforms['paperAngle'] = uniforms.angle; shader.uniforms['paperCurl'] = uniforms.curl; shader.uniforms['paperDrape'] = uniforms.drape;
       shader.vertexShader = `uniform float paperAngle; uniform float paperCurl; uniform float paperDrape;\n${shader.vertexShader}`;
-      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'float d = -position.y; float a = paperAngle + paperCurl*sin(d/1.76*3.14159265); vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*smoothstep(0., 0.35, d)*0.255);');
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'float d = -position.y; float a = paperAngle + paperCurl*sin(d/1.76*3.14159265); vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*smoothstep(0., 0.35, d)*0.08);');
     };
     return m;
   }, [uniforms]);
@@ -144,7 +147,9 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
 
   useFrame((_, delta) => {
     if (first.current) { first.current = false; requestAnimationFrame(ready); }
-    const t = start.current === null ? 0 : (performance.now() - start.current) / 1000;
+    // Dev-only: window.__envT freezes the timeline at a given second for screenshot checks.
+    const frozen = import.meta.env.DEV ? (window as { __envT?: number }).__envT : undefined;
+    const t = frozen ?? (start.current === null ? 0 : (performance.now() - start.current) / 1000);
     const p = envelopePose(t);
     const r = root.current, b = body.current, c = card.current, s = seal.current;
     if (!r || !b || !c || !s) return;
@@ -156,18 +161,20 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
     camera.lookAt(cam.target[0], cam.target[1], cam.target[2]);
     b.position.z = -p.press * 0.03;
     uniforms.angle.value = p.flap; uniforms.curl.value = p.curl; uniforms.drape.value = p.drape;
-    uniforms.cardBend.value = Math.sin(p.lift * Math.PI) * 0.17 * (1 - p.fill);
-    c.position.set(0, 2.9 * p.lift, 0.025 + p.fill * 2.4 + Math.sin(p.lift * Math.PI) * 0.04);
-    c.scale.setScalar(1 + p.fill * 0.12); c.rotation.z = Math.sin(p.lift * Math.PI) * -0.03 * (1 - p.fill);
+    // Card stays flat and below the pockets while inside; only the part already out of the envelope may curve.
+    uniforms.cardShift.value = 2.9 * p.lift;
+    uniforms.cardBend.value = Math.sin(p.lift * Math.PI) * 0.05 * (1 - p.fill);
+    c.position.set(0, 2.9 * p.lift, CARD_Z + p.fill * 2.4);
+    c.scale.setScalar(1 + p.fill * 0.12); c.rotation.z = 0;
     s.scale.setScalar(1 - p.press * 0.08);
     [leftSeal.current, rightSeal.current].forEach((half, i) => {
       if (!half) return;
-      const sh = shardPose(playing ? t - SEAL_BREAK : 0, i === 0 ? -1 : 1);
+      const sh = shardPose(playing || frozen !== undefined ? t - SEAL_BREAK : 0, i === 0 ? -1 : 1);
       half.position.set(sh.x, sh.y, sh.z); half.rotation.set(sh.rx, sh.ry, sh.rz);
     });
     if (playing && delta > 0.05 && ++slow.current === 12) setDpr(0.8);
     if (p.complete && !finished.current) { finished.current = true; onReveal(); }
-    if ((playing && !finished.current) || Math.abs(o.x - ox) + Math.abs(o.y - oy) > 0.0005) invalidate();
+    if (frozen !== undefined || (playing && !finished.current) || Math.abs(o.x - ox) + Math.abs(o.y - oy) > 0.0005) invalidate();
   });
 
   return <>
@@ -185,10 +192,10 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
       <mesh ref={card} material={cardMaterial} castShadow receiveShadow><planeGeometry args={[4.02, 2.7, 14, 24]} /></mesh>
       <group ref={body}>
         <mesh geometry={shells.box} material={mats.paper} position={[0, 0, -0.08]} receiveShadow />
-        <mesh geometry={shells.lining} material={mats.lining} position={[0, 0, -0.049]} receiveShadow />
-        {pockets.map((geometry, i) => <mesh key={i} geometry={geometry} material={mats.paper} position={[0, 0, 0.09 + i * 0.008]} castShadow receiveShadow />)}
-        <mesh geometry={flapGeometry} material={flapMaterial} customDepthMaterial={flapDepth} position={[0, 1.5, 0.16]} castShadow receiveShadow frustumCulled={false} />
-        <group ref={seal} position={[0, -0.18, 0.23]}>
+        <mesh geometry={shells.lining} material={mats.lining} position={[0, 0, LINING_Z]} receiveShadow />
+        {pockets.map((geometry, i) => <mesh key={i} geometry={geometry} material={mats.paper} position={[0, 0, POCKET_Z + i * 0.004]} castShadow receiveShadow />)}
+        <mesh geometry={flapGeometry} material={flapMaterial} customDepthMaterial={flapDepth} position={[0, 1.5, FLAP_Z]} castShadow receiveShadow frustumCulled={false} />
+        <group ref={seal} position={[0, -0.18, SEAL_Z]}>
           {[-1, 1].map((side, i) => <group key={side} ref={i === 0 ? leftSeal : rightSeal}>
             <mesh geometry={wax[side < 0 ? 0 : 1]} material={[mats.waxSide, mats.cap, mats.waxSide]} castShadow receiveShadow />
             <mesh material={mats.fracture} rotation-y={Math.PI / 2}><planeGeometry args={[0.09, 0.64]} /></mesh>

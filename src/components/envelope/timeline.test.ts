@@ -14,6 +14,12 @@ describe('Real paper opening', () => {
     expect(envelopePose(OPEN_DURATION + 0.5).fill).toBe(1);
   });
 });
+describe('No paper intersections', () => {
+  it('only slides the card out after the flap lies flat on the table', () => {
+    expect(envelopePose(2.25).drape).toBe(1);
+    expect(envelopePose(2.25).lift).toBe(0);
+  });
+});
 describe('Physical wax shards', () => {
   it('come to rest on a surface instead of floating', () => {
     for (const side of [-1, 1]) {
