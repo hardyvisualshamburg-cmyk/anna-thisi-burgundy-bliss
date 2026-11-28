@@ -135,7 +135,7 @@ export function waxMaps(aniso: number) {
     lx.fillStyle = '#000'; lx.fillRect(0, 0, S, S);
     lx.translate(S / 2, S / 2); lx.rotate(-Math.PI / 2); // cylinder cap UVs are rotated a quarter turn
     lx.textAlign = 'center'; lx.textBaseline = 'middle'; lx.fillStyle = '#fff';
-    lx.font = `${Math.round(S * 0.34)}px "Pinyon Script", cursive`; lx.fillText('A&T', 0, S * 0.03);
+    lx.font = `${Math.round(S * 0.34)}px "Pinyon Script", cursive`; lx.fillText('A&M', 0, S * 0.03);
     const small = canvas(S / 8, S / 8), sx = ctx2d(small);
     sx.drawImage(letters, 0, 0, S / 8, S / 8);
     const soft = canvas(S, S), so = ctx2d(soft);
@@ -175,8 +175,8 @@ export function cardMaps(colors: CardColors, aniso: number) {
     c.textAlign = 'center';
     c.strokeStyle = fill.label; c.lineWidth = 1.5; c.strokeRect(24 + dx, 24 + dy, 976, H - 48);
     c.fillStyle = fill.label; c.font = '24px Jost, sans-serif'; c.fillText('S A V E   T H E   D A T E', 512 + dx, 180 + dy);
-    c.fillStyle = fill.names; c.font = '108px "Pinyon Script", cursive'; c.fillText('Anna & Thisi', 512 + dx, 368 + dy);
-    c.fillStyle = fill.date; c.font = '42px "Cormorant Garamond", serif'; c.fillText('04 · 09 · 2027', 512 + dx, 474 + dy);
+    c.fillStyle = fill.names; c.font = '84px "Pinyon Script", cursive'; c.fillText('Anna-Lena & Matthias', 512 + dx, 368 + dy);
+    c.fillStyle = fill.date; c.font = '42px "Cormorant Garamond", serif'; c.fillText('25 · 06 · 2027', 512 + dx, 474 + dy);
   };
   const draw = () => {
     const a = ctx2d(albedoCanvas);

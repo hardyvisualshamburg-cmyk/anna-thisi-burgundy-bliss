@@ -5,10 +5,10 @@ export const Route = createFileRoute("/")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Save the Date · Anna & Thisi · 04.09.2027" },
-      { name: "description", content: "Anna & Thisi heiraten am 04. September 2027 im Gasthaus Forster am See, Eching. Öffne deinen Umschlag." },
-      { property: "og:title", content: "Save the Date · Anna & Thisi" },
-      { property: "og:description", content: "04.09.2027 · Gasthaus Forster am See, Eching" },
+      { title: "Save the Date · Anna-Lena & Matthias · 25.06.2027" },
+      { name: "description", content: "Anna-Lena & Matthias haben sich verlobt – merkt euch den 25. Juni 2027, Standesamt Nandlstadt. Öffne deinen Umschlag." },
+      { property: "og:title", content: "Save the Date · Anna-Lena & Matthias" },
+      { property: "og:description", content: "25.06.2027 · Standesamt Nandlstadt" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

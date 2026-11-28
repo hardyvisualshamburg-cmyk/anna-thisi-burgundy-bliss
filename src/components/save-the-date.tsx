@@ -1,5 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import storyMet from "@/assets/story-met.jpg";
+import storyTogether from "@/assets/story-together.jpg";
+import storyRing from "@/assets/story-ring.jpg";
 const EnvelopeScene = lazy(() => import("./envelope/envelope-scene"));
 import {
   motion,
@@ -9,7 +12,7 @@ import {
 } from "motion/react";
 
 const OUT = [0.16, 1, 0.3, 1] as const;
-const WEDDING = new Date("2027-09-04T14:00:00+02:00");
+const WEDDING = new Date("2027-06-25T11:00:00+02:00");
 
 type Phase = "closed" | "opening" | "open";
 
@@ -90,23 +93,51 @@ const ICS = `data:text/calendar;charset=utf-8,${encodeURIComponent(
   [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//AnnaThisi//DE",
+    "PRODID:-//AnnaLenaMatthias//DE",
     "BEGIN:VEVENT",
-    "UID:anna-thisi-20270904",
-    "DTSTART;VALUE=DATE:20270904",
-    "DTEND;VALUE=DATE:20270905",
-    "SUMMARY:Hochzeit Anna & Thisi",
-    "LOCATION:Gasthaus Forster am See\\, Stauseestraße 1\\, 84174 Eching",
+    "UID:annalena-matthias-20270625",
+    "DTSTART;VALUE=DATE:20270625",
+    "DTEND;VALUE=DATE:20270626",
+    "SUMMARY:Anna-Lena & Matthias · Standesamt",
+    "LOCATION:Standesamt Nandlstadt\\, 85405 Nandlstadt",
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n"),
 )}`;
 
+const STORY = [
+  { src: storyMet, label: "Wie alles begann" },
+  { src: storyTogether, label: "Unsere Sommer am See" },
+  { src: storyRing, label: "Sie hat Ja gesagt" },
+];
+
+function Story() {
+  return (
+    <div className="mt-9 flex items-start justify-center" aria-label="Unsere Geschichte">
+      {STORY.map((p, i) => (
+        <motion.figure
+          key={p.label}
+          className="-mx-2 w-[min(28vw,9.5rem)] bg-white p-1.5 pb-0 shadow-[0_10px_24px_-12px_rgb(60_30_20/0.45)] sm:-mx-1"
+          initial={{ opacity: 0, y: 30, rotate: 0, filter: "blur(5px)" }}
+          animate={{ opacity: 1, y: i === 1 ? -6 : 4, rotate: [-6, 2, 5][i] ?? 0, filter: "blur(0px)" }}
+          whileHover={{ y: -12, rotate: 0, scale: 1.06, zIndex: 2 }}
+          whileTap={{ scale: 1.08, rotate: 0, zIndex: 2 }}
+          transition={{ type: "spring", stiffness: 120, damping: 16, delay: 1.9 + i * 0.12 }}
+          style={{ zIndex: i === 1 ? 1 : 0 }}
+        >
+          <img src={p.src} alt={p.label} width={768} height={896} loading="lazy" className="aspect-[6/7] w-full object-cover" />
+          <figcaption className="py-1.5 px-0.5 font-script text-[11px] leading-tight text-ink/80 sm:text-base">{p.label}</figcaption>
+        </motion.figure>
+      ))}
+    </div>
+  );
+}
+
 function Card({ onReplay }: { onReplay: () => void }) {
   const cd = useCountdown();
   const item = (delay: number) => ({
-    initial: { opacity: 0, y: 18 },
-    animate: { opacity: 1, y: 0 },
+    initial: { opacity: 0, y: 18, filter: "blur(4px)" },
+    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
     transition: { duration: 1, delay, ease: OUT },
   });
   return (
@@ -129,17 +160,17 @@ function Card({ onReplay }: { onReplay: () => void }) {
         <Sprig className="absolute bottom-2 right-2 w-14 text-sage sm:w-20" delay={1.1} />
 
         <motion.p {...item(0.6)} className="text-[10px] uppercase tracking-[0.6em] text-terracotta sm:text-xs">
-          Save the Date
+          Wir haben uns verlobt
         </motion.p>
 
         <h1 className="mt-6 font-serif font-light leading-[0.9] text-ink">
-          {["Anna", "Thisi"].map((n, i) => (
+          {["Anna-Lena", "Matthias"].map((n, i) => (
             <span key={n} className="block">
               <span className="block overflow-hidden pb-[0.06em]">
                 <motion.span
-                  className="block text-[clamp(3rem,min(17vw,12vh),8rem)]"
-                  initial={{ y: "105%" }}
-                  animate={{ y: 0 }}
+                  className="block text-[clamp(2.6rem,min(13vw,10vh),6.5rem)]"
+                  initial={{ y: "105%", filter: "blur(3px)" }}
+                  animate={{ y: 0, filter: "blur(0px)" }}
                   transition={{ duration: 1.2, delay: 0.75 + i * 0.25, ease: OUT }}
                 >
                   {n}
@@ -160,17 +191,17 @@ function Card({ onReplay }: { onReplay: () => void }) {
         </h1>
 
         <motion.div {...item(1.35)} className="mt-8 flex items-center gap-4 text-ink sm:gap-6">
-          <span className="font-serif text-[clamp(2.5rem,10vw,4.5rem)] font-light leading-none">04</span>
+          <span className="font-serif text-[clamp(2.5rem,10vw,4.5rem)] font-light leading-none">25</span>
           <span className="flex flex-col items-center border-x border-terracotta/40 px-4 sm:px-6">
-            <span className="text-[10px] uppercase tracking-[0.4em] text-terracotta sm:text-xs">September</span>
-            <span className="font-script text-2xl text-sage sm:text-3xl">Samstag</span>
+            <span className="text-[10px] uppercase tracking-[0.4em] text-terracotta sm:text-xs">Juni</span>
+            <span className="font-script text-2xl text-sage sm:text-3xl">Freitag</span>
           </span>
           <span className="font-serif text-[clamp(2.5rem,10vw,4.5rem)] font-light leading-none">27</span>
         </motion.div>
 
         <motion.p {...item(1.5)} className="mt-6 font-serif text-lg italic text-ink/80 sm:text-xl">
-          Gasthaus Forster am See
-          <span className="block text-sm not-italic tracking-wide text-muted-foreground">Stauseestraße 1 · 84174 Eching</span>
+          Standesamt Nandlstadt
+          <span className="block text-sm not-italic tracking-wide text-muted-foreground">85405 Nandlstadt</span>
         </motion.p>
 
         <motion.div {...item(1.65)} className="mt-7 flex gap-5 text-ink sm:gap-8" aria-label="Countdown">
@@ -185,13 +216,13 @@ function Card({ onReplay }: { onReplay: () => void }) {
         <motion.div {...item(1.8)} className="mt-8 flex flex-wrap justify-center gap-3">
           <a
             href={ICS}
-            download="anna-thisi-hochzeit.ics"
+            download="anna-lena-matthias.ics"
             className="rounded-full bg-teal px-6 py-3 text-[10px] uppercase tracking-[0.3em] text-cream transition-colors hover:bg-terracotta sm:text-xs"
           >
             In den Kalender
           </a>
           <a
-            href="https://www.google.com/maps/dir/?api=1&destination=Gasthaus+Forster+am+See,+Stauseestra%C3%9Fe+1,+84174+Eching"
+            href="https://www.google.com/maps/dir/?api=1&destination=Standesamt+Nandlstadt,+85405+Nandlstadt"
             target="_blank"
             rel="noreferrer"
             className="rounded-full border border-teal/40 px-6 py-3 text-[10px] uppercase tracking-[0.3em] text-teal transition-colors hover:border-terracotta hover:text-terracotta sm:text-xs"
@@ -200,10 +231,12 @@ function Card({ onReplay }: { onReplay: () => void }) {
           </a>
         </motion.div>
 
-        <motion.p {...item(2)} className="mt-8 font-script text-2xl text-terracotta/90 sm:text-3xl">
+        <Story />
+
+        <motion.p {...item(2.3)} className="mt-8 font-script text-2xl text-terracotta/90 sm:text-3xl">
           Einladung folgt
         </motion.p>
-        <motion.div {...item(2.2)}>
+        <motion.div {...item(2.45)}>
         <Button variant="link"
           onClick={onReplay}
           className="mt-4 text-[9px] uppercase tracking-[0.35em] text-muted-foreground underline-offset-4 hover:underline"
@@ -242,7 +275,7 @@ export function SaveTheDate() {
         />
 
         {phase !== "open" && (
-          reduce ? <Button variant="ghost" onClick={open} aria-label="Umschlag öffnen" className="absolute z-10 font-script text-4xl text-peach">Anna & Thisi</Button> :
+          reduce ? <Button variant="ghost" onClick={open} aria-label="Umschlag öffnen" className="absolute z-10 font-script text-4xl text-peach">Anna-Lena & Matthias</Button> :
           <Suspense fallback={null}><EnvelopeScene playing={phase === "opening"} onOpen={open} onReveal={() => setPhase("open")} /></Suspense>
         )}
         <AnimatePresence>
