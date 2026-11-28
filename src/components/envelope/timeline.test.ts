@@ -19,6 +19,10 @@ describe('No paper intersections', () => {
     expect(envelopePose(2.25).drape).toBe(1);
     expect(envelopePose(2.25).lift).toBe(0);
   });
+  it('only lifts the card off the table once it has fully left the envelope', () => {
+    expect(envelopePose(3.6).lift).toBe(1);
+    expect(envelopePose(3.6).fill).toBe(0);
+  });
 });
 describe('Physical wax shards', () => {
   it('come to rest on a surface instead of floating', () => {

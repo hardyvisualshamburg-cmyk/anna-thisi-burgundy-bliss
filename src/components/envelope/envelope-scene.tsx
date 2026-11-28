@@ -114,7 +114,7 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
         float a = paperAngle + paperCurl * sin(d / 1.76 * 3.14159265);
         float da = paperCurl * cos(d / 1.76 * 3.14159265) * 3.14159265 / 1.76;
         vec3 objectNormal = normalize(vec3(0., sin(a) + d*cos(a)*da, cos(a)-d*sin(a)*da));
-      `).replace('#include <begin_vertex>', `vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*smoothstep(0., 0.35, d)*0.08);`);
+      `).replace('#include <begin_vertex>', `vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*(0.026 + smoothstep(0., 0.35, d)*0.054));`);
     };
     return m;
   }, [colors, paperProps, uniforms]);
@@ -133,7 +133,7 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
     m.onBeforeCompile = shader => {
       shader.uniforms['paperAngle'] = uniforms.angle; shader.uniforms['paperCurl'] = uniforms.curl; shader.uniforms['paperDrape'] = uniforms.drape;
       shader.vertexShader = `uniform float paperAngle; uniform float paperCurl; uniform float paperDrape;\n${shader.vertexShader}`;
-      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'float d = -position.y; float a = paperAngle + paperCurl*sin(d/1.76*3.14159265); vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*smoothstep(0., 0.35, d)*0.08);');
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'float d = -position.y; float a = paperAngle + paperCurl*sin(d/1.76*3.14159265); vec3 transformed = vec3(position.x, -d*cos(a), d*sin(a) - paperDrape*(0.026 + smoothstep(0., 0.35, d)*0.054));');
     };
     return m;
   }, [uniforms]);

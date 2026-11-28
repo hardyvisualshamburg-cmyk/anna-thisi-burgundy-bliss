@@ -11,7 +11,7 @@ export function envelopePose(t: number) {
   const press = Math.sin(Math.PI * smooth(0, 0.65, t));
   const unfold = smooth(0.6, 2.05, t);
   const lift = smooth(2.25, 3.6, t);
-  const fill = smooth(3.5, OPEN_DURATION, t);
+  const fill = smooth(3.6, OPEN_DURATION, t);
   // Damped spring after the flap lands: paper overshoots and settles.
   const settle = t > 2.05 ? Math.sin((t - 2.05) * 9) * Math.exp(-(t - 2.05) * 5) * 0.045 : 0;
   return {
