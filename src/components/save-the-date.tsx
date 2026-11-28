@@ -176,12 +176,12 @@ function Card({ onReplay }: { onReplay: () => void }) {
   });
   return (
     <motion.main
-      className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-cream p-3 sm:p-6"
+      className="fixed inset-0 z-40 overflow-y-auto bg-cream p-3 sm:p-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.45, ease: OUT }}
     >
-      <div className="relative flex min-h-full w-full max-w-3xl flex-col items-center justify-center border border-terracotta/30 px-5 py-8 text-center outline outline-1 outline-offset-[-10px] outline-terracotta/15 sm:px-10">
+      <div className="relative mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center border border-terracotta/30 px-5 py-8 text-center outline outline-1 outline-offset-[-10px] outline-terracotta/15 sm:px-10">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.14] mix-blend-multiply"
