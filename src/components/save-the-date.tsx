@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import storyMet from "@/assets/story-met.jpg";
-import storyTogether from "@/assets/story-together.jpg";
+import pubPhoto from "@/assets/matthias_kneipe.jpg.asset.json";
+import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
 import storyRing from "@/assets/story-ring.jpg";
 const EnvelopeScene = lazy(() => import("./envelope/envelope-scene"));
 import {
@@ -106,8 +106,8 @@ const ICS = `data:text/calendar;charset=utf-8,${encodeURIComponent(
 )}`;
 
 const STORY = [
-  { src: storyMet, label: "Wie alles begann" },
-  { src: storyTogether, label: "Unsere Sommer am See" },
+  { src: pubPhoto.url, label: "Matthias in seinem Element" },
+  { src: selfiePhoto.url, label: "Ganz der Romantiker" },
   { src: storyRing, label: "Sie hat Ja gesagt" },
 ];
 
