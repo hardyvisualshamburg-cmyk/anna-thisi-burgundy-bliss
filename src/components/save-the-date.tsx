@@ -16,28 +16,54 @@ const WEDDING = new Date("2027-06-25T11:00:00+02:00");
 
 type Phase = "closed" | "opening" | "open";
 
-/* Olive sprig, drawn stroke by stroke */
+/* Slender olive sprig: tapering stem, paired lance leaves, drawn in */
+const SPRIG_LEAVES = (() => {
+  const pt = (t: number): [number, number] => {
+    const u = 1 - t;
+    return [u * u * u * 12 + 3 * u * u * t * 30 + 3 * u * t * t * 58 + t * t * t * 82, u * u * u * 96 + 3 * u * u * t * 70 + 3 * u * t * t * 40 + t * t * t * 10];
+  };
+  const out: { d: string; o: number }[] = [];
+  for (let i = 0; i < 7; i++) {
+    const t = 0.16 + i * 0.12;
+    const [x, y] = pt(t);
+    const [x2, y2] = pt(t + 0.01);
+    const ang = Math.atan2(y2 - y, x2 - x);
+    const len = 15 - i * 1.3;
+    const w = 3.2 - i * 0.2;
+    for (const side of i === 6 ? [0] : [1, -1]) {
+      const a = ang + side * 0.75;
+      const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+      const nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+      const mx = (x + ex) / 2, my = (y + ey) / 2;
+      out.push({ d: `M${x.toFixed(1)} ${y.toFixed(1)} Q${(mx + nx).toFixed(1)} ${(my + ny).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} Q${(mx - nx).toFixed(1)} ${(my - ny).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}Z`, o: i });
+    }
+  }
+  return out;
+})();
+
 function Sprig({ className, delay = 0, draw = true }: { className?: string; delay?: number; draw?: boolean }) {
-  const leaves = [
-    "M20 92 C 34 84, 46 70, 60 50",
-    "M30 80 C 22 74, 18 66, 20 58 C 28 62, 32 70, 30 80Z",
-    "M38 70 C 46 70, 54 66, 58 60 C 50 58, 42 62, 38 70Z",
-    "M44 62 C 38 56, 36 48, 38 40 C 45 45, 47 53, 44 62Z",
-    "M52 54 C 60 54, 68 50, 72 44 C 64 42, 56 46, 52 54Z",
-    "M56 50 C 54 42, 56 34, 62 28 C 64 36, 62 44, 56 50Z",
-  ];
   return (
     <svg viewBox="0 0 90 100" className={className} fill="none" aria-hidden>
-      {leaves.map((d, i) => (
+      <motion.path
+        d="M12 96 C 30 70, 58 40, 82 10"
+        stroke="currentColor"
+        strokeWidth={0.7}
+        strokeLinecap="round"
+        initial={draw ? { pathLength: 0 } : false}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 1.4, delay, ease: OUT }}
+      />
+      {SPRIG_LEAVES.map((l, i) => (
         <motion.path
           key={i}
-          d={d}
+          d={l.d}
+          fill="currentColor"
+          fillOpacity={0.18}
           stroke="currentColor"
-          strokeWidth={1}
-          strokeLinecap="round"
+          strokeWidth={0.6}
           initial={draw ? { pathLength: 0, opacity: 0 } : false}
           animate={{ pathLength: 1, opacity: 1 }}
-          transition={{ duration: 1.2, delay: delay + i * 0.12, ease: OUT }}
+          transition={{ duration: 0.9, delay: delay + 0.3 + l.o * 0.1, ease: OUT }}
         />
       ))}
     </svg>
@@ -112,23 +138,31 @@ const STORY = [
 ];
 
 function Story() {
+  const pose = [
+    { rotate: -7, x: 10, y: 14, scale: 0.9 },
+    { rotate: 0, x: 0, y: 0, scale: 1 },
+    { rotate: 7, x: -10, y: 14, scale: 0.9 },
+  ];
   return (
-    <div className="mt-9 flex items-start justify-center" aria-label="Unsere Geschichte">
-      {STORY.map((p, i) => (
-        <motion.figure
-          key={p.label}
-          className="-mx-2 w-[min(28vw,9.5rem)] bg-white p-1.5 pb-0 shadow-[0_10px_24px_-12px_rgb(60_30_20/0.45)] sm:-mx-1"
-          initial={{ opacity: 0, y: 30, rotate: 0, filter: "blur(5px)" }}
-          animate={{ opacity: 1, y: i === 1 ? -6 : 4, rotate: [-6, 2, 5][i] ?? 0, filter: "blur(0px)" }}
-          whileHover={{ y: -12, rotate: 0, scale: 1.06, zIndex: 2 }}
-          whileTap={{ scale: 1.08, rotate: 0, zIndex: 2 }}
-          transition={{ type: "spring", stiffness: 120, damping: 16, delay: 1.9 + i * 0.12 }}
-          style={{ zIndex: i === 1 ? 1 : 0 }}
-        >
-          <img src={p.src} alt={p.label} width={768} height={896} loading="lazy" className="aspect-[6/7] w-full object-cover" />
-          <figcaption className="py-1.5 px-0.5 font-script text-[11px] leading-tight text-ink/80 sm:text-base">{p.label}</figcaption>
-        </motion.figure>
-      ))}
+    <div className="mt-10 flex items-start justify-center" aria-label="Unsere Geschichte">
+      {STORY.map((p, i) => {
+        const ps = pose[i] ?? pose[1]!;
+        return (
+          <motion.figure
+            key={p.label}
+            className="w-[min(30vw,10rem)] shrink-0 rounded-[2px] bg-cream p-1.5 pb-0 sm:p-2 sm:pb-0 shadow-[0_1px_2px_rgb(60_30_20/0.18),0_14px_30px_-14px_rgb(60_30_20/0.5)] ring-1 ring-ink/5"
+            initial={{ opacity: 0, y: 34, rotate: 0, filter: "blur(4px)" }}
+            animate={{ opacity: 1, ...ps, filter: "blur(0px)" }}
+            whileHover={{ y: -10, rotate: 0, scale: 1.08, zIndex: 3 }}
+            whileTap={{ scale: 1.1, rotate: 0, zIndex: 3 }}
+            transition={{ type: "spring", stiffness: 110, damping: 17, delay: 1.9 + i * 0.12 }}
+            style={{ zIndex: i === 1 ? 2 : 1 }}
+          >
+            <img src={p.src} alt={p.label} width={768} height={896} loading="lazy" className="aspect-[4/5] w-full object-cover saturate-[0.9] sepia-[0.08]" />
+            <figcaption className="py-2 text-center font-script text-[12px] leading-tight text-ink/75 sm:text-[15px]">{p.label}</figcaption>
+          </motion.figure>
+        );
+      })}
     </div>
   );
 }
@@ -156,8 +190,8 @@ function Card({ onReplay }: { onReplay: () => void }) {
               "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E\")",
           }}
         />
-        <Sprig className="absolute left-2 top-2 w-14 -scale-x-100 rotate-180 text-sage sm:w-20" delay={0.9} />
-        <Sprig className="absolute bottom-2 right-2 w-14 text-sage sm:w-20" delay={1.1} />
+        <Sprig className="absolute left-2 top-2 w-20 -scale-x-100 rotate-180 text-sage sm:w-28" delay={0.9} />
+        <Sprig className="absolute bottom-2 right-2 w-20 text-sage sm:w-28" delay={1.1} />
 
         <motion.p {...item(0.6)} className="text-[10px] uppercase tracking-[0.6em] text-terracotta sm:text-xs">
           Wir haben uns verlobt
