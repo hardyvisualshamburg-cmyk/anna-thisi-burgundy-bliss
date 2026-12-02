@@ -34,16 +34,16 @@ export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOp
       animate={{ pathLength: opening ? 0 : 1, opacity: opening ? 0 : 1 }}
       transition={{ pathLength: { ...span(s), ease: SILK }, opacity: { delay: s[1] - 0.12, duration: 0.15 } }} />
   );
-  // Each half is a two-sided leaf: front with the print, linen back. Top hinges at its top edge, bottom at its bottom edge, and both swing toward the viewer.
+  // Each half is a two-sided leaf: front with the print, linen back. Top hinges at its top edge, bottom at its bottom edge, and both swing toward the viewer to ~105° while fading, so on phones they never fill the screen; the deckle filter is dropped while opening because SVG filters flatten 3D and are slow on phones.
   const half = (top: boolean) => (
     <motion.div
       className="absolute inset-x-0 h-1/2 [transform-style:preserve-3d]"
       style={{ top: top ? 0 : "50%", transformOrigin: top ? "50% 0%" : "50% 100%" }}
       initial={false}
-      animate={{ rotateX: opening ? (top ? 172 : -172) : 0 }}
-      transition={{ ...unfold, delay: unfold.delay + (top ? 0 : 0.2), ease: FOLD }}
+      animate={opening ? { rotateX: top ? 105 : -105, opacity: [1, 1, 0] } : { rotateX: 0, opacity: 1 }}
+      transition={{ ...unfold, delay: unfold.delay + (top ? 0 : 0.2), ease: FOLD, opacity: { ...unfold, delay: unfold.delay + (top ? 0 : 0.2), times: [0, 0.4, 1], ease: "easeOut" } }}
     >
-      <div className="absolute inset-0 overflow-hidden bg-card [backface-visibility:hidden]" style={{ filter: "url(#deckle)" }}>
+      <div className="absolute inset-0 overflow-hidden bg-card [backface-visibility:hidden]" style={{ filter: opening ? "none" : "url(#deckle)" }}>
         <div className="absolute inset-0 opacity-30 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
         {top ? (
           <div className="absolute inset-x-0 bottom-[30%] flex flex-col items-center text-ink">

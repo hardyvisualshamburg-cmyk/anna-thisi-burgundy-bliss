@@ -12,7 +12,7 @@ export const RIBBON = {
   /** The two card halves fold open. */
   unfold: [1.2, 2.6] as const,
   /** Inside content starts appearing. */
-  content: 2.5,
+  content: 2.0,
   /** Everything has settled. */
   done: 4.2,
 };
