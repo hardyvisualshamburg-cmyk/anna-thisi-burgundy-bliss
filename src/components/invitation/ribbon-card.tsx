@@ -8,7 +8,7 @@ const knot = { transformBox: "fill-box", transformOrigin: "center" } as const;
 /** Folded linen card tied with a navy silk ribbon. Tapping unties the bow, slides the ribbon off and folds the card open toward the viewer. */
 export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOpen: () => void; onDone: () => void }) {
   const slide = span(RIBBON.slide), unfold = span(RIBBON.unfold), untie = span(RIBBON.untie);
-  // Once untied, each strand goes slack: it sags into a soft wave, drifts outward and drops out of frame, like silk falling off a parcel.
+  // Once untied, each strand goes slack: it sags into a soft wave, sways gently and settles downward while fading, like light silk, never a hard drop.
   const strand = (left: boolean) => {
     const dir = left ? -1 : 1;
     const straight = left ? "M-1.5 70 C 16 70, 33 70, 50 70" : "M101.5 70 C 84 70, 67 70, 50 70";
@@ -18,13 +18,13 @@ export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOp
       : "M52 71.5 C 55 80, 58 88, 64.4 96.8 L 62.4 95.4 L 60.4 99.4 C 55 90, 52 81, 49 72 Z";
     return (
       <motion.g key={dir} style={{ transformBox: "view-box", transformOrigin: left ? "25% 50%" : "75% 50%" }} initial={false}
-        animate={opening ? { y: [0, -2, 150], x: [0, dir * 2, dir * 14], rotate: [0, 0, dir * -16], opacity: [1, 1, 0] } : { y: 0, x: 0, rotate: 0, opacity: 1 }}
-        transition={opening ? { ...slide, times: [0, 0.18, 1], ease: [0.5, 0, 0.75, 0.4], opacity: { ...slide, times: [0, 0.8, 1] } } : { duration: 0 }}>
+        animate={opening ? { y: [0, -3, 30, 52], x: [0, dir * 2, -dir * 3, dir * 6], rotate: [0, 0, dir * 4, dir * -6], opacity: [1, 1, 0.6, 0] } : { y: 0, x: 0, rotate: 0, opacity: 1 }}
+        transition={opening ? { ...slide, times: [0, 0.15, 0.6, 1], ease: [0.25, 0.1, 0.25, 1], opacity: { ...slide, times: [0, 0.15, 0.6, 1], ease: "easeInOut" } } : { duration: 0 }}>
         <motion.path d={straight} stroke="url(#silk)" strokeWidth={5.5} fill="none" strokeLinecap="round" initial={false}
           animate={{ d: opening ? slack : straight }} transition={{ ...slide, duration: slide.duration * 0.6, ease: SILK }} />
         <motion.path d={tailD} fill="url(#silk)" stroke="url(#silk)" strokeWidth={0.6} strokeLinejoin="round"
           style={{ transformBox: "fill-box", transformOrigin: "50% 0%" }} initial={false}
-          animate={opening ? { rotate: [0, dir * -8, dir * 30], y: [0, 2, 4] } : { rotate: 0, y: 0 }}
+          animate={opening ? { rotate: [0, dir * -8, dir * 14], y: [0, 2, 4] } : { rotate: 0, y: 0 }}
           transition={opening ? { delay: RIBBON.pull[0], duration: RIBBON.slide[1], ease: SILK } : { duration: 0 }} />
       </motion.g>
     );
