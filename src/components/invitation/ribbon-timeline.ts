@@ -7,8 +7,8 @@ export const RIBBON = {
   /** First loop slips through the knot, then the second. */
   loopA: [0.2, 0.7] as const,
   loopB: [0.42, 0.95] as const,
-  /** Bands slide off the card edges. */
-  slide: [0.55, 1.4] as const,
+  /** Freed strands fall away loosely, under gravity, out of frame. */
+  slide: [0.6, 2.0] as const,
   /** The two card halves fold open. */
   unfold: [1.2, 2.6] as const,
   /** Inside content starts appearing. */

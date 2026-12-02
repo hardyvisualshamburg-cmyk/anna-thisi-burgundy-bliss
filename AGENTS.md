@@ -13,3 +13,6 @@
 - Keep the choreography in ribbon-timeline.ts (pure TS, tested); components only read its beats, so timing changes stay in one place.
 - Paper texture uses inline SVG filters/noise instead of images, to keep loading fast.
 - Tap anywhere skips to the finished card and reduced motion renders it finished, so no one waits on the animation.
+- After untying, the ribbon strands go slack and fall out of frame (morph + translate in ribbon-card.tsx), mirroring a real ribbon rather than shrinking away.
+- Guest Q&A: askGuestQuestion server fn (src/lib/guest-qa.functions.ts) streams openai/gpt-6.1-sol and answers only from EVENT_FACTS (src/lib/event-facts.ts), so facts live in one place.
+- RSVPs go straight from the browser into public.rsvps (anon INSERT only, no reads), so guests never need an account and nobody can read others' answers.

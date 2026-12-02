@@ -6,6 +6,7 @@ import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
 import storyRing from "@/assets/story-ring.jpg";
 import { RibbonCard } from "./invitation/ribbon-card";
 import { RIBBON } from "./invitation/ribbon-timeline";
+import { GuestCorner } from "./invitation/guest-corner";
 
 const OUT = [0.16, 1, 0.3, 1] as const;
 const DATE = new Date("2027-06-25T11:00:00+02:00");
@@ -125,7 +126,8 @@ function Invitation({ instant, onReplay }: { instant: boolean; onReplay: () => v
       <motion.p {...reveal(BEATS.extras + 0.6)} className="mt-12 font-script text-3xl text-ink/85 sm:text-4xl">
         Einladung folgt
       </motion.p>
-      <motion.div {...reveal(BEATS.extras + 0.7)}>
+      <motion.div {...reveal(BEATS.extras + 0.8)} className="w-full flex justify-center"><GuestCorner /></motion.div>
+      <motion.div {...reveal(BEATS.extras + 0.7)} className="mt-12">
         <Button variant="link" onClick={onReplay} className="mt-3 text-[9px] uppercase tracking-[0.35em] text-ink/50 underline-offset-4 hover:underline">
           Nochmal ansehen
         </Button>

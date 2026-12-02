@@ -8,22 +8,31 @@ const knot = { transformBox: "fill-box", transformOrigin: "center" } as const;
 /** Folded linen card tied with a navy silk ribbon. Tapping unties the bow, slides the ribbon off and folds the card open toward the viewer. */
 export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOpen: () => void; onDone: () => void }) {
   const slide = span(RIBBON.slide), unfold = span(RIBBON.unfold), untie = span(RIBBON.untie);
-  const band = (d: string, i: number) => (
-    <motion.path key={d} d={d} stroke="url(#silk)" strokeWidth={5.5} fill="none" initial={false}
-      animate={{ pathLength: opening ? 0 : 1, opacity: opening ? 0 : 1 }}
-      transition={{ pathLength: { ...slide, delay: slide.delay + i * 0.05, ease: SILK }, opacity: { delay: slide.delay + slide.duration * 0.75, duration: 0.25 } }} />
-  );
+  // Once untied, each strand goes slack: it sags into a soft wave, drifts outward and drops out of frame, like silk falling off a parcel.
+  const strand = (left: boolean) => {
+    const dir = left ? -1 : 1;
+    const straight = left ? "M-1.5 70 C 16 70, 33 70, 50 70" : "M101.5 70 C 84 70, 67 70, 50 70";
+    const slack = left ? "M-6 78 C 10 64, 30 92, 48 74" : "M106 80 C 90 66, 70 94, 52 75";
+    const tailD = left
+      ? "M48 71.5 C 45 80, 42 88, 35.6 96.8 L 37.6 95.4 L 39.6 99.4 C 45 90, 48 81, 51 72 Z"
+      : "M52 71.5 C 55 80, 58 88, 64.4 96.8 L 62.4 95.4 L 60.4 99.4 C 55 90, 52 81, 49 72 Z";
+    return (
+      <motion.g key={dir} style={{ transformBox: "view-box", transformOrigin: left ? "25% 50%" : "75% 50%" }} initial={false}
+        animate={opening ? { y: [0, -2, 150], x: [0, dir * 2, dir * 14], rotate: [0, 0, dir * -16], opacity: [1, 1, 0] } : { y: 0, x: 0, rotate: 0, opacity: 1 }}
+        transition={opening ? { ...slide, times: [0, 0.18, 1], ease: [0.5, 0, 0.75, 0.4], opacity: { ...slide, times: [0, 0.8, 1] } } : { duration: 0 }}>
+        <motion.path d={straight} stroke="url(#silk)" strokeWidth={5.5} fill="none" strokeLinecap="round" initial={false}
+          animate={{ d: opening ? slack : straight }} transition={{ ...slide, duration: slide.duration * 0.6, ease: SILK }} />
+        <motion.path d={tailD} fill="url(#silk)" stroke="url(#silk)" strokeWidth={0.6} strokeLinejoin="round"
+          style={{ transformBox: "fill-box", transformOrigin: "50% 0%" }} initial={false}
+          animate={opening ? { rotate: [0, dir * -8, dir * 30], y: [0, 2, 4] } : { rotate: 0, y: 0 }}
+          transition={opening ? { delay: RIBBON.pull[0], duration: RIBBON.slide[1], ease: SILK } : { duration: 0 }} />
+      </motion.g>
+    );
+  };
   const loop = (d: string, s: readonly [number, number]) => (
     <motion.path d={d} stroke="url(#silk)" strokeWidth={4.4} fill="none" strokeLinecap="round" strokeLinejoin="round" initial={false}
       animate={{ pathLength: opening ? 0 : 1, opacity: opening ? 0 : 1 }}
       transition={{ pathLength: { ...span(s), ease: SILK }, opacity: { delay: s[1] - 0.12, duration: 0.15 } }} />
-  );
-  const tail = (d: string, tug: boolean) => (
-    <motion.path d={d} fill="url(#silk)" stroke="url(#silk)" strokeWidth={0.6} strokeLinejoin="round" style={{ transformBox: "fill-box", transformOrigin: "50% 0%" }} initial={false}
-      animate={opening ? { scaleY: 0, y: tug ? 4 : 0, opacity: 0 } : { scaleY: 1, y: 0, opacity: 1 }}
-      transition={opening
-        ? tug ? { duration: RIBBON.loopA[1], ease: SILK } : { delay: RIBBON.loopB[0], duration: RIBBON.loopB[1] - RIBBON.loopB[0], ease: SILK }
-        : { duration: 0 }} />
   );
   // Each half is a two-sided leaf: front with the print, linen back. Top hinges at its top edge, bottom at its bottom edge, and both swing toward the viewer.
   const half = (top: boolean) => (
@@ -96,14 +105,13 @@ export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOp
               <rect x={-1.5} y={69} width={103} height={5.5} fill="#22364a" />
               <path d="M50 71 C 38 58, 24 62, 30 70 M50 71 C 62 58, 76 62, 70 70 M49 72 C 45 81, 42 89, 37 99 M51 72 C 55 81, 58 89, 63 98" stroke="#22364a" strokeWidth={4} fill="none" strokeLinecap="round" />
             </motion.g>
-            {["M-1.5 70 L50 70", "M101.5 70 L50 70"].map(band)}
+            {strand(true)}
+            {strand(false)}
             <motion.g style={knot} initial={false}
               animate={opening ? { scale: 1 } : { scale: [1, 1.012, 1] }}
               transition={opening ? { duration: 0.2 } : { duration: 8, repeat: Infinity, ease: "easeInOut" }}>
               {loop("M50 70 C 38 56, 24 60, 30 68 C 34 74, 44 72, 50 70", RIBBON.loopA)}
               {loop("M50 70 C 62 56, 76 60, 70 68 C 66 74, 56 72, 50 70", RIBBON.loopB)}
-              {tail("M48 71.5 C 45 80, 42 88, 35.6 96.8 L 37.6 95.4 L 39.6 99.4 C 45 90, 48 81, 51 72 Z", false)}
-              {tail("M52 71.5 C 55 80, 58 88, 64.4 96.8 L 62.4 95.4 L 60.4 99.4 C 55 90, 52 81, 49 72 Z", true)}
               <motion.ellipse cx={50} cy={70.2} rx={3.6} ry={3.3} fill="url(#knot)" style={knot} initial={false}
                 animate={{ opacity: opening ? 0 : 1, scale: opening ? 0.5 : 1 }}
                 transition={{ delay: untie.delay + untie.duration * 0.75, duration: 0.25 }} />
