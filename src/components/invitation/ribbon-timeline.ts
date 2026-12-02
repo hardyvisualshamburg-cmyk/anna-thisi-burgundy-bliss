@@ -1,7 +1,12 @@
 /** Choreography for the silk-ribbon reveal, in seconds after the guest taps. Pure TS so timing stays in one place and is tested. */
 export const RIBBON = {
-  /** Bow loops pull through the knot. */
-  untie: [0, 0.9] as const,
+  /** Whole untie, from first tug to knot gone. */
+  untie: [0, 0.95] as const,
+  /** One tail is tugged. */
+  pull: [0, 0.4] as const,
+  /** First loop slips through the knot, then the second. */
+  loopA: [0.2, 0.7] as const,
+  loopB: [0.42, 0.95] as const,
   /** Bands slide off the card edges. */
   slide: [0.55, 1.4] as const,
   /** The two card halves fold open. */

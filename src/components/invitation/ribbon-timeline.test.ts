@@ -8,6 +8,11 @@ describe("Silk ribbon reveal", () => {
     expect(RIBBON.content).toBeGreaterThan(RIBBON.unfold[0]);
     expect(RIBBON.done).toBeGreaterThan(RIBBON.content);
   });
+  it("tugs a tail first, then slips one loop after the other", () => {
+    expect(RIBBON.loopA[0]).toBeGreaterThan(RIBBON.pull[0]);
+    expect(RIBBON.loopB[0]).toBeGreaterThan(RIBBON.loopA[0]);
+    expect(RIBBON.loopB[1]).toBeLessThanOrEqual(RIBBON.untie[1]);
+  });
   it("reports the phase over time", () => {
     expect(phaseAt(-1)).toBe("closed");
     expect(phaseAt(0.2)).toBe("untie");
