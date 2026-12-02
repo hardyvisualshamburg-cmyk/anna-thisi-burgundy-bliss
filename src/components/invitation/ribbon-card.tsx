@@ -11,7 +11,7 @@ export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOp
   // Once untied, each strand goes slack: it sags into a soft wave, sways gently and settles downward while fading, like light silk, never a hard drop.
   const strand = (left: boolean) => {
     const dir = left ? -1 : 1;
-    const straight = left ? "M-1.5 70 C 16 70, 33 70, 50 70" : "M101.5 70 C 84 70, 67 70, 50 70";
+    const straight = left ? "M2.8 70 C 18 70, 34 70, 50 70" : "M97.2 70 C 82 70, 66 70, 50 70";
     const slack = left ? "M-6 78 C 10 64, 30 92, 48 74" : "M106 80 C 90 66, 70 94, 52 75";
     const tailD = left
       ? "M48 71.5 C 45 80, 42 88, 35.6 96.8 L 37.6 95.4 L 39.6 99.4 C 45 90, 48 81, 51 72 Z"
@@ -20,7 +20,7 @@ export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOp
       <motion.g key={dir} style={{ transformBox: "view-box", transformOrigin: left ? "25% 50%" : "75% 50%" }} initial={false}
         animate={opening ? { y: [0, -3, 30, 52], x: [0, dir * 2, -dir * 3, dir * 6], rotate: [0, 0, dir * 4, dir * -6], opacity: [1, 1, 0.6, 0] } : { y: 0, x: 0, rotate: 0, opacity: 1 }}
         transition={opening ? { ...slide, times: [0, 0.15, 0.6, 1], ease: [0.25, 0.1, 0.25, 1], opacity: { ...slide, times: [0, 0.15, 0.6, 1], ease: "easeInOut" } } : { duration: 0 }}>
-        <motion.path d={straight} stroke="url(#silk)" strokeWidth={5.5} fill="none" strokeLinecap="round" initial={false}
+        <motion.path d={straight} stroke="url(#silk)" strokeWidth={5.5} fill="none" strokeLinecap="butt" initial={false}
           animate={{ d: opening ? slack : straight }} transition={{ ...slide, duration: slide.duration * 0.6, ease: SILK }} />
         <motion.path d={tailD} fill="url(#silk)" stroke="url(#silk)" strokeWidth={0.6} strokeLinejoin="round"
           style={{ transformBox: "fill-box", transformOrigin: "50% 0%" }} initial={false}
@@ -30,7 +30,7 @@ export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOp
     );
   };
   const loop = (d: string, s: readonly [number, number]) => (
-    <motion.path d={d} stroke="url(#silk)" strokeWidth={4.4} fill="none" strokeLinecap="round" strokeLinejoin="round" initial={false}
+    <motion.path d={d} stroke="url(#silk)" strokeWidth={5.8} fill="none" strokeLinecap="round" strokeLinejoin="round" initial={false}
       animate={{ pathLength: opening ? 0 : 1, opacity: opening ? 0 : 1 }}
       transition={{ pathLength: { ...span(s), ease: SILK }, opacity: { delay: s[1] - 0.12, duration: 0.15 } }} />
   );
@@ -102,17 +102,21 @@ export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOp
               </filter>
             </defs>
             <motion.g filter="url(#ribbon-shadow)" initial={false} animate={{ opacity: opening ? 0 : 0.28 }} transition={{ duration: 0.35 }}>
-              <rect x={-1.5} y={69} width={103} height={5.5} fill="#22364a" />
+              <rect x={2.8} y={69} width={94.4} height={5.5} fill="#22364a" />
               <path d="M50 71 C 38 58, 24 62, 30 70 M50 71 C 62 58, 76 62, 70 70 M49 72 C 45 81, 42 89, 37 99 M51 72 C 55 81, 58 89, 63 98" stroke="#22364a" strokeWidth={4} fill="none" strokeLinecap="round" />
             </motion.g>
             {strand(true)}
             {strand(false)}
+            <motion.g initial={false} animate={{ opacity: opening ? 0 : 1 }} transition={{ delay: RIBBON.slide[0], duration: 0.3 }}>
+              <rect x={2.8} y={67.25} width={1.2} height={5.5} fill="#16243a" opacity={0.55} />
+              <rect x={96} y={67.25} width={1.2} height={5.5} fill="#16243a" opacity={0.55} />
+            </motion.g>
             <motion.g style={knot} initial={false}
               animate={opening ? { scale: 1 } : { scale: [1, 1.012, 1] }}
               transition={opening ? { duration: 0.2 } : { duration: 8, repeat: Infinity, ease: "easeInOut" }}>
-              {loop("M50 70 C 38 56, 24 60, 30 68 C 34 74, 44 72, 50 70", RIBBON.loopA)}
-              {loop("M50 70 C 62 56, 76 60, 70 68 C 66 74, 56 72, 50 70", RIBBON.loopB)}
-              <motion.ellipse cx={50} cy={70.2} rx={3.6} ry={3.3} fill="url(#knot)" style={knot} initial={false}
+              {loop("M50 70 C 40 57, 25 58, 28 67 C 31 74, 43 73, 50 70", RIBBON.loopA)}
+              {loop("M50 70 C 60 57, 75 58, 72 67 C 69 74, 57 73, 50 70", RIBBON.loopB)}
+              <motion.ellipse cx={50} cy={70.2} rx={4.2} ry={3.8} fill="url(#knot)" style={knot} initial={false}
                 animate={{ opacity: opening ? 0 : 1, scale: opening ? 0.5 : 1 }}
                 transition={{ delay: untie.delay + untie.duration * 0.75, duration: 0.25 }} />
             </motion.g>
