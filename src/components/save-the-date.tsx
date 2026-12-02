@@ -66,7 +66,7 @@ function Invitation({ instant, onReplay }: { instant: boolean; onReplay: () => v
 
       <motion.h1 {...reveal(BEATS.details + 0.1)} className="mt-8 flex flex-col items-center font-script leading-[1.05] text-ink">
         <span className="text-[clamp(3.2rem,15vw,6rem)]">Anna-Lena</span>
-        <span className="font-serif text-2xl italic text-slate sm:text-3xl">&amp;</span>
+        <span className="font-serif text-2xl italic text-sage sm:text-3xl">&amp;</span>
         <span className="text-[clamp(3.2rem,15vw,6rem)]">Matthias</span>
       </motion.h1>
 

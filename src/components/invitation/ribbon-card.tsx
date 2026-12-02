@@ -14,15 +14,15 @@ export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOp
       transition={{ pathLength: { ...slide, delay: slide.delay + i * 0.05, ease: SILK }, opacity: { delay: slide.delay + slide.duration * 0.75, duration: 0.25 } }} />
   );
   const loop = (d: string, s: readonly [number, number]) => (
-    <motion.path d={d} stroke="url(#silk)" strokeWidth={4.2} fill="none" strokeLinecap="round" initial={false}
+    <motion.path d={d} stroke="url(#silk)" strokeWidth={4.4} fill="none" strokeLinecap="round" strokeLinejoin="round" initial={false}
       animate={{ pathLength: opening ? 0 : 1, opacity: opening ? 0 : 1 }}
       transition={{ pathLength: { ...span(s), ease: SILK }, opacity: { delay: s[1] - 0.12, duration: 0.15 } }} />
   );
   const tail = (d: string, tug: boolean) => (
-    <motion.path d={d} stroke="url(#silk)" strokeWidth={4} fill="none" initial={false}
-      animate={opening ? { pathLength: tug ? [1, 1.0, 0] : 0, y: tug ? [0, 2.5, 4] : 0, opacity: 0 } : { pathLength: 1, y: 0, opacity: 1 }}
+    <motion.path d={d} fill="url(#silk)" stroke="url(#silk)" strokeWidth={0.6} strokeLinejoin="round" style={{ transformBox: "fill-box", transformOrigin: "50% 0%" }} initial={false}
+      animate={opening ? { scaleY: 0, y: tug ? 4 : 0, opacity: 0 } : { scaleY: 1, y: 0, opacity: 1 }}
       transition={opening
-        ? tug ? { duration: RIBBON.loopA[1], times: [0, 0.45, 1], ease: SILK } : { delay: RIBBON.loopB[0], duration: RIBBON.loopB[1] - RIBBON.loopB[0], ease: SILK }
+        ? tug ? { duration: RIBBON.loopA[1], ease: SILK } : { delay: RIBBON.loopB[0], duration: RIBBON.loopB[1] - RIBBON.loopB[0], ease: SILK }
         : { duration: 0 }} />
   );
   // Each half is a two-sided leaf: front with the print, linen back. Top hinges at its top edge, bottom at its bottom edge, and both swing toward the viewer.
@@ -34,16 +34,20 @@ export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOp
       animate={{ rotateX: opening ? (top ? 172 : -172) : 0 }}
       transition={{ ...unfold, delay: unfold.delay + (top ? 0 : 0.2), ease: FOLD }}
     >
-      <div className="absolute inset-0 overflow-hidden bg-card [backface-visibility:hidden]">
+      <div className="absolute inset-0 overflow-hidden bg-card [backface-visibility:hidden]" style={{ filter: "url(#deckle)" }}>
         <div className="absolute inset-0 opacity-30 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
         {top ? (
           <div className="absolute inset-x-0 bottom-[30%] flex flex-col items-center text-ink">
             <span className="text-[9px] uppercase tracking-[0.55em] text-ink/60">Save the Date</span>
-            <span className="mt-3 font-serif text-4xl font-light tracking-[0.2em]">A <span className="font-script text-3xl tracking-normal text-slate">&amp;</span> M</span>
+            <span className="mt-3 font-serif text-4xl font-light tracking-[0.2em]">A <span className="font-script text-3xl tracking-normal text-sage">&amp;</span> M</span>
           </div>
         ) : (
-          <div className="absolute inset-x-0 top-[48%] text-center font-serif text-sm italic tracking-[0.3em] text-ink/70">25 · 06 · 2027</div>
+          <div className="absolute inset-x-0 top-[48%] text-center">
+            <div className="font-serif text-sm italic tracking-[0.3em] text-ink/70">25 · 06 · 2027</div>
+            <div className="mt-2 text-[8px] uppercase tracking-[0.5em] text-ink/45">Nandlstadt</div>
+          </div>
         )}
+        <div className={`absolute inset-x-[10px] border-x border-taupe/50 shadow-[1px_0_0_rgb(255_255_255/0.7)] ${top ? "top-[10px] bottom-0 border-t" : "top-0 bottom-[10px] border-b"}`} />
         <div className={`absolute inset-x-0 h-6 ${top ? "bottom-0 bg-linear-to-t" : "top-0 bg-linear-to-b"} from-[rgb(20_30_45/0.07)] to-transparent`} />
         <motion.div className="absolute inset-0 bg-[rgb(20_30_45)]" initial={false}
           animate={{ opacity: opening ? 0.22 : 0 }} transition={{ ...unfold, delay: unfold.delay + (top ? 0 : 0.2), ease: FOLD }} />
@@ -65,41 +69,45 @@ export function RibbonCard({ opening, onOpen, onDone }: { opening: boolean; onOp
           initial={{ opacity: 0, y: 14, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}>
           <motion.div aria-hidden className="absolute -inset-x-2 -bottom-4 top-6 rounded-[50%] bg-[rgb(20_30_45/0.28)] blur-xl" initial={false}
             animate={{ opacity: opening ? 0 : 1 }} transition={{ ...unfold }} />
+          <svg aria-hidden className="absolute h-0 w-0">
+            <filter id="deckle" x="-2%" y="-2%" width="104%" height="104%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" />
+              <feDisplacementMap in="SourceGraphic" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </svg>
           {half(true)}
           {half(false)}
           <svg viewBox="0 0 100 140" className="pointer-events-none absolute -inset-x-[3%] inset-y-0 h-full w-[106%] overflow-visible" aria-hidden>
             <defs>
               <linearGradient id="silk" gradientUnits="userSpaceOnUse" x1="20" y1="40" x2="80" y2="100">
                 <stop offset="0" stopColor="#22364a" />
-                <stop offset="0.48" stopColor="#3d5872" />
-                <stop offset="0.56" stopColor="#2a4058" />
+                <stop offset="0.5" stopColor="#30485f" />
                 <stop offset="1" stopColor="#1c2d3e" />
               </linearGradient>
-              <motion.linearGradient id="sheen" gradientUnits="userSpaceOnUse" y1="60" y2="80"
-                initial={{ x1: -60, x2: -20 }} animate={{ x1: [-60, 120], x2: [-20, 160] }}
-                transition={{ duration: 4.5, repeat: Infinity, repeatDelay: 3.5, ease: "easeInOut" }}>
-                <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
-                <stop offset="0.5" stopColor="#c9d6e2" stopOpacity="0.55" />
-                <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-              </motion.linearGradient>
+              <radialGradient id="knot" cx="0.42" cy="0.38" r="0.7">
+                <stop offset="0" stopColor="#3d5872" />
+                <stop offset="1" stopColor="#1c2d3e" />
+              </radialGradient>
+              <filter id="ribbon-shadow" x="-10%" y="-10%" width="120%" height="140%">
+                <feGaussianBlur stdDeviation="0.9" />
+              </filter>
             </defs>
+            <motion.g filter="url(#ribbon-shadow)" initial={false} animate={{ opacity: opening ? 0 : 0.28 }} transition={{ duration: 0.35 }}>
+              <rect x={-1.5} y={69} width={103} height={5.5} fill="#22364a" />
+              <path d="M50 71 C 38 58, 24 62, 30 70 M50 71 C 62 58, 76 62, 70 70 M49 72 C 45 81, 42 89, 37 99 M51 72 C 55 81, 58 89, 63 98" stroke="#22364a" strokeWidth={4} fill="none" strokeLinecap="round" />
+            </motion.g>
             {["M-1.5 70 L50 70", "M101.5 70 L50 70"].map(band)}
             <motion.g style={knot} initial={false}
               animate={opening ? { scale: 1 } : { scale: [1, 1.012, 1] }}
               transition={opening ? { duration: 0.2 } : { duration: 8, repeat: Infinity, ease: "easeInOut" }}>
               {loop("M50 70 C 38 56, 24 60, 30 68 C 34 74, 44 72, 50 70", RIBBON.loopA)}
               {loop("M50 70 C 62 56, 76 60, 70 68 C 66 74, 56 72, 50 70", RIBBON.loopB)}
-              {tail("M49 71 C 45 80, 42 88, 37 98", false)}
-              {tail("M51 71 C 55 80, 58 88, 64 97", true)}
-              <motion.rect x={46.5} y={67} width={7} height={6.5} rx={2} fill="#22364a" style={knot} initial={false}
+              {tail("M48 71.5 C 45 80, 42 88, 35.6 96.8 L 37.6 95.4 L 39.6 99.4 C 45 90, 48 81, 51 72 Z", false)}
+              {tail("M52 71.5 C 55 80, 58 88, 64.4 96.8 L 62.4 95.4 L 60.4 99.4 C 55 90, 52 81, 49 72 Z", true)}
+              <motion.ellipse cx={50} cy={70.2} rx={3.6} ry={3.3} fill="url(#knot)" style={knot} initial={false}
                 animate={{ opacity: opening ? 0 : 1, scale: opening ? 0.5 : 1 }}
                 transition={{ delay: untie.delay + untie.duration * 0.75, duration: 0.25 }} />
-              <g fill="none" stroke="url(#sheen)" strokeWidth={2} strokeLinecap="round" opacity={opening ? 0 : 1}>
-                <path d="M50 70 C 38 56, 24 60, 30 68" />
-                <path d="M50 70 C 62 56, 76 60, 70 68" />
-              </g>
             </motion.g>
-            <rect x={-1.5} y={68.6} width={103} height={1} fill="url(#sheen)" opacity={opening ? 0 : 0.8} />
           </svg>
         </motion.div>
         <motion.span className="mt-10 text-[10px] uppercase tracking-[0.45em] text-ink/55" initial={{ opacity: 0 }}
