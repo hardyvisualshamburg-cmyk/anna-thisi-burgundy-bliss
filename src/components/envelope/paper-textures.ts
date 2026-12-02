@@ -98,28 +98,24 @@ export function paperMaps(aniso: number) {
   };
 }
 
-/** Oiled oak planks running along x. Albedo is a multiplier for the table colour. */
+/** Woven linen tablecloth: fine warp/weft threads with slub irregularity. Albedo multiplies the cloth colour. */
 export function woodMaps(aniso: number) {
-  const S = 512, rand = seeded(29), planks = 3;
-  const warp = fbm(S, S, 4, 4, rand), streak = fbm(S, S, 16, 3, rand, 1 / 8), pore = fbm(S, S, 64, 2, rand, 1 / 4);
-  const boards = Array.from({ length: planks }, () => ({ phase: rand() * 10, tone: 0.82 + rand() * 0.28, seam: Math.floor(rand() * S) }));
+  const S = 512, rand = seeded(29), threads = 96;
+  const slubX = fbm(S, S, 32, 2, rand, 1 / 16), slubY = fbm(S, S, 32, 2, rand, 16), cloud = fbm(S, S, 4, 4, rand);
   const h = new Float32Array(S * S), alb = new Float32Array(S * S), rough = new Float32Array(S * S);
-  for (let y = 0; y < S; y++) {
-    const p = Math.floor(y / S * planks), b = boards[p]!, local = (y % (S / planks)) / (S / planks);
-    for (let x = 0; x < S; x++) {
-      const i = y * S + x;
-      const ring = 0.5 + 0.5 * Math.sin((y / S * 21 + warp[i]! * 1.4 + b.phase) * Math.PI * 2);
-      const fine = 0.5 + 0.5 * Math.sin((y / S * 120 + warp[i]! * 3) * Math.PI * 2);
-      const grain = ring ** 3 * 0.45 + fine ** 4 * 0.35;
-      const gap = Math.min(local, 1 - local) < 0.004 || Math.abs(x - b.seam) < 0.8 ? 1 : 0;
-      alb[i] = b.tone * (0.78 + streak[i]! * 0.32 - grain * 0.16 - pore[i]! * 0.1) * (gap ? 0.55 : 1);
-      h[i] = 0.5 - grain * 0.12 + pore[i]! * 0.12 - gap * 0.5 + streak[i]! * 0.05;
-      rough[i] = gap ? 1 : 0.62 + grain * 0.25 + pore[i]! * 0.1;
-    }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const i = y * S + x;
+    const u = x / S * threads, v = y / S * threads;
+    const over = (Math.floor(u) + Math.floor(v)) % 2;
+    const wx = Math.sin((u % 1) * Math.PI), wy = Math.sin((v % 1) * Math.PI);
+    const weave = over ? wy * (0.6 + slubX[i]! * 0.6) : wx * (0.6 + slubY[i]! * 0.6);
+    h[i] = weave * 0.7 + cloud[i]! * 0.1;
+    alb[i] = 0.9 + weave * 0.035 + (slubX[i]! - 0.5) * 0.1 + (cloud[i]! - 0.5) * 0.06;
+    rough[i] = 0.92 - weave * 0.06;
   }
   return {
     albedo: texture(grayCanvas(alb, S, S, v => v), aniso, true),
-    normal: texture(normalCanvas(h, S, S, 5, true), aniso),
+    normal: texture(normalCanvas(h, S, S, 2.5, true), aniso),
     rough: texture(grayCanvas(rough, S, S, v => v), aniso),
   };
 }
@@ -135,7 +131,11 @@ export function waxMaps(aniso: number) {
     lx.fillStyle = '#000'; lx.fillRect(0, 0, S, S);
     lx.translate(S / 2, S / 2); lx.rotate(-Math.PI / 2); // cylinder cap UVs are rotated a quarter turn
     lx.textAlign = 'center'; lx.textBaseline = 'middle'; lx.fillStyle = '#fff';
-    lx.font = `${Math.round(S * 0.34)}px "Pinyon Script", cursive`; lx.fillText('A&M', 0, S * 0.03);
+    lx.font = `italic 500 ${Math.round(S * 0.24)}px "Cormorant Garamond", serif`; lx.fillText('A', -S * 0.11, -S * 0.02); lx.fillText('M', S * 0.11, S * 0.04);
+    lx.font = `${Math.round(S * 0.11)}px "Cormorant Garamond", serif`; lx.fillText('&', 0, S * 0.01);
+    lx.strokeStyle = '#fff'; lx.lineWidth = S * 0.008; lx.beginPath(); lx.arc(0, 0, S * 0.3, 0, Math.PI * 2); lx.stroke();
+    lx.lineWidth = S * 0.004; lx.beginPath(); lx.arc(0, 0, S * 0.27, 0, Math.PI * 2); lx.stroke();
+    for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2; lx.beginPath(); lx.arc(Math.cos(a) * S * 0.285, Math.sin(a) * S * 0.285, S * 0.005, 0, Math.PI * 2); lx.fill(); }
     const small = canvas(S / 8, S / 8), sx = ctx2d(small);
     sx.drawImage(letters, 0, 0, S / 8, S / 8);
     const soft = canvas(S, S), so = ctx2d(soft);
@@ -147,7 +147,7 @@ export function waxMaps(aniso: number) {
       const field = 1 - smoothstep(0.64, 0.7, r), rim = smoothstep(0.66, 0.76, r) * (1 - smoothstep(0.86, 1, r));
       const letter = (sharp[i]! * 0.55 + blur[i]! * 0.45) * field;
       h[i] = noise[i]! * 0.14 + rim * 0.55 - field * 0.18 + letter * 0.6;
-      alb[i] = 0.8 + noise[i]! * 0.12 + rim * 0.14 + letter * 0.2 - field * 0.12;
+      alb[i] = 0.86 + noise[i]! * 0.06 + rim * 0.08 + letter * 0.1 - field * 0.06;
     }
     grayCanvas(alb, S, S, v => v, capAlbedoCanvas);
     normalCanvas(h, S, S, 7, false, capNormalCanvas);

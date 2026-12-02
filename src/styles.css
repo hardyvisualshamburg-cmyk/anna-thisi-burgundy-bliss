@@ -45,26 +45,26 @@
 
 :root {
   --radius: 0.5rem;
-  --cream: oklch(0.95 0.017 75);
-  --ink: oklch(0.24 0.025 40);
-  --terracotta: oklch(0.55 0.13 40);
-  --teal: oklch(0.36 0.05 210);
-  --peach: oklch(0.77 0.08 50);
-  --sage: oklch(0.5 0.04 125);
-  --taupe: oklch(0.67 0.025 65);
-  --rose: oklch(0.56 0.1 22);
-  --burgundy: oklch(0.34 0.11 20);
-  --gold: oklch(0.74 0.1 75);
-  --scene-paper: #34666b;
-  --scene-lining: #b86548;
-  --scene-wax: #c49b50;
-  --scene-cream: #f5eee4;
-  --scene-ink: #392c29;
-  --scene-warm: #ffe3bd;
-  --scene-cool: #c1e0df;
-  --scene-table: #7a5a4a;
-  --scene-fog: #2a1a1a;
-  --envelope-stage: radial-gradient(ellipse at 50% 40%, oklch(0.38 0.1 22), oklch(0.2 0.04 25) 70%);
+  --cream: oklch(0.955 0.01 80);
+  --ink: oklch(0.29 0.04 250);
+  --terracotta: oklch(0.31 0.045 250);
+  --teal: oklch(0.55 0.04 240);
+  --peach: oklch(0.89 0.015 80);
+  --sage: oklch(0.52 0.02 125);
+  --taupe: oklch(0.73 0.03 80);
+  --rose: oklch(0.55 0.04 240);
+  --burgundy: oklch(0.29 0.04 250);
+  --gold: oklch(0.73 0.03 80);
+  --scene-paper: #ebe5da;
+  --scene-lining: #22364a;
+  --scene-wax: #1e2e40;
+  --scene-cream: #f4f0e8;
+  --scene-ink: #22364a;
+  --scene-warm: #fff4e6;
+  --scene-cool: #c9d6e0;
+  --scene-table: #cfc6b6;
+  --scene-fog: #c9c0b1;
+  --envelope-stage: radial-gradient(ellipse at 50% 40%, #ddd5c8, #c9c0b1 70%);
 
   --background: var(--cream);
   --foreground: var(--ink);

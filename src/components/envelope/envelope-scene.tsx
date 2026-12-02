@@ -52,7 +52,8 @@ function waxHalf(side: number) {
   const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), a = Math.atan2(y, x);
-    const irregularity = 1 + 0.023 * Math.sin(a * 7) + 0.014 * Math.cos(a * 11);
+    const z = p.getZ(i), edge = z < 0 ? 1 : 0.55; // pressed puddle spreads at the base
+    const irregularity = 1 + edge * (0.05 * Math.sin(a * 3 + 1.3) + 0.03 * Math.sin(a * 5 + 0.4) + 0.012 * Math.cos(a * 13));
     p.setXYZ(i, x * irregularity, y * irregularity, p.getZ(i));
   }
   g.computeVertexNormals(); return g;
@@ -66,7 +67,7 @@ function scaleUV<T extends THREE.BufferGeometry>(g: T, sx: number, sy: number) {
 
 function textures(colors: Palette, aniso: number) {
   const paper = paperMaps(aniso), wood = woodMaps(aniso), wax = waxMaps(aniso), card = cardMaps(colors, aniso);
-  Object.values(wood).forEach(t => t.repeat.set(12, 12));
+  Object.values(wood).forEach(t => t.repeat.set(26, 26));
   void document.fonts.ready.then(() => { card.draw(); wax.draw(); });
   const all = [...Object.values(paper), ...Object.values(wood), wax.capAlbedo, wax.capNormal, wax.sideNormal, wax.fractureNormal, card.albedo, card.normal, card.orm];
   return { paper, wood, wax, card, dispose: () => all.forEach(t => t.dispose()) };
@@ -89,14 +90,14 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
   const shells = useMemo(() => ({ box: scaleUV(new THREE.BoxGeometry(4.4, 3, 0.055), 2.2, 1.5), lining: scaleUV(new THREE.PlaneGeometry(4.3, 2.9), 2.15, 1.45) }), []);
   const paperProps = useMemo(() => ({ map: maps.paper.albedo, normalMap: maps.paper.normal, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: maps.paper.rough, roughness: 1, sheen: 0.25, sheenRoughness: 0.8, sheenColor: new THREE.Color(colors.warm) }), [maps, colors]);
   const mats = useMemo(() => {
-    const waxBase = { color: colors.wax, metalness: 0.25, clearcoat: 0.55, clearcoatRoughness: 0.4 };
+    const waxBase = { color: colors.wax, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.28, sheen: 0.4, sheenRoughness: 0.5, sheenColor: new THREE.Color(colors.cool) };
     return {
       paper: new THREE.MeshPhysicalMaterial({ ...paperProps, color: colors.paper, side: THREE.DoubleSide }),
       lining: new THREE.MeshPhysicalMaterial({ ...paperProps, color: colors.lining }),
       cap: new THREE.MeshPhysicalMaterial({ ...waxBase, map: maps.wax.capAlbedo, normalMap: maps.wax.capNormal, roughness: 0.32 }),
       waxSide: new THREE.MeshPhysicalMaterial({ ...waxBase, normalMap: maps.wax.sideNormal, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.38, side: THREE.DoubleSide }),
       fracture: new THREE.MeshPhysicalMaterial({ ...waxBase, normalMap: maps.wax.fractureNormal, roughness: 0.6, clearcoat: 0, side: THREE.DoubleSide }),
-      table: new THREE.MeshStandardMaterial({ color: colors.table, map: maps.wood.albedo, normalMap: maps.wood.normal, normalScale: new THREE.Vector2(0.8, 0.8), roughnessMap: maps.wood.rough, roughness: 1 }),
+      table: new THREE.MeshStandardMaterial({ color: colors.table, map: maps.wood.albedo, normalMap: maps.wood.normal, normalScale: new THREE.Vector2(0.18, 0.18), roughnessMap: maps.wood.rough, roughness: 1 }),
     };
   }, [colors, maps, paperProps]);
   const pockets = useMemo(() => [
@@ -179,10 +180,10 @@ function Scene({ playing, onReveal, colors, ready }: { playing: boolean; onRevea
 
   return <>
     <color attach="background" args={[colors.fog]} />
-    <fog attach="fog" args={[colors.fog, 7 * fogScale, 19 * fogScale]} />
-    <ambientLight intensity={0.32} />
-    <spotLight position={[-4.5, 7.5, 3.5]} angle={0.6} penumbra={0.85} decay={0} intensity={3.4} color={colors.warm} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.01} />
-    <directionalLight position={[5, 3, -2]} intensity={0.7} color={colors.cool} />
+    <fog attach="fog" args={[colors.fog, 9 * fogScale, 24 * fogScale]} />
+    <ambientLight intensity={0.55} color={colors.warm} />
+    <spotLight position={[-4.5, 7.5, 3.5]} angle={0.6} penumbra={0.85} decay={0} intensity={2.4} color={colors.warm} castShadow shadow-radius={8} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.01} />
+    <directionalLight position={[5, 3, -2]} intensity={0.45} color={colors.cool} />
     <Environment resolution={64} frames={1}>
       <Lightformer intensity={2} position={[-3, 5, 4]} scale={[4, 6, 1]} color={colors.warm} />
       <Lightformer intensity={1} position={[4, 2, -3]} scale={[2, 5, 1]} color={colors.cool} />

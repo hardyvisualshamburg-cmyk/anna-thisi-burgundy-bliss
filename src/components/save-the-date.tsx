@@ -70,37 +70,6 @@ function Sprig({ className, delay = 0, draw = true }: { className?: string; dela
   );
 }
 
-function Burst({ small }: { small: boolean }) {
-  const [bits] = useState(() =>
-    Array.from({ length: small ? 14 : 28 }, (_, i) => {
-      const a = (i / (small ? 14 : 28)) * Math.PI * 2 + Math.random() * 0.4;
-      const d = 30 + Math.random() * 45;
-      return {
-        x: Math.cos(a) * d,
-        y: Math.sin(a) * d - 10,
-        r: Math.random() * 720 - 360,
-        s: 6 + Math.random() * 10,
-        c: ["var(--peach)", "var(--rose)", "var(--terracotta)", "var(--sage)", "var(--gold)", "var(--burgundy)"][i % 6],
-        delay: Math.random() * 0.15,
-      };
-    }),
-  );
-  return (
-    <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center" aria-hidden>
-      {bits.map((b, i) => (
-        <motion.span
-          key={i}
-          className="absolute block"
-          style={{ width: b.s, height: b.s * 1.4, background: b.c, borderRadius: "80% 0 80% 0", willChange: "transform" }}
-          initial={{ x: 0, y: 0, opacity: 1, scale: 0.4 }}
-          animate={{ x: `${b.x}vmin`, y: [`0vmin`, `${b.y}vmin`, `${b.y + 60}vmin`], rotate: b.r, opacity: [1, 1, 0], scale: 1 }}
-          transition={{ duration: 2.6, delay: b.delay, ease: OUT }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function useCountdown() {
   const [d, setD] = useState<number[] | null>(null);
   useEffect(() => {
@@ -286,8 +255,6 @@ function Card({ onReplay }: { onReplay: () => void }) {
 export function SaveTheDate() {
   const reduce = !!useReducedMotion();
   const [phase, setPhase] = useState<Phase>("closed");
-  const [small, setSmall] = useState(false);
-  useEffect(() => setSmall(window.innerWidth < 640), []);
 
   const open = () => {
     if (phase === "closed") setPhase(reduce ? "open" : "opening");
@@ -301,7 +268,7 @@ export function SaveTheDate() {
         style={{ background: "var(--envelope-stage)" }}
       >
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.08] mix-blend-overlay"
+          className="pointer-events-none absolute inset-0 opacity-[0.05] mix-blend-multiply"
           style={{
             backgroundImage:
               "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
@@ -309,7 +276,7 @@ export function SaveTheDate() {
         />
 
         {phase !== "open" && (
-          reduce ? <Button variant="ghost" onClick={open} aria-label="Umschlag öffnen" className="absolute z-10 font-script text-4xl text-peach">Anna-Lena & Matthias</Button> :
+          reduce ? <Button variant="ghost" onClick={open} aria-label="Umschlag öffnen" className="absolute z-10 font-script text-4xl text-ink">Anna-Lena & Matthias</Button> :
           <Suspense fallback={null}><EnvelopeScene playing={phase === "opening"} onOpen={open} onReveal={() => setPhase("open")} /></Suspense>
         )}
         <AnimatePresence>
@@ -320,7 +287,7 @@ export function SaveTheDate() {
               exit={{ opacity: 0, transition: { duration: 0.5 } }}
             >
               <motion.p
-                className="font-script text-4xl text-peach sm:text-5xl"
+                className="font-script text-4xl text-ink sm:text-5xl"
                 initial={{ opacity: 0, y: -16 }}
                 animate={{ opacity: phase === "closed" ? 1 : 0, y: 0 }}
                 transition={{ duration: 1.2, ease: OUT }}
@@ -328,7 +295,7 @@ export function SaveTheDate() {
                 Für dich
               </motion.p>
               <motion.p
-                className="text-[10px] uppercase tracking-[0.5em] text-cream/60"
+                className="text-[10px] uppercase tracking-[0.5em] text-ink/60"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: phase === "closed" ? [0.35, 0.9, 0.35] : 0 }}
                 transition={phase === "closed" ? { duration: 2.6, repeat: Infinity, delay: 1.2 } : { duration: 0.3 }}
@@ -341,7 +308,7 @@ export function SaveTheDate() {
 
         {phase === "open" && (
           <>
-            {!reduce && <Burst small={small} />}
+            
             <Card onReplay={() => setPhase("closed")} />
           </>
         )}
