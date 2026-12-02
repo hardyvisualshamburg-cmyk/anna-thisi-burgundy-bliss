@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- The Save the Date is a handwritten reveal (src/components/invitation): names are written stroke by stroke from pre-converted Pinyon Script glyph outlines in name-paths.ts, so no font load or WebGL is needed and it stays light on phones.
-- Keep the choreography in writing-timeline.ts (pure TS, tested); components only read its beats, so timing changes stay in one place.
-- Watercolour and paper texture use inline SVG filters/noise instead of images, to keep loading fast.
+- The Save the Date is a silk-ribbon reveal (src/components/invitation/ribbon-card.tsx): an SVG ribbon unties and two CSS-3D card halves fold open, transform/opacity only, so it stays light on phones without WebGL or images.
+- Keep the choreography in ribbon-timeline.ts (pure TS, tested); components only read its beats, so timing changes stay in one place.
+- Paper texture uses inline SVG filters/noise instead of images, to keep loading fast.
 - Tap anywhere skips to the finished card and reduced motion renders it finished, so no one waits on the animation.

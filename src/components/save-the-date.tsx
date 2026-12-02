@@ -4,9 +4,8 @@ import { Button } from "@/components/ui/button";
 import pubPhoto from "@/assets/matthias_kneipe.jpg.asset.json";
 import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
 import storyRing from "@/assets/story-ring.jpg";
-import { InkName } from "./invitation/ink-name";
-import { NAME_PATHS } from "./invitation/name-paths";
-import { BEATS } from "./invitation/writing-timeline";
+import { RibbonCard } from "./invitation/ribbon-card";
+import { RIBBON } from "./invitation/ribbon-timeline";
 
 const OUT = [0.16, 1, 0.3, 1] as const;
 const DATE = new Date("2027-06-25T11:00:00+02:00");
@@ -50,30 +49,6 @@ const STORY = [
 const PAPER_NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.32 0 0 0 0 0.28 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E\")";
 
-/** Watercolour wash that soaks outward into wet paper behind the names. */
-function Wash({ instant }: { instant: boolean }) {
-  const [start, end] = BEATS.wash;
-  const blobs = [
-    { c: "var(--wash-blue)", x: "38%", y: "44%", w: "60%", o: 0.38, d: 0 },
-    { c: "var(--wash-olive)", x: "64%", y: "60%", w: "48%", o: 0.32, d: 0.15 },
-    { c: "var(--wash-taupe)", x: "54%", y: "30%", w: "44%", o: 0.4, d: 0.3 },
-  ];
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-[-12%] inset-y-[-25%]" style={{ filter: "url(#watercolour)" }}>
-      {blobs.map((b, i) => (
-        <motion.div
-          key={i}
-          className="absolute aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-multiply"
-          style={{ left: b.x, top: b.y, width: b.w, background: `radial-gradient(circle, ${b.c} 0%, color-mix(in oklab, ${b.c} 60%, transparent) 38%, transparent 70%)` }}
-          initial={instant ? false : { opacity: 0, scale: 0.35 }}
-          animate={{ opacity: b.o, scale: 1 }}
-          transition={instant ? { duration: 0 } : { delay: start + b.d, duration: end - start + 0.8, ease: [0.2, 0.7, 0.2, 1] }}
-        />
-      ))}
-    </div>
-  );
-}
-
 function Invitation({ instant, onReplay }: { instant: boolean; onReplay: () => void }) {
   const cd = useCountdown();
   const reveal = (delay: number) => ({
@@ -81,6 +56,7 @@ function Invitation({ instant, onReplay }: { instant: boolean; onReplay: () => v
     animate: { opacity: 1, y: 0, filter: "blur(0px)" },
     transition: instant ? { duration: 0 } : { duration: 1.1, delay, ease: OUT },
   });
+  const BEATS = { details: instant ? 0 : RIBBON.content, extras: instant ? 0 : RIBBON.content + 0.9 };
   const press = "[text-shadow:0_1px_0_rgb(255_255_255/0.7),0_-0.5px_0_rgb(20_30_45/0.25)]";
   return (
     <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center px-6 pt-[9svh] pb-16 text-center sm:pt-[11svh]">
@@ -88,14 +64,11 @@ function Invitation({ instant, onReplay }: { instant: boolean; onReplay: () => v
         Wir haben uns verlobt
       </motion.p>
 
-      <div className="relative mt-8 w-full">
-        <Wash instant={instant} />
-        <h1 className="relative flex flex-col items-center">
-          <InkName label="Anna-Lena" glyphs={NAME_PATHS.first.glyphs} width={NAME_PATHS.first.width} span={BEATS.firstName} instant={instant} className="w-[min(86vw,34rem)]" />
-          <InkName label="und" glyphs={NAME_PATHS.amp.glyphs} width={NAME_PATHS.amp.width} span={BEATS.ampersand} instant={instant} className="-my-[3%] w-[min(14vw,4.5rem)]" />
-          <InkName label="Matthias" glyphs={NAME_PATHS.second.glyphs} width={NAME_PATHS.second.width} span={BEATS.secondName} instant={instant} className="w-[min(62vw,25rem)]" />
-        </h1>
-      </div>
+      <motion.h1 {...reveal(BEATS.details + 0.1)} className="mt-8 flex flex-col items-center font-script leading-[1.05] text-ink">
+        <span className="text-[clamp(3.2rem,15vw,6rem)]">Anna-Lena</span>
+        <span className="font-serif text-2xl italic text-slate sm:text-3xl">&amp;</span>
+        <span className="text-[clamp(3.2rem,15vw,6rem)]">Matthias</span>
+      </motion.h1>
 
       <motion.div {...reveal(BEATS.details + 0.15)} className={`mt-10 flex items-center gap-5 font-serif text-ink sm:gap-7 ${press}`}>
         <span className="text-[clamp(2.2rem,9vw,3.6rem)] font-light leading-none">25</span>
@@ -181,23 +154,22 @@ export function SaveTheDate() {
     return () => { window.removeEventListener("pointermove", move); window.removeEventListener("deviceorientation", tilt); };
   }, [reduce, lx, ly]);
 
-  useEffect(() => { started.current = performance.now(); }, [run]);
-  const skip = () => { if (!instant && performance.now() - started.current < BEATS.done * 1000) setSkipped(true); };
-  const replay = () => { setSkipped(false); setRun(r => r + 1); window.scrollTo({ top: 0 }); };
+  const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
+  const shown = reduce ? "open" : stage;
+  useEffect(() => { started.current = performance.now(); }, [stage]);
+  const skip = () => { if (shown === "opening" && performance.now() - started.current > 150) { setSkipped(true); setStage("open"); } };
+  const replay = () => { setSkipped(false); setStage("closed"); setRun(r => r + 1); window.scrollTo({ top: 0 }); };
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative min-h-[100svh] overflow-x-hidden bg-background" onPointerDown={skip}>
-        <svg aria-hidden className="absolute h-0 w-0">
-          <filter id="watercolour" x="-20%" y="-20%" width="140%" height="140%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="7" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G" result="d" />
-          </filter>
-        </svg>
-        <div aria-hidden className="pointer-events-none fixed inset-0 opacity-[0.22] mix-blend-multiply" style={{ backgroundImage: PAPER_NOISE }} />
+      <main className="relative min-h-[100svh] overflow-x-hidden bg-background" style={{ ["--paper-noise" as string]: PAPER_NOISE }} onPointerDown={skip}>
+        <div aria-hidden className="pointer-events-none fixed inset-0 opacity-[0.22] mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
         <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_55%,rgb(120_105_85/0.18))]" />
         <motion.div aria-hidden className="pointer-events-none fixed inset-0 mix-blend-soft-light" style={{ background: light }} />
-        <Invitation key={run} instant={instant} onReplay={replay} />
+        {shown !== "open" && (
+          <RibbonCard key={`c${run}`} opening={shown === "opening"} onOpen={() => setStage("opening")} onDone={() => setStage("open")} />
+        )}
+        {shown !== "closed" && <Invitation key={run} instant={instant} onReplay={replay} />}
       </main>
     </MotionConfig>
   );
