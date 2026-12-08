@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig, useMotionValue, useReducedMotion, useSpring, useMotionTemplate } from "motion/react";
 import { Button } from "@/components/ui/button";
-import pubPhoto from "@/assets/matthias_kneipe.jpg.asset.json";
-import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
-import storyRing from "@/assets/story-ring.jpg";
+import { PolaroidTriptych } from "./invitation/polaroid-triptych";
 import watercolorWash from "@/assets/watercolor-wash.png.asset.json";
 import { CALENDAR_ICS, daysUntilEvent } from "@/lib/event-date";
 import { RibbonCard } from "./invitation/ribbon-card";
@@ -29,12 +27,6 @@ function useEventDays() {
   return days;
 }
 
-const STORY = [
-  { src: pubPhoto.url, label: "Matthias in seinem Element" },
-  { src: storyRing, label: "Sie hat Ja gesagt" },
-  { src: selfiePhoto.url, label: "Ganz der Romantiker" },
-];
-
 const PAPER_NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.32 0 0 0 0 0.28 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E\")";
 
@@ -42,10 +34,10 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
   const days = useEventDays();
   const startBeat = instant ? 0 : 1.35;
   const reveal = (delay: number) => {
-    const hidden = { opacity: 0, y: 10, filter: "blur(3px)" };
+    const hidden = { opacity: 0, y: 10 };
     return {
       initial: instant ? false : hidden,
-      animate: instant || revealed ? { opacity: 1, y: 0, filter: "blur(0px)" } : hidden,
+      animate: instant || revealed ? { opacity: 1, y: 0 } : hidden,
       transition: instant ? { duration: 0 } : { duration: 1.1, delay: revealed ? delay : 0, ease: OUT },
     };
   };
@@ -62,13 +54,13 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
           --hero-light: color-mix(in srgb, var(--card) 80%, transparent);
           --hero-shadow: color-mix(in srgb, var(--ink) 20%, transparent);
           --hero-press: 0 1px 0 var(--hero-light), 0 -0.5px 0 var(--hero-shadow);
-          --hero-action-shadow: color-mix(in srgb, var(--ink) 45%, transparent);
-          --hero-secondary-shadow: color-mix(in srgb, var(--ink) 14%, transparent);
+          --hero-action-shadow: color-mix(in srgb, var(--ink) 48%, transparent);
           --wash-mask: radial-gradient(ellipse 64% 58% at 50% 50%, rgb(0 0 0) 42%, rgb(0 0 0 / 0.5) 68%, transparent 86%);
         }
       `}</style>
       <div data-invitation-hero className="invitation-hero relative isolate flex w-full flex-col items-center">
-        <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-[4/3] w-[min(96vw,40rem)] -translate-x-1/2 -translate-y-[48%] select-none">
+        <div className="relative isolate flex w-full flex-col items-center">
+        <div aria-hidden className="pointer-events-none absolute top-[52%] left-1/2 -z-10 aspect-[4/3] w-[min(96vw,38rem)] -translate-x-1/2 -translate-y-1/2 select-none">
           <motion.img src={watercolorWash.url} alt="" loading="eager" fetchPriority="high" className="h-full w-full object-contain mix-blend-multiply opacity-[0.72]"
             style={{ WebkitMaskImage: "var(--wash-mask)", maskImage: "var(--wash-mask)" }}
             initial={instant ? false : { opacity: 0, scale: 0.91 }}
@@ -104,39 +96,29 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
             <p className="mt-1 font-sans text-[10px] uppercase tracking-[0.34em] text-ink/55">85405 NANDLSTADT</p>
           </div>
         </motion.div>
+        </div>
         <motion.p {...reveal(startBeat + 0.65)} className="mt-7 font-serif text-[16px] italic text-sage sm:text-[17px]">Noch {days} Tage bis zu unserem Ja-Wort</motion.p>
-        <motion.div {...reveal(startBeat + 0.8)} className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-          <Button asChild className="group relative inline-flex h-auto items-center justify-center rounded-[2px] bg-ink px-6 py-3.5 font-sans text-[10px] uppercase tracking-[0.28em] text-cream ring-1 ring-inset ring-taupe/35 shadow-[0_10px_24px_-10px_var(--hero-action-shadow)] transition-all duration-300 hover:-translate-y-[1px] hover:bg-teal sm:px-7 sm:text-[10.5px]">
-            <a href={CALENDAR_ICS} download="anna-lena-matthias-hochzeit.ics">Termin vormerken</a>
+        <motion.div {...reveal(startBeat + 0.8)} className="mt-8 flex flex-col items-center justify-center">
+          <Button asChild className="relative inline-flex h-auto items-center justify-center rounded-[2px] bg-ink px-8 py-3.5 font-sans text-[10px] uppercase tracking-[0.3em] text-cream shadow-[0_12px_26px_-12px_var(--hero-action-shadow)] transition-all duration-300 hover:-translate-y-[1px] hover:bg-teal sm:text-[10.5px]">
+            <a href={CALENDAR_ICS} download="anna-lena-matthias-hochzeit.ics"><span aria-hidden className="pointer-events-none absolute inset-[3px] border border-taupe/40" />Termin vormerken</a>
           </Button>
-          <Button asChild variant="outline" className="inline-flex h-auto items-center justify-center rounded-[2px] border border-taupe/75 bg-card/75 px-6 py-3.5 font-sans text-[10px] uppercase tracking-[0.28em] text-ink backdrop-blur-[2px] shadow-[0_6px_16px_-8px_var(--hero-secondary-shadow),inset_0_1px_0_var(--hero-light)] transition-all duration-300 hover:-translate-y-[1px] hover:border-ink/45 hover:bg-card sm:px-7 sm:text-[10.5px]">
-            <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer">Standort &amp; Route</a>
+          <Button asChild variant="link" className="mt-4 inline-flex h-auto items-center gap-1.5 rounded-none px-0 py-1 font-serif text-[15px] font-normal italic tracking-[0.02em] text-ink/75 underline decoration-taupe/85 decoration-1 underline-offset-[6px] transition-colors hover:text-ink hover:decoration-ink/60">
+            <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer">Standort &amp; Route öffnen</a>
           </Button>
         </motion.div>
       </div>
 
-      <div className="mt-14 grid w-full grid-cols-3 gap-3 sm:gap-5" aria-label="Unsere Geschichte">
-        {STORY.map((p, i) => (
-          <motion.figure
-            key={p.label}
-            className="bg-card p-1.5 pb-0 shadow-[0_1px_2px_rgb(20_30_45/0.12),0_18px_30px_-18px_rgb(20_30_45/0.45)] sm:p-2 sm:pb-0"
-            initial={instant ? false : { opacity: 0, y: 24, rotate: 0 }}
-            animate={instant || revealed ? { opacity: 1, y: i === 1 ? -8 : 0, rotate: [-2.5, 0, 2.5][i] ?? 0 } : { opacity: 0, y: 24, rotate: 0 }}
-            transition={instant ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 18, delay: revealed ? BEATS.extras + 0.3 + i * 0.12 : 0 }}
-          >
-            <img src={p.src} alt={p.label} width={768} height={896} loading="eager" fetchPriority="high" className="aspect-[4/5] w-full object-cover saturate-[0.85]" />
-            <figcaption className="py-2 font-serif text-[11px] italic leading-tight text-ink/70 sm:text-sm">{p.label}</figcaption>
-          </motion.figure>
-        ))}
-      </div>
+      <div className="mt-14 w-full"><PolaroidTriptych /></div>
 
-      <motion.p {...reveal(BEATS.extras + 0.6)} className="mt-12 font-script text-3xl text-ink/85 sm:text-4xl">
+      <motion.div aria-hidden {...reveal(BEATS.extras + 0.6)} className="mt-12 h-8 w-px bg-taupe/60" />
+      <motion.p {...reveal(BEATS.extras + 0.6)} className="mt-5 font-script text-[2.5rem] leading-tight text-ink sm:text-[3.4rem]">
         Einladung folgt
       </motion.p>
+      <motion.p {...reveal(BEATS.extras + 0.6)} className="mt-1 font-serif text-[14px] italic text-ink/60">mit allen Details zum Tagesablauf</motion.p>
       <motion.div {...reveal(BEATS.extras + 0.8)} className="w-full flex justify-center"><GuestCorner /></motion.div>
-      <motion.div {...reveal(BEATS.extras + 0.7)} className="mt-12">
-        <Button variant="link" onClick={onReplay} className="mt-3 text-[9px] uppercase tracking-[0.35em] text-ink/50 underline-offset-4 hover:underline">
-          Nochmal ansehen
+      <motion.div {...reveal(BEATS.extras + 0.7)} className="mt-10">
+        <Button variant="link" onClick={onReplay} className="h-auto p-0 font-sans text-[9.5px] uppercase tracking-[0.32em] text-ink/40 transition-colors hover:text-ink/75">
+          Eröffnung erneut ansehen
         </Button>
       </motion.div>
     </div>
