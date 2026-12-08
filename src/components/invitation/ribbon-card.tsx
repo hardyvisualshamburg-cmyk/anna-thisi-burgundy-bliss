@@ -4,7 +4,7 @@ import { RIBBON, span } from "./ribbon-timeline";
 const SILK = [0.45, 0, 0.2, 1] as const;
 const FOLD = [0.6, 0.05, 0.25, 1] as const;
 
-/** Folded linen card with a flat navy silk band and embossed medallion. Tapping releases the band and folds the card open toward the viewer. */
+/** Folded linen card with a split navy silk band and rectangular linen label. Tapping draws the band apart and folds the card open toward the viewer. */
 export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean; open: boolean; onOpen: () => void; onDone: () => void }) {
   const revealed = opening || open;
   const slide = span(RIBBON.slide), unfold = span(RIBBON.unfold), release = span(RIBBON.untie);
@@ -21,16 +21,14 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
       <div className="absolute inset-0 overflow-hidden bg-card [backface-visibility:hidden]" style={{ filter: revealed ? "none" : "url(#deckle)" }}>
         <div className="absolute inset-0 opacity-30 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
         {top ? (
-          <div className="absolute inset-x-0 top-[62%] -translate-y-1/2 text-center text-ink">
-            <p className="font-serif text-5xl font-normal leading-none tracking-[0.12em]">
-              A <span className="-ml-[0.1em] mr-[0.02em] font-serif text-[0.9em] font-light italic tracking-normal">&amp;</span> M
-            </p>
+          <div className="absolute inset-x-0 top-[44%] -translate-y-1/2 text-center">
+            <p className="font-sans text-[9.5px] uppercase tracking-[0.42em] text-ink/55">SAVE THE DATE</p>
+            <div aria-hidden className="mx-auto mt-3 h-px w-7 bg-taupe/60" />
           </div>
         ) : (
-          <div className="absolute inset-x-0 top-[78%] h-4 -translate-y-1/2 whitespace-nowrap font-sans text-[11px] uppercase leading-4 tracking-[0.32em] tabular-nums text-ink/60">
-            <span className="absolute right-[calc(50%_+_0.75rem)]">25 · 06 · 2027</span>
-            <span aria-hidden className="absolute left-1/2 -translate-x-1/2">·</span>
-            <span className="absolute left-[calc(50%_+_0.75rem)]">NANDLSTADT</span>
+          <div className="absolute inset-x-0 top-[58%] -translate-y-1/2 flex flex-col items-center gap-1.5 text-center">
+            <span className="font-serif text-[15px] tracking-[0.26em] lining-nums tabular-nums text-ink/80">25 · 06 · 2027</span>
+            <span className="font-sans text-[9.5px] uppercase tracking-[0.38em] text-ink/50">NANDLSTADT</span>
           </div>
         )}
         <div className={`absolute inset-x-[10px] border-x border-taupe/55 ${top ? "top-[10px] bottom-0 border-t" : "top-0 bottom-[10px] border-b"}`} />
@@ -72,30 +70,38 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
             {half(true)}
             {half(false)}
 
-            <div aria-hidden className="absolute -inset-x-[3px] top-[58%] h-7 -translate-y-1/2">
-              <motion.div className="relative h-full w-full" initial={false}
-                animate={revealed ? { x: ["0%", "3%", "115%"], opacity: [1, 1, 0] } : { x: "0%", opacity: 1 }}
-                transition={revealed ? { ...slide, times: [0, 0.18, 1], ease: SILK, opacity: { ...slide, times: [0, 0.72, 1], ease: "easeInOut" } } : { duration: 0 }}>
-                <div className="absolute inset-0 border-y border-taupe/20 bg-ink shadow-sm">
+            <div aria-hidden className="absolute -inset-x-[3px] top-1/2 z-10 h-[30px] -translate-y-1/2">
+              {(["left", "right"] as const).map((side) => (
+                <motion.div key={side}
+                  className={`absolute inset-y-0 ${side === "left" ? "left-0 right-1/2" : "left-1/2 right-0"} overflow-hidden border-y border-taupe/25 bg-ink bg-linear-to-b from-white/10 via-transparent to-black/20 shadow-[0_5px_12px_-2px_rgb(20_30_45/0.25)]`}
+                  initial={false}
+                  animate={revealed
+                    ? { x: side === "left" ? ["0%", "-4%", "-112%"] : ["0%", "4%", "112%"], opacity: [1, 1, 0] }
+                    : { x: "0%", opacity: 1 }}
+                  transition={revealed
+                    ? { ...slide, times: [0, 0.18, 1], ease: SILK, opacity: { ...slide, times: [0, 0.72, 1], ease: "easeInOut" } }
+                    : { duration: 0 }}>
                   <div className="absolute inset-0 opacity-20 mix-blend-soft-light" style={{ backgroundImage: "var(--paper-noise)" }} />
-                </div>
-                <span className="absolute inset-y-0 left-0 w-[3px] bg-ink brightness-75" />
-                <span className="absolute inset-y-0 right-0 w-[3px] bg-ink brightness-75" />
-                <div className="absolute left-1/2 top-1/2 h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2">
-                  <motion.div data-medallion className="relative flex h-full w-full items-center justify-center rounded-full border border-taupe/60 bg-ink text-taupe shadow-sm" initial={false}
-                    animate={{ scale: revealed ? 0.94 : 1 }} transition={open ? { duration: 0 } : { ...release, ease: SILK }}>
-                    <span className="absolute inset-[3px] rounded-full border border-taupe/30" />
-                    <span className="absolute inset-[3px] rounded-full border-t border-card/25" />
-                    <span data-medallion-text className="relative whitespace-nowrap font-serif text-[17px] font-normal leading-none tracking-normal">A <span className="-ml-[0.08em] text-[0.85em] font-light italic">&amp;</span> M</span>
-                  </motion.div>
-                </div>
-              </motion.div>
+                  <span className={`absolute inset-y-0 ${side === "left" ? "left-0" : "right-0"} w-[3px] bg-ink brightness-75`} />
+                </motion.div>
+              ))}
+              <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
+                <motion.div data-medallion
+                  className="relative rounded-[2px] border border-taupe/75 bg-card px-6 py-3 text-ink shadow-[0_6px_18px_-4px_rgb(20_30_45/0.26),0_1px_2px_rgb(20_30_45/0.12)]"
+                  initial={false}
+                  animate={revealed ? { scale: [1, 1.03, 0.96], opacity: [1, 1, 0] } : { scale: 1, opacity: 1 }}
+                  transition={open ? { duration: 0 } : { ...release, times: [0, 0.3, 1], ease: SILK, opacity: { ...release, times: [0, 0.55, 1], ease: "easeInOut" } }}>
+                  <div className="pointer-events-none absolute inset-0 opacity-25 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
+                  <span className="pointer-events-none absolute inset-[3px] border border-taupe/45" />
+                  <span data-medallion-text className="relative whitespace-nowrap font-serif text-[25px] font-normal leading-none tracking-[0.14em] text-ink">A <span className="-ml-[0.06em] mr-[0.02em] font-serif text-[0.86em] font-light italic text-ink/70">&amp;</span> M</span>
+                </motion.div>
+              </div>
             </div>
           </motion.div>
-          <motion.p className="mt-6 text-center text-[10px] uppercase tracking-[0.3em] text-ink/60"
+          <motion.p className="mt-7 text-center font-serif text-[14px] italic tracking-[0.04em] text-ink/60"
             initial={{ opacity: 0 }} animate={{ opacity: revealed ? 0 : 1 }}
             transition={revealed ? { duration: 0.3 } : { delay: 1.2, duration: 0.8, ease: "easeOut" }}>
-            EINLADUNG ÖFFNEN
+            Zum Öffnen berühren
           </motion.p>
         </div>
       </div>
