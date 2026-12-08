@@ -3,6 +3,7 @@ import { SaveTheDate } from "@/components/save-the-date";
 import pubPhoto from "@/assets/matthias_kneipe.jpg.asset.json";
 import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
 import storyRing from "@/assets/story-ring.jpg";
+import silkRibbonAsset from "@/assets/silk-ribbon.png.asset.json";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/")({
     open: search["open"] === true || search["open"] === "true",
   }),
   head: () => ({
-    links: [pubPhoto.url, storyRing, selfiePhoto.url].map((href) => ({
+    links: [pubPhoto.url, storyRing, selfiePhoto.url, silkRibbonAsset.url].map((href) => ({
       rel: "preload",
       as: "image",
       href,
