@@ -9,6 +9,6 @@ Ablauf:
 - 19:00 Uhr Gemeinsames Grillen, Garten Nandlstadt (gern einen Salat mitbringen)
 - danach Party im Garten Nandlstadt, mit Spotify-Playlist
 Dresscode: wird noch verkündet.
-Anreise: keine besonderen Hinweise; Route über den Button "Route" auf der Karte (Google Maps zum Standesamt Nandlstadt).
+Anreise: keine besonderen Hinweise; über den Link "Standort & Route öffnen" auf der Karte (Google Maps zum Standesamt Nandlstadt).
 Essenswahl bei der Zusage: Fleisch, Fisch oder Vegetarisch.
 Zusage bitte bis 1. März 2027 über den Bereich "Zusage" auf dieser Seite.`;

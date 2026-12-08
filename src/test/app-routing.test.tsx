@@ -3,10 +3,18 @@ import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
+import { Route as invitationRoute } from "@/routes/index";
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
+  it("keeps the private invitation excluded from search-engine indexing", async () => {
+    const head = invitationRoute.options.head;
+    if (!head) throw new Error("Invitation metadata is missing");
+    // The head is static and does not read route context.
+    const metadata = await head({} as Parameters<typeof head>[0]);
+    expect(metadata?.meta).toContainEqual({ name: "robots", content: "noindex, nofollow" });
+  });
   it("matches a page for / instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 

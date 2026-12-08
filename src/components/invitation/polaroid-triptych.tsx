@@ -27,7 +27,7 @@ export function PolaroidTriptych() {
     return (
       <figure className={`group relative flex shrink-0 flex-col rounded-[1.5px] bg-card p-[8px] pb-0 ring-1 ring-taupe/45 shadow-[var(--photo-shadow)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:z-30 hover:-translate-y-1.5 hover:rotate-0 motion-reduce:transition-none ${placement}`}>
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-15 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
-        <span aria-hidden className={`pointer-events-none absolute -top-[7px] left-1/2 z-20 h-[14px] w-[50px] -translate-x-1/2 bg-cream/75 backdrop-blur-[1px] shadow-[var(--tape-shadow)] ${photo.tape}`} style={{ clipPath: TORN_EDGE }} />
+        <span aria-hidden className={`pointer-events-none absolute -top-[7.5px] left-1/2 z-20 h-[15px] w-[56px] -translate-x-1/2 border-y border-taupe/40 bg-[var(--tape-paper)] bg-linear-to-r from-card/20 via-transparent to-taupe/10 shadow-[var(--tape-shadow)] ${photo.tape}`} style={{ clipPath: TORN_EDGE }} />
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-cream after:pointer-events-none after:absolute after:inset-0 after:shadow-[var(--emulsion-shadow)]">
           <img src={photo.src} alt={photo.caption} width={768} height={960} loading="eager" fetchPriority="high" className="h-full w-full object-cover" />
         </div>
@@ -44,7 +44,8 @@ export function PolaroidTriptych() {
       <style>{`
         .polaroid-atelier, .polaroid-viewer {
           --photo-shadow: 0 14px 30px -12px color-mix(in srgb, var(--ink) 26%, transparent), 0 3px 7px -2px color-mix(in srgb, var(--ink) 10%, transparent);
-          --tape-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent);
+          --tape-paper: color-mix(in srgb, color-mix(in srgb, var(--taupe) 60%, var(--cream)) 52%, transparent);
+          --tape-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 7%, transparent);
           --emulsion-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
           --viewer-backdrop: color-mix(in srgb, var(--ink) 48%, transparent);
         }

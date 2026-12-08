@@ -60,11 +60,11 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
       `}</style>
       <div data-invitation-hero className="invitation-hero relative isolate flex w-full flex-col items-center">
         <div className="relative isolate flex w-full flex-col items-center">
-        <div aria-hidden className="pointer-events-none absolute top-[52%] left-1/2 -z-10 aspect-[4/3] w-[min(96vw,38rem)] -translate-x-1/2 -translate-y-1/2 select-none">
-          <motion.img src={watercolorWash.url} alt="" loading="eager" fetchPriority="high" className="h-full w-full object-contain mix-blend-multiply opacity-[0.72]"
+        <div aria-hidden className="pointer-events-none absolute top-[44%] left-1/2 -z-10 aspect-[4/3] w-[min(144vw,44rem)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none">
+          <motion.img src={watercolorWash.url} alt="" loading="eager" fetchPriority="high" className="h-full w-full object-contain mix-blend-multiply opacity-[0.64]"
             style={{ WebkitMaskImage: "var(--wash-mask)", maskImage: "var(--wash-mask)" }}
             initial={instant ? false : { opacity: 0, scale: 0.91 }}
-            animate={instant || revealed ? { opacity: 0.72, scale: 1 } : { opacity: 0, scale: 0.91 }}
+            animate={instant || revealed ? { opacity: 0.64, scale: 1 } : { opacity: 0, scale: 0.91 }}
             transition={instant ? { duration: 0 } : { duration: 1.8, delay: revealed ? startBeat : 0, ease: OUT }} />
         </div>
         <motion.p {...reveal(startBeat)} className="font-sans text-[10.5px] font-light uppercase tracking-[0.44em] text-ink/65 [text-shadow:var(--hero-press)] sm:text-[11px]">

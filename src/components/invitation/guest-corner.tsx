@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useServerFn } from "@tanstack/react-start";
 import { askGuestQuestion } from "@/lib/guest-qa.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 
 const MEALS = ["Fleisch", "Fisch", "Vegetarisch"] as const;
 const SUGGEST = ["Wie ist der Ablauf?", "Gibt es einen Dresscode?", "Wie komme ich hin?"];
@@ -39,7 +40,7 @@ function Questions() {
       <div className="mt-6 space-y-5 text-left">
         <AnimatePresence initial={false}>
           {chat.map((m, i) => (
-            <motion.div key={i} initial={{ opacity: 0, y: 8, filter: "blur(2px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.6 }}>
+            <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
               <p className="text-[11px] uppercase tracking-[0.25em] text-ink/50">{m.q}</p>
               <p className="mt-1 font-serif text-lg leading-snug text-ink">{m.a}</p>
             </motion.div>
@@ -50,17 +51,17 @@ function Questions() {
       {chat.length === 0 && (
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           {SUGGEST.map((s) => (
-            <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-ink/20 px-4 py-1.5 font-serif text-sm italic text-ink/75 transition-colors hover:border-ink/60">
+            <Button variant="ghost" key={s} type="button" onClick={() => send(s)} className="h-auto rounded-[2px] border border-taupe/65 bg-card/60 px-4 py-1.5 font-serif text-[14.5px] font-normal italic text-ink/80 transition-colors hover:border-ink/50 hover:bg-card cursor-pointer">
               {s}
-            </button>
+            </Button>
           ))}
         </div>
       )}
       <form onSubmit={(e) => { e.preventDefault(); send(q); }} className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <input aria-label="Deine Frage" value={q} onChange={(e) => setQ(e.target.value)} maxLength={400} placeholder="Eure Frage …" className={field} />
-        <button type="submit" disabled={busy || q.trim().length < 2} className="shrink-0 pb-2 text-[10px] uppercase tracking-[0.35em] text-ink transition-opacity disabled:opacity-35">
+        <Button variant="link" type="submit" disabled={busy || q.trim().length < 2} className="h-auto shrink-0 rounded-[2px] px-0 pb-2 text-[10px] uppercase tracking-[0.35em] text-ink transition-opacity disabled:opacity-35">
           Fragen
-        </button>
+        </Button>
       </form>
     </section>
   );
@@ -86,14 +87,14 @@ function Rsvp() {
     });
     setState(error ? "error" : "done");
   };
-  const chip = (on: boolean) => `rounded-full border px-5 py-2 font-serif text-base transition-colors ${on ? "border-ink bg-ink text-cream" : "border-ink/25 text-ink hover:border-ink/60"}`;
+  const chip = (on: boolean) => `relative h-auto rounded-[2px] border px-5 py-2.5 font-serif text-[16px] font-normal transition-all duration-300 cursor-pointer ${on ? "border-ink bg-ink text-cream ring-1 ring-inset ring-taupe/40 shadow-[0_8px_18px_-8px_var(--rsvp-chip-shadow)] hover:bg-ink hover:text-cream" : "border-taupe/70 bg-card/65 text-ink hover:border-ink/50 hover:bg-card"}`;
   return (
     <section aria-label="Zusage" className="w-full">
       <Divider title="Zusage" />
       <p className="mt-3 font-serif italic text-ink/70">Wir freuen uns über eure Antwort bis zum 1. März 2027.</p>
       <AnimatePresence mode="wait">
         {state === "done" ? (
-          <motion.p key="done" initial={{ opacity: 0, filter: "blur(3px)" }} animate={{ opacity: 1, filter: "blur(0px)" }} className="mt-10 font-script text-4xl text-ink">
+          <motion.p key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-10 font-script text-4xl text-ink">
             {attending ? "Danke – wir freuen uns auf euch!" : "Schade – danke für eure Antwort."}
           </motion.p>
         ) : (
@@ -103,8 +104,8 @@ function Rsvp() {
             </label>
             <fieldset><legend className={label}>Kommt ihr?</legend>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" aria-pressed={attending === true} onClick={() => setAttending(true)} className={chip(attending === true)}>Wir kommen gern</button>
-                <button type="button" aria-pressed={attending === false} onClick={() => setAttending(false)} className={chip(attending === false)}>Leider nicht</button>
+                <Button variant="ghost" type="button" aria-pressed={attending === true} onClick={() => setAttending(true)} className={chip(attending === true)}>Wir kommen gern</Button>
+                <Button variant="ghost" type="button" aria-pressed={attending === false} onClick={() => setAttending(false)} className={chip(attending === false)}>Leider nicht</Button>
               </div>
             </fieldset>
             {attending && (
@@ -114,7 +115,7 @@ function Rsvp() {
                 </label>
                 <fieldset><legend className={label}>Essenswunsch</legend>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {MEALS.map((m) => <button key={m} type="button" aria-pressed={meal === m} onClick={() => setMeal(m)} className={chip(meal === m)}>{m}</button>)}
+                    {MEALS.map((m) => <Button variant="ghost" key={m} type="button" aria-pressed={meal === m} onClick={() => setMeal(m)} className={chip(meal === m)}>{m}</Button>)}
                   </div>
                 </fieldset>
               </motion.div>
@@ -124,9 +125,10 @@ function Rsvp() {
             </label>
             {(err || state === "error") && <p role="alert" className="font-serif italic text-destructive">{err || "Das hat nicht geklappt. Bitte nochmal versuchen."}</p>}
             <div className="text-center">
-              <button type="submit" disabled={state === "busy"} className="rounded-full bg-ink px-9 py-3 text-[10px] uppercase tracking-[0.35em] text-cream transition-colors hover:bg-teal disabled:opacity-50 sm:text-xs">
+              <Button type="submit" disabled={state === "busy"} className="relative inline-flex h-auto items-center justify-center rounded-[2px] bg-ink px-9 py-3.5 font-sans text-[10px] uppercase tracking-[0.32em] text-cream shadow-[0_12px_26px_-12px_var(--rsvp-action-shadow)] transition-all duration-300 hover:-translate-y-[1px] hover:bg-teal disabled:opacity-50 cursor-pointer">
+                <span aria-hidden className="pointer-events-none absolute inset-[3px] border border-taupe/40" />
                 {state === "busy" ? "Wird gesendet …" : "Antwort senden"}
-              </button>
+              </Button>
             </div>
           </motion.form>
         )}
@@ -138,7 +140,13 @@ function Rsvp() {
 /** Below the card: guest questions answered by AI from the event facts, and a quiet RSVP form. */
 export function GuestCorner() {
   return (
-    <div className="mt-20 flex w-full max-w-md flex-col gap-20 text-center">
+    <div className="guest-stationery mt-20 flex w-full max-w-md flex-col gap-20 text-center">
+      <style>{`
+        .guest-stationery {
+          --rsvp-chip-shadow: color-mix(in srgb, var(--ink) 42%, transparent);
+          --rsvp-action-shadow: color-mix(in srgb, var(--ink) 48%, transparent);
+        }
+      `}</style>
       <Rsvp />
       <Questions />
     </div>
