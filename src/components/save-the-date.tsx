@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig, useMotionValue, useReducedMotion, useSpring, useMotionTemplate } from "motion/react";
 import { Button } from "@/components/ui/button";
-import storyRing from "@/assets/story-ring.jpg";
 import { CALENDAR_ICS, daysUntilEvent } from "@/lib/event-date";
+import { PhotoStack } from "./invitation/photo-stack";
 import { RibbonCard } from "./invitation/ribbon-card";
 import { RIBBON } from "./invitation/ribbon-timeline";
 import { GuestCorner } from "./invitation/guest-corner";
@@ -62,15 +62,14 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         </a>
       </motion.div>
 
-      <motion.figure
-        className="mt-14 w-full max-w-[240px] border border-taupe/60 bg-card p-[6px]"
+      <motion.div
+        className="flex w-full justify-center"
         initial={instant ? false : { opacity: 0, y: 20 }}
         animate={instant || revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
         transition={instant ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 18, delay: revealed ? BEATS.extras + 0.3 : 0 }}
       >
-        <img src={storyRing} alt="Sie hat Ja gesagt" width={768} height={896} loading="eager" fetchPriority="high" className="aspect-[4/5] w-full object-cover saturate-[0.85]" />
-        <figcaption className="px-2 pb-1 pt-3 font-serif text-sm italic leading-tight text-ink/70">Sie hat Ja gesagt</figcaption>
-      </motion.figure>
+        <PhotoStack />
+      </motion.div>
 
       <motion.div {...reveal(BEATS.extras + 0.8)} className="w-full flex justify-center"><GuestCorner /></motion.div>
       <motion.div {...reveal(BEATS.extras + 0.7)} className="mt-12">
