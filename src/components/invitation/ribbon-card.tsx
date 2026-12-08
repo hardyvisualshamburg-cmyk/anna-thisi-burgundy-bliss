@@ -47,14 +47,12 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
       <div className="absolute inset-0 overflow-hidden bg-card [backface-visibility:hidden]" style={{ filter: revealed ? "none" : "url(#deckle)" }}>
         <div className="absolute inset-0 opacity-30 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
         {top ? (
-          <div className="absolute inset-x-0 bottom-[30%] flex flex-col items-center text-ink">
-            <span className="text-[9px] uppercase tracking-[0.55em] text-ink/60">Save the Date</span>
-            <span className="mt-3 font-serif text-4xl font-light tracking-[0.2em]">A <span className="font-script text-3xl tracking-normal text-sage">&amp;</span> M</span>
+          <div className="absolute inset-x-0 top-[92%] -translate-y-1/2 text-center text-ink">
+            <p className="font-serif text-5xl font-normal leading-none tracking-[0.18em]">A <span className="font-serif text-[0.9em] font-light italic tracking-normal">&amp;</span> M</p>
           </div>
         ) : (
-          <div className="absolute inset-x-0 top-[48%] text-center">
-            <div className="font-serif text-sm italic tracking-[0.3em] text-ink/70">25 · 06 · 2027</div>
-            <div className="mt-2 text-[8px] uppercase tracking-[0.5em] text-ink/45">Nandlstadt</div>
+          <div className="absolute inset-x-0 top-[82%] px-1 text-center">
+            <p className="whitespace-nowrap font-sans text-[11px] uppercase tracking-[0.32em] tabular-nums text-ink/60">25 · 06 · 2027&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;NANDLSTADT</p>
           </div>
         )}
         <div className={`absolute inset-x-[10px] border-x border-taupe/50 shadow-[1px_0_0_rgb(255_255_255/0.7)] ${top ? "top-[10px] bottom-0 border-t" : "top-0 bottom-[10px] border-b"}`} />
@@ -72,7 +70,7 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
     <motion.div
       data-layer="cover"
       aria-hidden={open}
-      className="fixed inset-0 z-20 grid h-[100dvh] min-h-[100dvh] place-items-center overflow-hidden bg-background px-6 will-change-transform"
+      className="fixed inset-0 z-20 h-[100dvh] min-h-[100dvh] overflow-hidden bg-background will-change-transform"
       initial={false}
       animate={{ opacity: revealed ? 0 : 1, y: revealed ? -12 : 0, scale: revealed ? 1.01 : 1 }}
       transition={open ? { duration: 0 } : { delay: revealed ? RIBBON.unfold[1] - 0.45 : 0, duration: 0.5 }}
@@ -81,8 +79,8 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_55%,rgb(120_105_85/0.18))]" />
-      <button type="button" aria-label="Karte öffnen" disabled={revealed} onClick={onOpen} className="relative flex flex-col items-center outline-hidden [perspective:1600px]">
-        <motion.div className="relative aspect-[5/7] w-[min(72vw,20rem)] [transform-style:preserve-3d]"
+      <div className="pointer-events-none absolute inset-0 grid place-items-center px-6 [perspective:1600px]">
+        <motion.div className="relative aspect-[5/7] w-[min(86vw,20rem)] [transform-style:preserve-3d]"
           initial={{ opacity: 0, y: 14, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}>
           <motion.div aria-hidden className="absolute -inset-x-2 -bottom-4 top-6 rounded-[50%] bg-[rgb(20_30_45/0.28)] blur-xl" initial={false}
             animate={{ opacity: revealed ? 0 : 1 }} transition={{ ...unfold }} />
@@ -109,6 +107,7 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
                 <feGaussianBlur stdDeviation="0.9" />
               </filter>
             </defs>
+            <g transform="translate(0 20)">
             <motion.g filter="url(#ribbon-shadow)" initial={false} animate={{ opacity: revealed ? 0 : 0.28 }} transition={{ duration: 0.35 }}>
               <rect x={2.8} y={69} width={94.4} height={5.5} fill="#22364a" />
               <path d="M50 71 C 38 58, 24 62, 30 70 M50 71 C 62 58, 76 62, 70 70 M49 72 C 45 81, 42 89, 37 99 M51 72 C 55 81, 58 89, 63 98" stroke="#22364a" strokeWidth={4} fill="none" strokeLinecap="round" />
@@ -128,13 +127,21 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
                 animate={{ opacity: revealed ? 0 : 1, scale: revealed ? 0.5 : 1 }}
                 transition={{ delay: untie.delay + untie.duration * 0.75, duration: 0.25 }} />
             </motion.g>
+            </g>
           </svg>
         </motion.div>
-        <motion.span className="mt-10 text-[10px] uppercase tracking-[0.45em] text-ink/55" initial={{ opacity: 0 }}
-          animate={{ opacity: revealed ? 0 : [0.5, 0.9, 0.5] }} transition={revealed ? { duration: 0.3 } : { delay: 1.2, duration: 4, repeat: Infinity }}>
-          Zum Öffnen antippen
+      </div>
+      <motion.p className="pointer-events-none absolute inset-x-0 bottom-10 pb-[env(safe-area-inset-bottom)] text-center text-[10px] uppercase tracking-[0.28em] text-ink"
+        initial={{ opacity: 0 }} animate={{ opacity: revealed ? 0 : 1 }}
+        transition={revealed ? { duration: 0.3 } : { delay: 1.2, duration: 0.8, ease: "easeOut" }}>
+        <motion.span className="block" initial={false}
+          animate={{ opacity: revealed ? 0 : [0.4, 0.85, 0.4] }}
+          transition={revealed ? { duration: 0.3 } : { delay: 1.2, duration: 3.5, repeat: Infinity, ease: "easeInOut" }}>
+          EINLADUNG ÖFFNEN
         </motion.span>
-      </button>
+      </motion.p>
+      <button type="button" aria-label="Einladung öffnen" disabled={revealed} onClick={onOpen}
+        className="absolute inset-0 cursor-pointer touch-manipulation border-0 bg-transparent outline-hidden" />
     </motion.div>
   );
 }
