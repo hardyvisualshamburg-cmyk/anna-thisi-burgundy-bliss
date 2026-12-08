@@ -4,42 +4,12 @@ import { Button } from "@/components/ui/button";
 import pubPhoto from "@/assets/matthias_kneipe.jpg.asset.json";
 import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
 import storyRing from "@/assets/story-ring.jpg";
+import { CALENDAR_ICS, daysUntilEvent } from "@/lib/event-date";
 import { RibbonCard } from "./invitation/ribbon-card";
 import { RIBBON } from "./invitation/ribbon-timeline";
 import { GuestCorner } from "./invitation/guest-corner";
 
 const OUT = [0.16, 1, 0.3, 1] as const;
-const DATE = new Date("2027-06-25T11:00:00+02:00");
-
-function useCountdown() {
-  const [d, setD] = useState<number[] | null>(null);
-  useEffect(() => {
-    const tick = () => {
-      const t = Math.max(0, DATE.getTime() - Date.now());
-      setD([Math.floor(t / 864e5), Math.floor((t / 36e5) % 24), Math.floor((t / 6e4) % 60), Math.floor((t / 1e3) % 60)]);
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
-  return d;
-}
-
-const ICS = `data:text/calendar;charset=utf-8,${encodeURIComponent(
-  [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//AnnaLenaMatthias//DE",
-    "BEGIN:VEVENT",
-    "UID:annalena-matthias-20270625",
-    "DTSTART;VALUE=DATE:20270625",
-    "DTEND;VALUE=DATE:20270626",
-    "SUMMARY:Anna-Lena & Matthias · Standesamt",
-    "LOCATION:Standesamt Nandlstadt\\, 85405 Nandlstadt",
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ].join("\r\n"),
-)}`;
 
 const STORY = [
   { src: pubPhoto.url, label: "Matthias in seinem Element" },
@@ -51,7 +21,7 @@ const PAPER_NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.32 0 0 0 0 0.28 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E\")";
 
 function Invitation({ instant, revealed, onReplay }: { instant: boolean; revealed: boolean; onReplay: () => void }) {
-  const cd = useCountdown();
+  const [days] = useState(() => daysUntilEvent());
   const reveal = (delay: number) => {
     const hidden = { opacity: 0, y: 10, filter: "blur(3px)" };
     return {
@@ -63,7 +33,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
   const BEATS = { details: instant ? 0 : RIBBON.content, extras: instant ? 0 : RIBBON.content + 0.9 };
   const press = "[text-shadow:0_1px_0_rgb(255_255_255/0.7),0_-0.5px_0_rgb(20_30_45/0.25)]";
   return (
-    <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center px-6 pt-[9svh] pb-16 text-center sm:pt-[11svh]">
+    <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center px-6 pt-[9svh] pb-14 text-center sm:pt-[11svh]">
       <motion.p {...reveal(BEATS.details)} className={`text-[10px] uppercase tracking-[0.6em] text-ink/70 sm:text-xs ${press}`}>
         Wir haben uns verlobt
       </motion.p>
@@ -74,13 +44,15 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         <span className="text-[clamp(3.2rem,15vw,6rem)]">Matthias</span>
       </motion.h1>
 
-      <motion.div {...reveal(BEATS.details + 0.15)} className={`mt-10 flex items-center gap-5 font-serif text-ink sm:gap-7 ${press}`}>
-        <span className="text-[clamp(2.2rem,9vw,3.6rem)] font-light leading-none">25</span>
-        <span className="flex flex-col items-center border-x border-ink/25 px-5 sm:px-7">
-          <span className="font-sans text-[10px] uppercase tracking-[0.45em] text-ink/70 sm:text-xs">Juni</span>
-          <span className="text-lg italic text-sage sm:text-xl">Freitag</span>
-        </span>
-        <span className="text-[clamp(2.2rem,9vw,3.6rem)] font-light leading-none">27</span>
+      <motion.div {...reveal(BEATS.details + 0.15)} className={`mt-10 flex flex-col items-center text-ink ${press}`}>
+        <p className="font-sans text-[10px] uppercase tracking-[0.48em] text-sage sm:text-xs">FREITAG</p>
+        <div className="mt-5 grid grid-cols-[4.5rem_1px_4.5rem_1px_4.5rem] items-center">
+          <span className="text-center font-serif text-[clamp(2.2rem,9vw,3.6rem)] font-light leading-none lining-nums tabular-nums">25</span>
+          <span aria-hidden className="h-10 w-px bg-taupe/60" />
+          <span className="text-center font-sans text-[10px] uppercase tracking-[0.45em] text-ink/70 sm:text-xs">JUNI</span>
+          <span aria-hidden className="h-10 w-px bg-taupe/60" />
+          <span className="text-center font-serif text-[clamp(2.2rem,9vw,3.6rem)] font-light leading-none lining-nums tabular-nums">2027</span>
+        </div>
       </motion.div>
 
       <motion.p {...reveal(BEATS.details + 0.3)} className={`mt-6 font-serif text-lg italic text-ink/85 sm:text-xl ${press}`}>
@@ -88,26 +60,13 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         <span className="block font-sans text-[11px] not-italic tracking-[0.25em] text-ink/55">85405 NANDLSTADT</span>
       </motion.p>
 
-      <motion.div {...reveal(BEATS.extras)} className="mt-9 flex gap-6 text-ink sm:gap-9" aria-label="Countdown">
-        {["Tage", "Std", "Min", "Sek"].map((l, i) => (
-          <div key={l} className="flex flex-col items-center">
-            <span className="font-serif text-2xl font-light tabular-nums sm:text-3xl">{cd ? String(cd[i]).padStart(2, "0") : "––"}</span>
-            <span className="text-[9px] uppercase tracking-[0.3em] text-ink/50">{l}</span>
-          </div>
-        ))}
-      </motion.div>
+      <motion.p {...reveal(BEATS.extras)} className="mt-9 font-sans text-[10px] uppercase tracking-[0.32em] text-sage lining-nums tabular-nums">
+        NOCH {days} TAGE BIS ZUM JA-WORT
+      </motion.p>
 
-      <motion.div {...reveal(BEATS.extras + 0.15)} className="mt-9 flex flex-wrap justify-center gap-3">
-        <a href={ICS} download="anna-lena-matthias.ics" className="rounded-full bg-ink px-7 py-3 text-[10px] uppercase tracking-[0.3em] text-cream transition-colors hover:bg-teal sm:text-xs">
-          In den Kalender
-        </a>
-        <a
-          href="https://www.google.com/maps/dir/?api=1&destination=Standesamt+Nandlstadt,+85405+Nandlstadt"
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-full border border-ink/30 px-7 py-3 text-[10px] uppercase tracking-[0.3em] text-ink transition-colors hover:border-ink sm:text-xs"
-        >
-          Route
+      <motion.div {...reveal(BEATS.extras + 0.15)} className="mt-9 flex justify-center">
+        <a href={CALENDAR_ICS} download="anna-lena-matthias.ics" className="whitespace-nowrap rounded-full bg-ink px-5 py-3 text-[9px] uppercase tracking-[0.24em] text-cream transition-colors hover:bg-teal sm:px-7 sm:text-xs">
+          TERMIN IM KALENDER VORMERKEN
         </a>
       </motion.div>
 
@@ -126,15 +85,15 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         ))}
       </div>
 
-      <motion.p {...reveal(BEATS.extras + 0.6)} className="mt-12 font-script text-3xl text-ink/85 sm:text-4xl">
-        Einladung folgt
-      </motion.p>
       <motion.div {...reveal(BEATS.extras + 0.8)} className="w-full flex justify-center"><GuestCorner /></motion.div>
       <motion.div {...reveal(BEATS.extras + 0.7)} className="mt-12">
         <Button variant="link" onClick={onReplay} className="mt-3 text-[9px] uppercase tracking-[0.35em] text-ink/50 underline-offset-4 hover:underline">
           Nochmal ansehen
         </Button>
       </motion.div>
+      <motion.p {...reveal(BEATS.extras + 0.9)} className="mt-16 max-w-xs font-serif text-xl italic leading-relaxed text-ink/80 sm:text-2xl">
+        Die offizielle Einladung mit allen Details folgt
+      </motion.p>
     </div>
   );
 }
@@ -178,6 +137,7 @@ export function SaveTheDate({ initialOpen = false }: { initialOpen?: boolean }) 
           inert={shown !== "open"}
           className={`relative z-0 min-h-[100dvh] ${shown === "open" ? "pointer-events-auto" : "pointer-events-none"}`}
         >
+          <div aria-hidden className="pointer-events-none absolute inset-3 border border-taupe/45" />
           <Invitation key={run} instant={instant} revealed={shown !== "closed"} onReplay={replay} />
         </div>
 
