@@ -50,13 +50,16 @@ const STORY = [
 const PAPER_NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.32 0 0 0 0 0.28 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E\")";
 
-function Invitation({ instant, onReplay }: { instant: boolean; onReplay: () => void }) {
+function Invitation({ instant, revealed, onReplay }: { instant: boolean; revealed: boolean; onReplay: () => void }) {
   const cd = useCountdown();
-  const reveal = (delay: number) => ({
-    initial: instant ? false : { opacity: 0, y: 10, filter: "blur(3px)" },
-    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-    transition: instant ? { duration: 0 } : { duration: 1.1, delay, ease: OUT },
-  });
+  const reveal = (delay: number) => {
+    const hidden = { opacity: 0, y: 10, filter: "blur(3px)" };
+    return {
+      initial: instant ? false : hidden,
+      animate: instant || revealed ? { opacity: 1, y: 0, filter: "blur(0px)" } : hidden,
+      transition: instant ? { duration: 0 } : { duration: 1.1, delay: revealed ? delay : 0, ease: OUT },
+    };
+  };
   const BEATS = { details: instant ? 0 : RIBBON.content, extras: instant ? 0 : RIBBON.content + 0.9 };
   const press = "[text-shadow:0_1px_0_rgb(255_255_255/0.7),0_-0.5px_0_rgb(20_30_45/0.25)]";
   return (
@@ -114,10 +117,10 @@ function Invitation({ instant, onReplay }: { instant: boolean; onReplay: () => v
             key={p.label}
             className="bg-card p-1.5 pb-0 shadow-[0_1px_2px_rgb(20_30_45/0.12),0_18px_30px_-18px_rgb(20_30_45/0.45)] sm:p-2 sm:pb-0"
             initial={instant ? false : { opacity: 0, y: 24, rotate: 0 }}
-            animate={{ opacity: 1, y: i === 1 ? -8 : 0, rotate: [-2.5, 0, 2.5][i] ?? 0 }}
-            transition={instant ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 18, delay: BEATS.extras + 0.3 + i * 0.12 }}
+            animate={instant || revealed ? { opacity: 1, y: i === 1 ? -8 : 0, rotate: [-2.5, 0, 2.5][i] ?? 0 } : { opacity: 0, y: 24, rotate: 0 }}
+            transition={instant ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 18, delay: revealed ? BEATS.extras + 0.3 + i * 0.12 : 0 }}
           >
-            <img src={p.src} alt={p.label} width={768} height={896} loading="lazy" className="aspect-[4/5] w-full object-cover saturate-[0.85]" />
+            <img src={p.src} alt={p.label} width={768} height={896} loading="eager" fetchPriority="high" className="aspect-[4/5] w-full object-cover saturate-[0.85]" />
             <figcaption className="py-2 font-serif text-[11px] italic leading-tight text-ink/70 sm:text-sm">{p.label}</figcaption>
           </motion.figure>
         ))}
@@ -136,11 +139,11 @@ function Invitation({ instant, onReplay }: { instant: boolean; onReplay: () => v
   );
 }
 
-export function SaveTheDate() {
+export function SaveTheDate({ initialOpen = false }: { initialOpen?: boolean }) {
   const reduce = !!useReducedMotion();
   const [run, setRun] = useState(0);
   const [skipped, setSkipped] = useState(false);
-  const instant = reduce || skipped;
+  const instant = reduce || skipped || initialOpen;
   const started = useRef(0);
 
   // Soft light that follows the pointer or the tilt of the phone, catching the paper's tooth.
@@ -156,7 +159,7 @@ export function SaveTheDate() {
     return () => { window.removeEventListener("pointermove", move); window.removeEventListener("deviceorientation", tilt); };
   }, [reduce, lx, ly]);
 
-  const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
+  const [stage, setStage] = useState<"closed" | "opening" | "open">(() => initialOpen ? "open" : "closed");
   const shown = reduce ? "open" : stage;
   useEffect(() => { started.current = performance.now(); }, [stage]);
   const skip = () => { if (shown === "opening" && performance.now() - started.current > 150) { setSkipped(true); setStage("open"); } };
@@ -164,14 +167,27 @@ export function SaveTheDate() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative min-h-[100svh] overflow-x-hidden bg-background" style={{ ["--paper-noise" as string]: PAPER_NOISE }} onPointerDown={skip}>
+      <main className="relative min-h-[100dvh] overflow-x-hidden bg-background" style={{ ["--paper-noise" as string]: PAPER_NOISE }} onPointerDown={skip}>
         <div aria-hidden className="pointer-events-none fixed inset-0 opacity-[0.22] mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
         <div aria-hidden className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_55%,rgb(120_105_85/0.18))]" />
         <motion.div aria-hidden className="pointer-events-none fixed inset-0 mix-blend-soft-light" style={{ background: light }} />
-        {shown !== "open" && (
-          <RibbonCard key={`c${run}`} opening={shown === "opening"} onOpen={() => setStage("opening")} onDone={() => setStage("open")} />
-        )}
-        {shown !== "closed" && <Invitation key={run} instant={instant} onReplay={replay} />}
+
+        <div
+          data-layer="invitation"
+          aria-hidden={shown !== "open"}
+          inert={shown !== "open"}
+          className={`relative z-0 min-h-[100dvh] ${shown === "open" ? "pointer-events-auto" : "pointer-events-none"}`}
+        >
+          <Invitation key={run} instant={instant} revealed={shown !== "closed"} onReplay={replay} />
+        </div>
+
+        <RibbonCard
+          key={`c${run}`}
+          opening={shown === "opening"}
+          open={shown === "open"}
+          onOpen={() => setStage("opening")}
+          onDone={() => setStage("open")}
+        />
       </main>
     </MotionConfig>
   );

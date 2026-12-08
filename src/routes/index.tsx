@@ -1,9 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SaveTheDate } from "@/components/save-the-date";
+import pubPhoto from "@/assets/matthias_kneipe.jpg.asset.json";
+import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
+import storyRing from "@/assets/story-ring.jpg";
 
 export const Route = createFileRoute("/")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): { open?: boolean } => ({
+    open: search["open"] === true || search["open"] === "true",
+  }),
   head: () => ({
+    links: [pubPhoto.url, storyRing, selfiePhoto.url].map((href) => ({
+      rel: "preload",
+      as: "image",
+      href,
+    }) as const),
     meta: [
       { title: "Save the Date · Anna-Lena & Matthias · 25.06.2027" },
       { name: "description", content: "Anna-Lena & Matthias haben sich verlobt – merkt euch den 25. Juni 2027, Standesamt Nandlstadt. Öffne deinen Umschlag." },
@@ -13,5 +24,10 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: SaveTheDate,
+  component: HomePage,
 });
+
+function HomePage() {
+  const { open } = Route.useSearch();
+  return <SaveTheDate initialOpen={open === true} />;
+}
