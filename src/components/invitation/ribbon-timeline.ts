@@ -1,8 +1,13 @@
-/** Choreography for the silk-band reveal, in seconds after the guest taps. Pure TS so timing stays in one place and is tested. */
+/** Choreography for the silk-ribbon reveal, in seconds after the guest taps. Pure TS so timing stays in one place and is tested. */
 export const RIBBON = {
-  /** The medallion settles as the band releases. */
+  /** Whole untie, from first tug to knot gone. */
   untie: [0, 0.95] as const,
-  /** The flat band slides smoothly sideways, then fades. */
+  /** One tail is tugged. */
+  pull: [0, 0.4] as const,
+  /** First loop slips through the knot, then the second. */
+  loopA: [0.2, 0.7] as const,
+  loopB: [0.42, 0.95] as const,
+  /** Freed strands fall away loosely, under gravity, out of frame. */
   slide: [0.6, 2.0] as const,
   /** The two card halves fold open. */
   unfold: [1.2, 2.6] as const,
