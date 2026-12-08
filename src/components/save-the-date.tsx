@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, MotionConfig, useMotionValue, useReducedMotion, useSpring, useMotionTemplate } from "motion/react";
 import { Button } from "@/components/ui/button";
-import pubPhoto from "@/assets/matthias_kneipe.jpg.asset.json";
-import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
 import storyRing from "@/assets/story-ring.jpg";
 import { CALENDAR_ICS, daysUntilEvent } from "@/lib/event-date";
 import { RibbonCard } from "./invitation/ribbon-card";
@@ -10,12 +8,6 @@ import { RIBBON } from "./invitation/ribbon-timeline";
 import { GuestCorner } from "./invitation/guest-corner";
 
 const OUT = [0.16, 1, 0.3, 1] as const;
-
-const STORY = [
-  { src: pubPhoto.url, label: "Matthias in seinem Element" },
-  { src: storyRing, label: "Sie hat Ja gesagt" },
-  { src: selfiePhoto.url, label: "Ganz der Romantiker" },
-];
 
 const PAPER_NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.32 0 0 0 0 0.28 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E\")";
@@ -70,20 +62,15 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         </a>
       </motion.div>
 
-      <div className="mt-14 grid w-full grid-cols-3 gap-3 sm:gap-5" aria-label="Unsere Geschichte">
-        {STORY.map((p, i) => (
-          <motion.figure
-            key={p.label}
-            className="bg-card p-1.5 pb-0 shadow-[0_1px_2px_rgb(20_30_45/0.12),0_18px_30px_-18px_rgb(20_30_45/0.45)] sm:p-2 sm:pb-0"
-            initial={instant ? false : { opacity: 0, y: 24, rotate: 0 }}
-            animate={instant || revealed ? { opacity: 1, y: i === 1 ? -8 : 0, rotate: [-2.5, 0, 2.5][i] ?? 0 } : { opacity: 0, y: 24, rotate: 0 }}
-            transition={instant ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 18, delay: revealed ? BEATS.extras + 0.3 + i * 0.12 : 0 }}
-          >
-            <img src={p.src} alt={p.label} width={768} height={896} loading="eager" fetchPriority="high" className="aspect-[4/5] w-full object-cover saturate-[0.85]" />
-            <figcaption className="py-2 font-serif text-[11px] italic leading-tight text-ink/70 sm:text-sm">{p.label}</figcaption>
-          </motion.figure>
-        ))}
-      </div>
+      <motion.figure
+        className="mt-14 w-full max-w-[240px] border border-taupe/60 bg-card p-[6px]"
+        initial={instant ? false : { opacity: 0, y: 20 }}
+        animate={instant || revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+        transition={instant ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 18, delay: revealed ? BEATS.extras + 0.3 : 0 }}
+      >
+        <img src={storyRing} alt="Sie hat Ja gesagt" width={768} height={896} loading="eager" fetchPriority="high" className="aspect-[4/5] w-full object-cover saturate-[0.85]" />
+        <figcaption className="px-2 pb-1 pt-3 font-serif text-sm italic leading-tight text-ink/70">Sie hat Ja gesagt</figcaption>
+      </motion.figure>
 
       <motion.div {...reveal(BEATS.extras + 0.8)} className="w-full flex justify-center"><GuestCorner /></motion.div>
       <motion.div {...reveal(BEATS.extras + 0.7)} className="mt-12">
