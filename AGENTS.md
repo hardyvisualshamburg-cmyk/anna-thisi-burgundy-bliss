@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- The Save the Date is a silk-ribbon reveal (src/components/invitation/ribbon-card.tsx): an SVG ribbon unties and two CSS-3D card halves fold open, transform/opacity only, so it stays light on phones without WebGL or images.
+- The Save the Date is a silk-ribbon reveal (src/components/invitation/ribbon-card.tsx): an SVG ribbon with filled silk loops, full-width diagonal-cut tails and a gathered knot unties on the card's center fold, then two CSS-3D card halves fold open; keep rendering to transform/opacity so it stays light on phones without WebGL or images.
 - Keep the cover and inner invitation pre-mounted as separate layers from the first render; reveal with GPU-friendly transform/opacity and accessibility state, never conditional mounting, to avoid iOS reload flashes and layout shifts.
 - Keep the choreography in ribbon-timeline.ts (pure TS, tested); components only read its beats, so timing changes stay in one place.
 - Paper texture uses inline SVG filters/noise instead of images, to keep loading fast.
