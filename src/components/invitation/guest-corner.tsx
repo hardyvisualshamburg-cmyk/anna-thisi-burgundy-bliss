@@ -5,7 +5,6 @@ import { askGuestQuestion } from "@/lib/guest-qa.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
-const MEALS = ["Fleisch", "Fisch", "Vegetarisch"] as const;
 const SUGGEST = ["Wie ist der Ablauf?", "Gibt es einen Dresscode?", "Wie kommen wir hin?"];
 const label = "font-serif text-[11px] uppercase tracking-[0.32em] text-ink/60";
 const field = "w-full border-0 border-b border-ink/25 bg-transparent px-0 py-2 font-serif text-lg text-ink placeholder:text-ink/35 focus:border-ink focus:outline-hidden";
@@ -70,12 +69,10 @@ function Questions() {
 const STORE = "am_rsvp_v1";
 const centered = "w-full border-0 border-b border-taupe/75 bg-transparent px-2 py-2 text-center font-serif text-[18px] text-ink placeholder:italic placeholder:text-ink/35 transition-colors focus:border-ink focus:outline-hidden";
 const roundBtn = "inline-flex h-7 w-7 items-center justify-center rounded-none border border-ink/30 bg-transparent font-serif text-base leading-none text-ink transition-colors hover:border-ink disabled:opacity-35 cursor-pointer";
-type Meal = (typeof MEALS)[number];
 
 function Rsvp() {
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guests, setGuests] = useState(1);
-  const [selectedMeals, setSelectedMeals] = useState<Meal[]>([]);
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [err, setErr] = useState("");
   useEffect(() => {
@@ -87,25 +84,19 @@ function Rsvp() {
   const changeGuests = (n: number) => {
     const next = Math.min(10, Math.max(1, n));
     setGuests(next);
-    if (next === 1) setSelectedMeals((m) => m.slice(0, 1));
   };
-  const toggleMeal = (m: Meal) => setSelectedMeals((cur) =>
-    guests === 1 ? [m] : cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const name = String(f.get("name") ?? "").trim();
     if (!name) return setErr("Bitte gebt euren Namen an.");
     if (attending === null) return setErr("Kommt ihr? Bitte auswählen.");
-    const firstMeal = selectedMeals[0];
-    if (attending && !firstMeal) return setErr("Bitte wählt ein Essen.");
     setErr(""); setState("busy");
     const typed = String(f.get("note") ?? "").trim();
-    const prefix = attending && selectedMeals.length > 1 ? `Essenswünsche: ${selectedMeals.join(" & ")}` : "";
-    const note = [prefix, typed].filter(Boolean).join("\n").slice(0, 1000) || null;
+    const note = typed.slice(0, 1000) || null;
     const { error } = await supabase.from("rsvps").insert({
       name: name.slice(0, 120), attending, guests: attending ? guests : 1,
-      meal: attending ? firstMeal ?? null : null, note,
+      meal: null, note,
     });
     if (error) return setState("error");
     try { localStorage.setItem(STORE, JSON.stringify({ name, attending })); } catch { /* private mode */ }
@@ -113,7 +104,7 @@ function Rsvp() {
   };
   const reopen = () => {
     try { localStorage.removeItem(STORE); } catch { /* ignore */ }
-    setAttending(null); setGuests(1); setSelectedMeals([]); setState("idle");
+    setAttending(null); setGuests(1); setState("idle");
   };
   const chip = (on: boolean) => `rounded-none border px-5 py-2 font-serif text-[16px] transition-colors cursor-pointer ${on ? "border-ink bg-ink text-cream" : "border-ink/30 bg-transparent text-ink hover:border-ink"}`;
   return (
@@ -151,12 +142,6 @@ function Rsvp() {
                   </div>
                   <input type="hidden" name="guests" value={guests} />
                 </div>
-                <fieldset><legend className={`${label} mx-auto`}>Essenswunsch</legend>
-                  <div className="mt-3 flex flex-wrap justify-center gap-2.5">
-                    {MEALS.map((m) => <button key={m} type="button" aria-pressed={selectedMeals.includes(m)} onClick={() => toggleMeal(m)} className={chip(selectedMeals.includes(m))}>{m}</button>)}
-                  </div>
-                  {guests > 1 && <p className="mt-3 font-serif text-[13px] italic text-ink/55">Bei verschiedenen Wünschen einfach mehrere auswählen</p>}
-                </fieldset>
               </motion.div>
             )}
             <label className="block"><span className={label}>Nachricht (optional)</span>
