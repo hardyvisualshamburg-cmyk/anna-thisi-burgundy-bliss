@@ -27,11 +27,61 @@ function useEventDays() {
   return days;
 }
 
+function useWatercolorAlpha(src: string) {
+  const [clean, setClean] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.onload = () => {
+      if (cancelled) return;
+      const scale = Math.min(1, 1100 / img.naturalWidth);
+      const cw = Math.max(4, Math.round(img.naturalWidth * scale)), ch = Math.max(4, Math.round(img.naturalHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = cw; canvas.height = ch;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, cw, ch);
+      let data: ImageData;
+      try { data = ctx.getImageData(0, 0, cw, ch); } catch { return; }
+      const px = data.data;
+      const corners = [[2, 2], [cw - 3, 2], [2, ch - 3], [cw - 3, ch - 3]];
+      const avg = (c: number) => corners.reduce((sum, [x, y]) => sum + (px[(y * cw + x) * 4 + c] ?? 255), 0) / 4;
+      const wr = Math.max(238, avg(0)), wg = Math.max(238, avg(1)), wb = Math.max(238, avg(2));
+      const cutoff = 0.962;
+      const unmix = (n: number, a: number) => Math.max(0, Math.min(255, Math.round((1 - (1 - n) / a) * 255)));
+      for (let y = 0; y < ch; y++) {
+        const ny = (y / (ch - 1)) * 2 - 1;
+        for (let x = 0; x < cw; x++) {
+          const i = (y * cw + x) * 4;
+          const nx = (x / (cw - 1)) * 2 - 1;
+          const dist = Math.hypot(nx / 0.9, ny / 0.86);
+          if (dist >= 1) { px[i + 3] = 0; continue; }
+          const edgeFade = dist <= 0.58 ? 1 : Math.pow(1 - (dist - 0.58) / 0.42, 1.7);
+          const nr = Math.min(1, (px[i] ?? 255) / wr / cutoff), ng = Math.min(1, (px[i + 1] ?? 255) / wg / cutoff), nb = Math.min(1, (px[i + 2] ?? 255) / wb / cutoff);
+          const minC = Math.min(nr, ng, nb);
+          if (minC >= 1) { px[i + 3] = 0; continue; }
+          const rawAlpha = Math.min(1, (1 - minC) * 1.32);
+          px[i] = unmix(nr, rawAlpha); px[i + 1] = unmix(ng, rawAlpha); px[i + 2] = unmix(nb, rawAlpha);
+          px[i + 3] = Math.round(rawAlpha * edgeFade * 255);
+        }
+      }
+      ctx.putImageData(data, 0, 0);
+      setClean(canvas.toDataURL("image/png"));
+    };
+    img.src = src;
+    return () => { cancelled = true; };
+  }, [src]);
+  return clean;
+}
+
 const PAPER_NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.32 0 0 0 0 0.28 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E\")";
 
 function Invitation({ instant, revealed, onReplay }: { instant: boolean; revealed: boolean; onReplay: () => void }) {
   const days = useEventDays();
+  const cleanWatercolor = useWatercolorAlpha(watercolorWash.url);
   const startBeat = instant ? 0 : 1.35;
   const reveal = (delay: number) => {
     const hidden = { opacity: 0, y: 10 };
@@ -55,52 +105,66 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
           --hero-shadow: color-mix(in srgb, var(--ink) 20%, transparent);
           --hero-press: 0 1px 0 var(--hero-light), 0 -0.5px 0 var(--hero-shadow);
           --hero-action-shadow: color-mix(in srgb, var(--ink) 48%, transparent);
-          --wash-mask: radial-gradient(ellipse 64% 58% at 50% 50%, rgb(0 0 0) 42%, rgb(0 0 0 / 0.5) 68%, transparent 86%);
         }
       `}</style>
       <div data-invitation-hero className="invitation-hero relative isolate flex w-full flex-col items-center">
         <div className="relative isolate flex w-full flex-col items-center">
-        <div aria-hidden className="pointer-events-none absolute top-[44%] left-1/2 -z-10 aspect-[4/3] w-[min(144vw,44rem)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none">
-          <motion.img src={watercolorWash.url} alt="" loading="eager" fetchPriority="high" className="h-full w-full object-contain mix-blend-multiply opacity-[0.64]"
-            style={{ WebkitMaskImage: "var(--wash-mask)", maskImage: "var(--wash-mask)" }}
-            initial={instant ? false : { opacity: 0, scale: 0.91 }}
-            animate={instant || revealed ? { opacity: 0.64, scale: 1 } : { opacity: 0, scale: 0.91 }}
-            transition={instant ? { duration: 0 } : { duration: 1.8, delay: revealed ? startBeat : 0, ease: OUT }} />
-        </div>
-        <motion.p {...reveal(startBeat)} className="font-sans text-[10.5px] font-light uppercase tracking-[0.44em] text-ink/65 [text-shadow:var(--hero-press)] sm:text-[11px]">
+        {cleanWatercolor && (
+          <div aria-hidden className="pointer-events-none absolute top-[45%] left-1/2 z-0 aspect-[4/3] w-[min(142vw,43rem)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none">
+            <motion.img src={cleanWatercolor} alt="" className="h-full w-full object-contain mix-blend-multiply"
+              initial={instant ? false : { opacity: 0, scale: 0.91 }}
+              animate={instant || revealed ? { opacity: 0.78, scale: 1 } : { opacity: 0, scale: 0.91 }}
+              transition={instant ? { duration: 0 } : { duration: 1.8, delay: revealed ? startBeat : 0, ease: OUT }} />
+          </div>
+        )}
+        <motion.p {...reveal(startBeat)} className="relative z-10 font-sans text-[10.5px] font-light uppercase tracking-[0.44em] text-ink/65 [text-shadow:var(--hero-press)] sm:text-[11px]">
           WIR HABEN UNS VERLOBT
         </motion.p>
-        <h1 className="mt-7 flex flex-col items-center text-ink">
+        <h1 className="relative z-10 mt-7 flex flex-col items-center text-ink">
           <motion.span {...inkFlow(startBeat + 0.12)} className="font-script text-[3.6rem] leading-[1.04] text-ink [text-shadow:0_1px_0_var(--hero-light)] sm:text-[6.3rem]">Anna-Lena</motion.span>
-          <motion.span className="-my-1 flex items-center gap-3.5"
+          <motion.span className="my-1.5 flex items-center gap-4"
             initial={instant ? false : { opacity: 0, scale: 0.94 }} animate={{ opacity: instant || revealed ? 1 : 0, scale: instant || revealed ? 1 : 0.94 }}
             transition={instant ? { duration: 0 } : { delay: revealed ? startBeat + 0.52 : 0, duration: 0.8, ease: OUT }}>
-            <span aria-hidden className="h-px w-6 bg-taupe/65 shadow-[0_1px_0_var(--hero-light)] sm:w-8" />
-            <span className="font-serif text-[1.85rem] font-light italic leading-none text-teal sm:text-[2.5rem]">&amp;</span>
-            <span aria-hidden className="h-px w-6 bg-taupe/65 shadow-[0_1px_0_var(--hero-light)] sm:w-8" />
+            <span aria-hidden className="h-px w-9 bg-linear-to-r from-transparent to-taupe/80" />
+            <span className="font-serif text-[clamp(1.75rem,4.6vw,2.25rem)] font-light italic leading-none text-teal">&amp;</span>
+            <span aria-hidden className="h-px w-9 bg-linear-to-l from-transparent to-taupe/80" />
           </motion.span>
           <motion.span {...inkFlow(startBeat + 0.68)} className="font-script text-[3.6rem] leading-[1.04] text-ink [text-shadow:0_1px_0_var(--hero-light)] sm:text-[6.3rem]">Matthias</motion.span>
         </h1>
-        <motion.div {...reveal(startBeat + 0.4)} className="mt-10 flex w-full flex-col items-center">
-          <div className="flex w-full items-center justify-center gap-4 sm:gap-6">
-            <div className="w-[6.7rem] min-w-0 border-y border-taupe/60 py-2 text-center shadow-[0_1px_0_var(--hero-light)] sm:w-[8rem]">
+        <motion.p {...reveal(startBeat + 0.95)} className="relative z-10 mt-7 max-w-[20rem] font-serif text-[clamp(1.14rem,4.1vw,1.34rem)] font-normal italic leading-[1.55] tracking-[0.01em] text-ink/85 sm:max-w-md">
+          Du bist herzlich eingeladen,
+          <br />
+          diesen besonderen Tag mit uns zu feiern.
+        </motion.p>
+        <motion.div {...reveal(startBeat + 1.05)} className="relative z-10 mt-6 flex w-full flex-col items-center">
+          <div className="flex items-center justify-center gap-3">
+            <span aria-hidden className="h-px w-8 bg-linear-to-r from-transparent to-taupe/70" />
+            <span aria-hidden className="h-[3.5px] w-[3.5px] rotate-45 bg-taupe/80" />
+            <span aria-hidden className="h-px w-8 bg-linear-to-l from-transparent to-taupe/70" />
+          </div>
+          <div className="mt-6 flex w-full items-center justify-center gap-5 sm:gap-7">
+            <div className="relative w-[6.5rem] min-w-0 py-2 text-center sm:w-[8rem]">
+              <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent to-taupe/70" />
               <span className="block font-sans text-[10px] uppercase tracking-[0.32em] text-ink/75 sm:text-[11px]">FREITAG</span>
+              <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent to-taupe/70" />
             </div>
-            <span className="px-1 font-serif text-[3.25rem] font-light leading-none lining-nums text-ink [text-shadow:var(--hero-press)] sm:text-[4.5rem]">25</span>
-            <div className="w-[6.7rem] min-w-0 border-y border-taupe/60 py-2 text-center shadow-[0_1px_0_var(--hero-light)] sm:w-[8rem]">
+            <span className="font-serif text-[clamp(3.3rem,10.5vw,4.45rem)] font-light leading-[0.88] -translate-y-[1px] lining-nums text-ink [text-shadow:var(--hero-press)]">25</span>
+            <div className="relative w-[6.5rem] min-w-0 py-2 text-center sm:w-[8rem]">
+              <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-linear-to-l from-transparent to-taupe/70" />
               <span className="block whitespace-nowrap font-sans text-[10px] uppercase tracking-[0.26em] lining-nums tabular-nums text-ink/75 sm:text-[11px]">JUNI 2027</span>
+              <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-linear-to-l from-transparent to-taupe/70" />
             </div>
           </div>
           <div className="mt-6 text-center">
-            <p className="font-serif text-[1.35rem] italic leading-snug text-ink/90 sm:text-[1.55rem]">Standesamt Nandlstadt</p>
-            <p className="mt-1 font-sans text-[10px] uppercase tracking-[0.34em] text-ink/55">85405 NANDLSTADT</p>
+            <p className="font-serif text-[1.4rem] font-normal not-italic tracking-[0.035em] text-ink sm:text-[1.58rem]">Standesamt Nandlstadt</p>
+            <p className="mt-1 font-sans text-[9.5px] uppercase tracking-[0.38em] text-ink/50">85405 NANDLSTADT</p>
           </div>
         </motion.div>
         </div>
-        <motion.p {...reveal(startBeat + 0.65)} className="mt-7 font-serif text-[16px] italic text-sage sm:text-[17px]">Noch {days} Tage bis zu unserem Ja-Wort</motion.p>
-        <motion.div {...reveal(startBeat + 0.8)} className="mt-8 flex flex-col items-center justify-center">
-          <Button asChild className="relative inline-flex h-auto items-center justify-center rounded-[2px] bg-ink px-8 py-3.5 font-sans text-[10px] uppercase tracking-[0.3em] text-cream shadow-[0_12px_26px_-12px_var(--hero-action-shadow)] transition-all duration-300 hover:-translate-y-[1px] hover:bg-teal sm:text-[10.5px]">
-            <a href={CALENDAR_ICS} download="anna-lena-matthias-hochzeit.ics"><span aria-hidden className="pointer-events-none absolute inset-[3px] border border-taupe/40" />Termin vormerken</a>
+        <motion.p {...reveal(startBeat + 1.15)} className="mt-7 font-sans text-[9.5px] uppercase tracking-[0.36em] lining-nums tabular-nums text-sage">· Noch {days} Tage bis zum Ja-Wort ·</motion.p>
+        <motion.div {...reveal(startBeat + 1.25)} className="mt-8 flex flex-col items-center justify-center">
+          <Button asChild className="group relative inline-flex h-auto items-center justify-center rounded-[2px] border border-ink/35 bg-card/90 px-8 py-3.5 font-sans text-[10px] uppercase tracking-[0.32em] text-ink shadow-[0_10px_24px_-12px_rgb(20_30_45/0.2),inset_0_1px_0_rgb(255_255_255/0.9)] transition-all duration-300 hover:-translate-y-[1px] hover:border-ink hover:bg-ink hover:text-cream active:bg-ink active:text-cream sm:px-9 sm:text-[10.5px]">
+            <a href={CALENDAR_ICS} download="anna-lena-matthias-hochzeit.ics"><span aria-hidden className="pointer-events-none absolute inset-[3px] border border-taupe/55 transition-colors duration-300 group-hover:border-taupe/40" />Termin vormerken</a>
           </Button>
           <Button asChild variant="link" className="mt-4 inline-flex h-auto items-center gap-1.5 rounded-none px-0 py-1 font-serif text-[15px] font-normal italic tracking-[0.02em] text-ink/75 underline decoration-taupe/85 decoration-1 underline-offset-[6px] transition-colors hover:text-ink hover:decoration-ink/60">
             <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer">Standort &amp; Route öffnen</a>
@@ -162,7 +226,7 @@ export function SaveTheDate({ initialOpen = false }: { initialOpen?: boolean }) 
           data-layer="invitation"
           aria-hidden={shown !== "open"}
           inert={shown !== "open"}
-          className={`relative z-0 min-h-[100dvh] ${shown === "open" ? "pointer-events-auto" : "pointer-events-none"}`}
+          className={`relative min-h-[100dvh] ${shown === "open" ? "pointer-events-auto" : "pointer-events-none"}`}
         >
           <Invitation key={run} instant={instant} revealed={shown !== "closed"} onReplay={replay} />
         </div>
