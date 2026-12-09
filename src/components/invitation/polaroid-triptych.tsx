@@ -142,7 +142,7 @@ export function PolaroidTriptych() {
                   ← Zurück
                 </button>
                 <span className="font-serif text-[11px] text-ink/40 tabular-nums">
-                  {activeIdx + 1} / {PHOTOS.length}
+                  {(activeIdx ?? 0) + 1} / {PHOTOS.length}
                 </span>
                 <button
                   onClick={handleNext}
