@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 const MEALS = ["Fleisch", "Fisch", "Vegetarisch"] as const;
 const SUGGEST = ["Wie ist der Ablauf?", "Gibt es einen Dresscode?", "Wie kommen wir hin?"];
-const label = "text-[10px] uppercase tracking-[0.4em] text-ink/55";
+const label = "font-serif text-[11px] uppercase tracking-[0.32em] text-ink/60";
 const field = "w-full border-0 border-b border-ink/25 bg-transparent px-0 py-2 font-serif text-lg text-ink placeholder:text-ink/35 focus:border-ink focus:outline-hidden";
 
 function Divider({ title }: { title: string }) {
@@ -51,7 +51,7 @@ function Questions() {
       {chat.length === 0 && (
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           {SUGGEST.map((s) => (
-            <Button variant="ghost" key={s} type="button" onClick={() => send(s)} className="h-auto rounded-full border border-taupe/70 bg-[#fbf8f2]/70 px-4 py-1.5 font-serif text-[14.5px] font-normal italic text-ink/80 transition-all hover:border-ink/40 hover:bg-[#fdfbf7] cursor-pointer">
+            <Button variant="ghost" key={s} type="button" onClick={() => send(s)} className="h-auto rounded-none border border-ink/25 bg-transparent px-4 py-1.5 font-serif text-[14.5px] font-normal italic text-ink/80 shadow-none transition-colors hover:border-ink hover:bg-transparent cursor-pointer">
               {s}
             </Button>
           ))}
@@ -59,7 +59,7 @@ function Questions() {
       )}
       <form onSubmit={(e) => { e.preventDefault(); send(q); }} className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <input aria-label="Deine Frage" value={q} onChange={(e) => setQ(e.target.value)} maxLength={400} placeholder="Eure Frage …" className={field} />
-        <Button variant="link" type="submit" disabled={busy || q.trim().length < 2} className="h-auto shrink-0 rounded-full border border-ink/25 bg-[#fbf8f2]/85 px-4 py-1.5 font-sans text-[9.5px] uppercase tracking-[0.24em] text-ink no-underline transition-all hover:border-ink hover:bg-ink hover:text-cream hover:no-underline disabled:opacity-35 cursor-pointer">
+        <Button variant="link" type="submit" disabled={busy || q.trim().length < 2} className="h-auto shrink-0 rounded-none border border-ink/25 bg-transparent px-4 py-1.5 font-serif text-[11px] uppercase tracking-[0.24em] text-ink no-underline shadow-none transition-colors hover:border-ink hover:bg-ink hover:text-cream hover:no-underline disabled:opacity-35 cursor-pointer">
           Fragen
         </Button>
       </form>
@@ -69,7 +69,7 @@ function Questions() {
 
 const STORE = "am_rsvp_v1";
 const centered = "w-full border-0 border-b border-taupe/75 bg-transparent px-2 py-2 text-center font-serif text-[18px] text-ink placeholder:italic placeholder:text-ink/35 transition-colors focus:border-ink focus:outline-hidden";
-const roundBtn = "inline-flex h-[30px] w-[30px] items-center justify-center rounded-full border border-taupe/75 bg-[#fbf8f2]/75 font-serif text-[18px] leading-none text-ink/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.85)] transition-all hover:border-ink/40 hover:bg-[#fdfbf7] disabled:opacity-35 cursor-pointer";
+const roundBtn = "inline-flex h-7 w-7 items-center justify-center rounded-none border border-ink/30 bg-transparent font-serif text-base leading-none text-ink transition-colors hover:border-ink disabled:opacity-35 cursor-pointer";
 type Meal = (typeof MEALS)[number];
 
 function Rsvp() {
@@ -115,9 +115,7 @@ function Rsvp() {
     try { localStorage.removeItem(STORE); } catch { /* ignore */ }
     setAttending(null); setGuests(1); setSelectedMeals([]); setState("idle");
   };
-  const chip = (on: boolean) => `h-auto rounded-full border px-5 py-2 font-serif text-[16px] font-normal transition-all duration-300 cursor-pointer ${on
-    ? "border-[#1a2a3b]/85 bg-linear-to-b from-[#2a3f56] to-[#1d2e40] text-[#f7f3eb] shadow-[0_8px_18px_-8px_rgb(24_38_54/0.45),inset_0_1px_0_rgb(255_255_255/0.15)] hover:text-[#f7f3eb]"
-    : "border-taupe/75 bg-[#fbf8f2]/75 text-ink/85 shadow-[inset_0_1px_0_rgb(255_255_255/0.85)] hover:border-ink/40 hover:bg-[#fdfbf7]"}`;
+  const chip = (on: boolean) => `rounded-none border px-5 py-2 font-serif text-[16px] transition-colors cursor-pointer ${on ? "border-ink bg-ink text-cream" : "border-ink/30 bg-transparent text-ink hover:border-ink"}`;
   return (
     <section aria-label="Zusage" className="w-full">
       <Divider title="Zusage" />
@@ -166,7 +164,7 @@ function Rsvp() {
             </label>
             {(err || state === "error") && <p role="alert" className="font-serif italic text-destructive">{err || "Das hat nicht geklappt. Bitte nochmal versuchen."}</p>}
             <div className="flex justify-center">
-              <Button type="submit" disabled={state === "busy"} className="inline-flex h-[40px] items-center justify-center rounded-full border border-[#1a2a3b]/85 bg-linear-to-b from-[#2a3f56] to-[#1d2e40] px-7 font-sans text-[10px] font-normal uppercase tracking-[0.24em] text-[#f7f3eb] shadow-[0_10px_22px_-10px_rgb(24_38_54/0.48),inset_0_1px_0_rgb(255_255_255/0.16)] transition-all duration-300 hover:-translate-y-[1px] hover:from-[#36506b] hover:to-[#253a50] disabled:opacity-50 cursor-pointer">
+              <Button type="submit" disabled={state === "busy"} className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink bg-ink px-8 font-serif text-[11px] font-normal uppercase tracking-[0.26em] text-cream shadow-none transition-colors hover:bg-ink/88 disabled:opacity-45 cursor-pointer">
                 {state === "busy" ? "Wird gesendet …" : "Antwort absenden"}
               </Button>
             </div>
