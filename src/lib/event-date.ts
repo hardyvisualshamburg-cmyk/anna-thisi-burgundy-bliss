@@ -35,7 +35,7 @@ const calendar = [
   "DTEND;VALUE=DATE:20270626",
   "SUMMARY:Hochzeit Anna-Lena & Matthias",
   "LOCATION:Standesamt Nandlstadt\\, 85405 Nandlstadt",
-  "DESCRIPTION:Save the Date – Standesamtliche Trauung & Feier von Anna-Lena & Matthias am Freitag\\, 25. Juni 2027 in Nandlstadt.",
+  "DESCRIPTION:Save the Date – Standesamtliche Trauung & Feier von Anna-Lena & Matthias am Freitag\\, 25. Juni 2027 in Nandlstadt. Standesamtliche Trauung um 13:00 Uhr (Eintreffen ab 12:45 Uhr) im Standesamt Nandlstadt\\, anschließend gemeinsame Feier im Garten.",
   "BEGIN:VALARM",
   "TRIGGER:-P45D",
   "ACTION:DISPLAY",

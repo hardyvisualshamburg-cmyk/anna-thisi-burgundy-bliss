@@ -81,6 +81,8 @@ const PAPER_NOISE =
 
 function Invitation({ instant, revealed, onReplay }: { instant: boolean; revealed: boolean; onReplay: () => void }) {
   const days = useEventDays();
+  const [plural, setPlural] = useState(false);
+  useEffect(() => { setPlural(new URLSearchParams(window.location.search).get("an") === "ihr"); }, []);
   const cleanWatercolor = useWatercolorAlpha(watercolorWash.url);
   const startBeat = instant ? 0 : 1.35;
   const reveal = (delay: number) => {
@@ -110,10 +112,10 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
       <div data-invitation-hero className="invitation-hero relative isolate flex w-full flex-col items-center">
         <div className="relative isolate flex w-full flex-col items-center">
         {cleanWatercolor && (
-          <div aria-hidden className="pointer-events-none absolute top-[45%] left-1/2 z-0 aspect-[4/3] w-[min(142vw,43rem)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none">
+          <div aria-hidden className="pointer-events-none absolute top-[73%] left-1/2 z-0 aspect-[4/3] w-[min(138vw,42rem)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none">
             <motion.img src={cleanWatercolor} alt="" className="h-full w-full object-contain mix-blend-multiply"
               initial={instant ? false : { opacity: 0, scale: 0.91 }}
-              animate={instant || revealed ? { opacity: 0.78, scale: 1 } : { opacity: 0, scale: 0.91 }}
+              animate={instant || revealed ? { opacity: 0.56, scale: 1 } : { opacity: 0, scale: 0.91 }}
               transition={instant ? { duration: 0 } : { duration: 1.8, delay: revealed ? startBeat : 0, ease: OUT }} />
           </div>
         )}
@@ -122,25 +124,21 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         </motion.p>
         <h1 className="relative z-10 mt-7 flex flex-col items-center text-ink">
           <motion.span {...inkFlow(startBeat + 0.12)} className="font-script text-[3.6rem] leading-[1.04] text-ink [text-shadow:0_1px_0_var(--hero-light)] sm:text-[6.3rem]">Anna-Lena</motion.span>
-          <motion.span className="my-1.5 flex items-center gap-4"
+          <motion.span className="my-1.5 flex items-center"
             initial={instant ? false : { opacity: 0, scale: 0.94 }} animate={{ opacity: instant || revealed ? 1 : 0, scale: instant || revealed ? 1 : 0.94 }}
             transition={instant ? { duration: 0 } : { delay: revealed ? startBeat + 0.52 : 0, duration: 0.8, ease: OUT }}>
-            <span aria-hidden className="h-px w-9 bg-linear-to-r from-transparent to-taupe/80" />
-            <span className="font-serif text-[clamp(1.75rem,4.6vw,2.25rem)] font-light italic leading-none text-teal">&amp;</span>
-            <span aria-hidden className="h-px w-9 bg-linear-to-l from-transparent to-taupe/80" />
+            <span className="font-serif text-[clamp(1.8rem,4.6vw,2.25rem)] font-light italic leading-none text-teal">&amp;</span>
           </motion.span>
           <motion.span {...inkFlow(startBeat + 0.68)} className="font-script text-[3.6rem] leading-[1.04] text-ink [text-shadow:0_1px_0_var(--hero-light)] sm:text-[6.3rem]">Matthias</motion.span>
         </h1>
         <motion.p {...reveal(startBeat + 0.95)} className="relative z-10 mt-7 max-w-[20rem] font-serif text-[clamp(1.14rem,4.1vw,1.34rem)] font-normal italic leading-[1.55] tracking-[0.01em] text-ink/85 sm:max-w-md">
-          Du bist herzlich eingeladen,
+          {plural ? "Ihr seid" : "Du bist"} herzlich eingeladen,
           <br />
           diesen besonderen Tag mit uns zu feiern.
         </motion.p>
         <motion.div {...reveal(startBeat + 1.05)} className="relative z-10 mt-6 flex w-full flex-col items-center">
-          <div className="flex items-center justify-center gap-3">
-            <span aria-hidden className="h-px w-8 bg-linear-to-r from-transparent to-taupe/70" />
+          <div className="relative z-10 flex justify-center">
             <span aria-hidden className="h-[3.5px] w-[3.5px] rotate-45 bg-taupe/80" />
-            <span aria-hidden className="h-px w-8 bg-linear-to-l from-transparent to-taupe/70" />
           </div>
           <div className="mt-6 flex w-full items-center justify-center gap-5 sm:gap-7">
             <div className="relative w-[6.5rem] min-w-0 py-2 text-center sm:w-[8rem]">
@@ -157,30 +155,31 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
           </div>
           <div className="mt-6 text-center">
             <p className="font-serif text-[1.4rem] font-normal not-italic tracking-[0.035em] text-ink sm:text-[1.58rem]">Standesamt Nandlstadt</p>
-            <p className="mt-1 font-sans text-[9.5px] uppercase tracking-[0.38em] text-ink/50">85405 NANDLSTADT</p>
+            <p className="mt-1 font-serif text-[15px] italic text-ink/75 sm:text-[16px]">Trauung um 13:00 Uhr · anschließende Feier im Garten</p>
+            <p className="mt-1.5 font-sans text-[9px] uppercase tracking-[0.38em] text-ink/45">85405 NANDLSTADT</p>
           </div>
         </motion.div>
         </div>
         <motion.p {...reveal(startBeat + 1.15)} className="mt-7 font-sans text-[9.5px] uppercase tracking-[0.36em] lining-nums tabular-nums text-sage">· Noch {days} Tage bis zum Ja-Wort ·</motion.p>
-        <motion.div {...reveal(startBeat + 1.25)} className="mt-8 flex flex-col items-center justify-center">
-          <Button asChild className="group relative inline-flex h-auto items-center justify-center rounded-[2px] border border-ink/35 bg-card/90 px-8 py-3.5 font-sans text-[10px] uppercase tracking-[0.32em] text-ink shadow-[0_10px_24px_-12px_rgb(20_30_45/0.2),inset_0_1px_0_rgb(255_255_255/0.9)] transition-all duration-300 hover:-translate-y-[1px] hover:border-ink hover:bg-ink hover:text-cream active:bg-ink active:text-cream sm:px-9 sm:text-[10.5px]">
-            <a href={CALENDAR_ICS} download="anna-lena-matthias-hochzeit.ics"><span aria-hidden className="pointer-events-none absolute inset-[3px] border border-taupe/55 transition-colors duration-300 group-hover:border-taupe/40" />Termin vormerken</a>
-          </Button>
-          <Button asChild variant="link" className="mt-4 inline-flex h-auto items-center gap-1.5 rounded-none px-0 py-1 font-serif text-[15px] font-normal italic tracking-[0.02em] text-ink/75 underline decoration-taupe/85 decoration-1 underline-offset-[6px] transition-colors hover:text-ink hover:decoration-ink/60">
-            <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer">Standort &amp; Route öffnen</a>
-          </Button>
+        <motion.div {...reveal(startBeat + 1.25)} className="mt-7 flex flex-row flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+          <a href={CALENDAR_ICS} download="anna-lena-matthias-hochzeit.ics" className="group inline-flex h-[40px] items-center justify-center gap-2 rounded-full border border-[#1a2a3b]/85 bg-linear-to-b from-[#2a3f56] to-[#1d2e40] px-4.5 font-sans text-[9.5px] font-normal uppercase tracking-[0.21em] text-[#f7f3eb] shadow-[0_10px_22px_-10px_rgb(24_38_54/0.48),inset_0_1px_0_rgb(255_255_255/0.16)] transition-all duration-300 hover:-translate-y-[1px] hover:from-[#36506b] hover:to-[#253a50] sm:px-6 sm:text-[10px] sm:tracking-[0.24em]">
+            <svg aria-hidden width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" className="text-taupe transition-transform duration-300 group-hover:scale-105"><rect x="2" y="3" width="12" height="11" rx="1.5" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" strokeLinecap="round" /></svg>
+            Termin speichern
+          </a>
+          <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer" className="group inline-flex h-[40px] items-center justify-center gap-2 rounded-full border border-taupe/80 bg-[#fbf8f2]/80 px-4.5 font-sans text-[9.5px] font-normal uppercase tracking-[0.21em] text-ink/85 shadow-[0_6px_16px_-10px_rgb(24_38_54/0.14),inset_0_1px_0_rgb(255_255_255/0.9)] transition-all duration-300 hover:-translate-y-[1px] hover:border-ink/40 hover:bg-[#fdfbf7] hover:text-ink sm:px-5.5 sm:text-[10px] sm:tracking-[0.24em]">
+            <svg aria-hidden width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" className="text-teal"><path d="M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8Z" strokeLinejoin="round" /><circle cx="8" cy="6.5" r="1.6" /></svg>
+            Anfahrt &amp; Karte
+          </a>
         </motion.div>
       </div>
 
       <div className="mt-14 w-full"><PolaroidTriptych /></div>
 
-      <motion.div aria-hidden {...reveal(BEATS.extras + 0.6)} className="mt-12 h-8 w-px bg-taupe/60" />
-      <motion.p {...reveal(BEATS.extras + 0.6)} className="mt-5 font-script text-[2.5rem] leading-tight text-ink sm:text-[3.4rem]">
-        Einladung folgt
-      </motion.p>
-      <motion.p {...reveal(BEATS.extras + 0.6)} className="mt-1 font-serif text-[14px] italic text-ink/60">mit allen Details zum Tagesablauf</motion.p>
-      <motion.div {...reveal(BEATS.extras + 0.8)} className="w-full flex justify-center"><GuestCorner /></motion.div>
-      <motion.div {...reveal(BEATS.extras + 0.7)} className="mt-10">
+      <motion.div {...reveal(BEATS.extras + 0.6)} className="w-full flex justify-center"><GuestCorner /></motion.div>
+      <motion.div aria-hidden {...reveal(BEATS.extras + 0.7)} className="mt-16 h-8 w-px bg-taupe/55" />
+      <motion.p {...reveal(BEATS.extras + 0.7)} className="mt-5 font-script text-[clamp(2.6rem,10vw,3.6rem)] leading-tight text-ink">Wir freuen uns auf euch</motion.p>
+      <motion.p {...reveal(BEATS.extras + 0.7)} className="mt-2 max-w-xs font-serif text-[14.5px] italic leading-relaxed text-ink/65">Weitere Details zu Garten-Adresse &amp; Dresscode folgen mit der offiziellen Einladung.</motion.p>
+      <motion.div {...reveal(BEATS.extras + 0.7)} className="mt-9">
         <Button variant="link" onClick={onReplay} className="h-auto p-0 font-sans text-[9.5px] uppercase tracking-[0.32em] text-ink/40 transition-colors hover:text-ink/75">
           Eröffnung erneut ansehen
         </Button>
