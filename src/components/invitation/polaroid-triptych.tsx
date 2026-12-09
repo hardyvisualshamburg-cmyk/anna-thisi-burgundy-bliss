@@ -54,14 +54,14 @@ export function PolaroidTriptych() {
         }
       `}</style>
       <div className="mx-auto mt-12 flex w-full max-w-[21rem] flex-col items-center select-none sm:hidden">
-        <div className="relative flex h-[286px] w-full items-center justify-center touch-pan-y"
+        <div className="relative isolate flex h-[286px] w-full items-center justify-center touch-pan-y"
           onPointerDown={e => { swipeX.current = e.clientX; }}
           onPointerUp={e => { const start = swipeX.current; swipeX.current = null; if (start === null) return; const d = e.clientX - start; if (Math.abs(d) >= 30) step(d < 0 ? 1 : -1); }}>
           {PHOTOS.map((photo, idx) => {
             const diff = (idx - active + 3) % 3;
             const pose = diff === 0 ? { x: 0, y: 0, rotate: 0, scale: 1 } : diff === 2 ? { x: -66, y: 10, rotate: -5.5, scale: 0.86 } : { x: 66, y: 10, rotate: 5.5, scale: 0.86 };
             return (
-              <motion.figure key={idx} initial={false} animate={pose} transition={{ duration: reduced ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }} style={{ zIndex: diff === 0 ? 30 : 15 }}
+              <motion.figure key={idx} initial={false} animate={pose} transition={{ duration: reduced ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }} style={{ zIndex: diff === 0 ? 2 : 1 }}
                 className={`absolute w-[196px] cursor-pointer rounded-none border border-taupe/50 bg-[#fbf9f4] p-[10px] pb-0 ${diff === 0 ? "shadow-[0_18px_36px_-15px_rgb(20_30_45/0.26)]" : "shadow-[0_10px_20px_-14px_rgb(20_30_45/0.16)]"}`}>
                 <span aria-hidden className="pointer-events-none absolute inset-0 opacity-15 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-background">

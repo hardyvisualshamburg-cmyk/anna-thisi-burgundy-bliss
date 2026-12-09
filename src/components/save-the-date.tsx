@@ -203,7 +203,7 @@ export function SaveTheDate({ initialOpen = false }: { initialOpen?: boolean }) 
           data-layer="invitation"
           aria-hidden={shown !== "open"}
           inert={shown !== "open"}
-          className={`relative min-h-[100dvh] ${shown === "open" ? "pointer-events-auto" : "pointer-events-none"}`}
+          className={`relative isolate z-10 min-h-[100dvh] ${shown === "open" ? "pointer-events-auto" : "pointer-events-none"}`}
         >
           <Invitation key={run} instant={instant} revealed={shown !== "closed"} onReplay={replay} />
         </div>
