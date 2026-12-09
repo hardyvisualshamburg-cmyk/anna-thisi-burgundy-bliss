@@ -85,7 +85,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
   const [plural, setPlural] = useState(false);
   useEffect(() => { setPlural(new URLSearchParams(window.location.search).get("an") === "ihr"); }, []);
   const cleanWatercolor = useWatercolorAlpha(watercolorRibbon.url);
-  const startBeat = instant ? 0 : 1.35;
+  const startBeat = instant ? 0 : 1.52;
   const reveal = (delay: number) => {
     const hidden = { opacity: 0, y: 10 };
     return {
@@ -95,10 +95,11 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
     };
   };
   const BEATS = { details: instant ? 0 : RIBBON.content, extras: instant ? 0 : RIBBON.content + 0.9 };
-  const inkFlow = (delay: number) => ({
-    initial: instant ? false as const : { clipPath: "inset(-24% 100% -26% -8%)", opacity: 0.25 },
-    animate: instant || revealed ? { clipPath: "inset(-24% -10% -26% -8%)", opacity: 1 } : { clipPath: "inset(-24% 100% -26% -8%)", opacity: 0.25 },
-    transition: instant ? { duration: 0 } : { duration: 1.25, delay: revealed ? delay : 0, ease: [0.22, 1, 0.36, 1] as const },
+  /** Hero breathes out of the paper as one calm block once the vellum opens; at most 0.08 s between blocks. */
+  const hero = (step: number) => ({
+    initial: instant ? false as const : { opacity: 0, y: 5 },
+    animate: instant || revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 5 },
+    transition: instant ? { duration: 0 } : { duration: 1.35, delay: revealed ? startBeat + step * 0.06 : 0, ease: [0.22, 1, 0.36, 1] as const },
   });
   return (
     <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center px-6 pt-[9svh] pb-16 text-center sm:pt-[11svh]">
@@ -111,7 +112,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         }
       `}</style>
       <div data-invitation-hero className="invitation-hero relative isolate flex w-full flex-col items-center">
-        <motion.p {...reveal(startBeat)} className="relative z-10 font-serif text-[11.5px] font-normal uppercase tracking-[0.38em] text-ink/65 sm:text-[12px]">Wir haben uns verlobt</motion.p>
+        <motion.p {...hero(0)} className="relative z-10 font-serif text-[11.5px] font-normal uppercase tracking-[0.38em] text-ink/65 sm:text-[12px]">Wir haben uns verlobt</motion.p>
         <h1 className="relative mt-7 flex w-full flex-col items-center text-ink">
           {cleanWatercolor && (
             <span aria-hidden className="pointer-events-none absolute top-[50%] left-1/2 z-0 aspect-[21/9] w-[94vw] max-w-[24rem] -translate-x-1/2 -translate-y-1/2 -rotate-[2deg] scale-y-[1.35] select-none sm:w-[38rem] sm:max-w-none sm:rotate-0 sm:scale-y-100">
@@ -121,18 +122,16 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
                 transition={instant ? { duration: 0 } : { duration: 1.8, delay: revealed ? startBeat : 0, ease: OUT }} />
             </span>
           )}
-          <motion.span {...inkFlow(startBeat + 0.12)} className="relative z-10 font-script text-[clamp(3.6rem,15vw,6rem)] leading-[1.04] text-ink">Anna-Lena</motion.span>
-          <motion.span className="relative z-10 my-1 font-serif text-[clamp(1.75rem,4.4vw,2.15rem)] font-normal italic leading-none text-ink/75"
-            initial={instant ? false : { opacity: 0 }} animate={{ opacity: instant || revealed ? 1 : 0 }}
-            transition={instant ? { duration: 0 } : { delay: revealed ? startBeat + 0.52 : 0, duration: 0.8, ease: OUT }}>&amp;</motion.span>
-          <motion.span {...inkFlow(startBeat + 0.68)} className="relative z-10 font-script text-[clamp(3.6rem,15vw,6rem)] leading-[1.04] text-ink">Matthias</motion.span>
+          <motion.span {...hero(1)} className="relative z-10 font-script text-[clamp(3.6rem,15vw,6rem)] leading-[1.04] text-ink">Anna-Lena</motion.span>
+          <motion.span {...hero(1)} className="relative z-10 my-1 font-serif text-[clamp(1.75rem,4.4vw,2.15rem)] font-normal italic leading-none text-ink/75">&amp;</motion.span>
+          <motion.span {...hero(1)} className="relative z-10 font-script text-[clamp(3.6rem,15vw,6rem)] leading-[1.04] text-ink">Matthias</motion.span>
         </h1>
-        <motion.p {...reveal(startBeat + 0.85)} className="relative z-10 mt-10 max-w-[21rem] font-serif text-[clamp(1.2rem,3.9vw,1.36rem)] font-normal italic leading-[1.6] text-ink/85 sm:max-w-[24rem]">
+        <motion.p {...hero(2)} className="relative z-10 mt-10 max-w-[21rem] font-serif text-[clamp(1.2rem,3.9vw,1.36rem)] font-normal italic leading-[1.6] text-ink/85 sm:max-w-[24rem]">
           {plural ? "Ihr seid herzlich eingeladen," : "Du bist herzlich eingeladen,"}
           <br />
           diesen besonderen Tag mit uns zu feiern.
         </motion.p>
-        <motion.div {...reveal(startBeat + 1.0)} className="relative z-10 mt-9 flex items-center justify-center gap-5 sm:gap-7">
+        <motion.div {...hero(3)} className="relative z-10 mt-9 flex items-center justify-center gap-5 sm:gap-7">
           <div className="w-[7rem] border-y border-ink/20 py-2 text-center sm:w-[8.2rem]">
             <span className="block font-serif text-[11.5px] font-normal uppercase tracking-[0.28em] text-ink/80 sm:text-[12px]">Freitag</span>
           </div>
@@ -141,12 +140,12 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
             <span className="block whitespace-nowrap font-serif text-[11.5px] font-normal uppercase tracking-[0.24em] lining-nums tabular-nums text-ink/80 sm:text-[12px]">Juni 2027</span>
           </div>
         </motion.div>
-        <motion.div {...reveal(startBeat + 1.1)} className="relative z-10 mt-7 text-center">
+        <motion.div {...hero(4)} className="relative z-10 mt-7 text-center">
           <p className="font-serif text-[clamp(1.34rem,4.3vw,1.55rem)] font-normal tracking-[0.02em] text-ink">Standesamt Nandlstadt</p>
           <p className="mt-1.5 font-serif text-[clamp(1.06rem,3.4vw,1.2rem)] font-normal italic leading-[1.48] lining-nums text-ink/75"><span>Trauung um 13:00 Uhr</span><span aria-hidden className="hidden sm:inline"> · </span><br className="sm:hidden" /><span>Anschließend Feier im Garten</span></p>
         </motion.div>
-        <motion.p {...reveal(startBeat + 1.25)} className="mt-7 font-serif text-[11px] font-normal uppercase tracking-[0.3em] lining-nums tabular-nums text-ink/55">Noch {days} Tage bis zum Ja-Wort</motion.p>
-        <motion.div {...reveal(startBeat + 1.3)} className="mt-7 grid w-full max-w-[21rem] grid-cols-2 gap-3">
+        <motion.p {...hero(5)} className="mt-7 font-serif text-[11px] font-normal uppercase tracking-[0.3em] lining-nums tabular-nums text-ink/55">Noch {days} Tage bis zum Ja-Wort</motion.p>
+        <motion.div {...hero(6)} className="mt-7 grid w-full max-w-[21rem] grid-cols-2 gap-3">
           <a href={CALENDAR_ICS} download="anna-lena-matthias-hochzeit.ics" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink bg-ink px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-cream transition-colors duration-200 hover:bg-ink/88">Termin speichern</a>
           <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink/35 bg-transparent px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-ink transition-colors duration-200 hover:border-ink hover:bg-ink/[0.04]">Anfahrt &amp; Karte</a>
         </motion.div>
