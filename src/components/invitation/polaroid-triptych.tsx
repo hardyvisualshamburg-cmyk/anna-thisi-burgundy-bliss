@@ -8,9 +8,9 @@ import placePhoto from "@/assets/proposal_place.jpg.asset.json";
 
 /** Single photo inventory: the gallery, the viewer count and the route preloads all read from it. */
 export const PHOTOS = [
+  { src: placePhoto.url, caption: "Hier hat er gefragt", position: "20% 50%", alt: "Felsküste mit Leuchtturm, der Ort des Antrags" },
   { src: ringPhoto.url, caption: "Für immer du", position: "50% 55%", alt: "Anna-Lenas Hand mit dem Verlobungsring, im Hintergrund kommt Matthias den Hügel herunter" },
   { src: selfiePhoto.url, caption: "Sie hat Ja gesagt", position: "0% 45%", alt: "Anna-Lena und Matthias lachend am Meer, sie zeigt ihren Verlobungsring" },
-  { src: placePhoto.url, caption: "Hier hat er gefragt", position: "20% 50%", alt: "Felsküste mit Leuchtturm, der Ort des Antrags" },
 ];
 
 /** Three upright fine-art prints side by side, with an accessible zoom view. */
