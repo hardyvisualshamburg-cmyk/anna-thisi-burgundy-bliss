@@ -49,24 +49,28 @@ function useWatercolorAlpha(src: string) {
       const corners: [number, number][] = [[2, 2], [cw - 3, 2], [2, ch - 3], [cw - 3, ch - 3]];
       const avg = (c: number) => corners.reduce((sum, [x, y]) => sum + (px[(y * cw + x) * 4 + c] ?? 255), 0) / 4;
       const wr = Math.max(240, avg(0)), wg = Math.max(240, avg(1)), wb = Math.max(240, avg(2));
-      const cutoff = 0.975;
-      const unmix = (n: number, a: number) => Math.max(0, Math.min(255, Math.round((1 - (1 - n) / a) * 255)));
+      const cutoff = 0.962;
       for (let y = 0; y < ch; y++) {
         const ny = (y / (ch - 1)) * 2 - 1;
         for (let x = 0; x < cw; x++) {
           const i = (y * cw + x) * 4;
           const nx = (x / (cw - 1)) * 2 - 1;
-          const fadeX = Math.abs(nx) < 0.93 ? 1 : Math.max(0, 1 - (Math.abs(nx) - 0.93) / 0.07);
-          const fadeY = Math.abs(ny) < 0.88 ? 1 : Math.max(0, 1 - (Math.abs(ny) - 0.88) / 0.12);
-          const edgeFade = fadeX * fadeY;
+          const dist = Math.hypot(nx / 0.90, ny / 0.86);
+          if (dist >= 0.92) { px[i + 3] = 0; continue; }
+          const edgeFade = dist <= 0.28 ? 1 : Math.pow(Math.cos(((dist - 0.28) / (0.92 - 0.28)) * Math.PI * 0.5), 1.55);
           const nr = Math.min(1, (px[i] ?? 255) / wr / cutoff), ng = Math.min(1, (px[i + 1] ?? 255) / wg / cutoff), nb = Math.min(1, (px[i + 2] ?? 255) / wb / cutoff);
           const minC = Math.min(nr, ng, nb);
-          if (minC >= 1) { px[i + 3] = 0; continue; }
-          const rawAlpha = Math.min(1, (1 - minC) * 1.05);
-          const centerDist = Math.hypot(nx / 0.44, ny / 0.62);
-          const centerLift = centerDist >= 1 ? 1 : 0.45 + 0.55 * Math.pow(centerDist, 1.35);
-          px[i] = unmix(nr, rawAlpha); px[i + 1] = unmix(ng, rawAlpha); px[i + 2] = unmix(nb, rawAlpha);
-          px[i + 3] = Math.round(rawAlpha * edgeFade * centerLift * 255);
+          const cleanRaw = Math.max(0, (1 - minC - 0.015) / 0.985);
+          if (cleanRaw <= 0) { px[i + 3] = 0; continue; }
+          const lifted = Math.pow(cleanRaw, 0.74);
+          const softAlpha = lifted / (1 + lifted * 1.5);
+          const baseR = Math.max(0, Math.min(255, (1 - (1 - nr) / Math.max(cleanRaw, 0.05)) * 255));
+          const baseG = Math.max(0, Math.min(255, (1 - (1 - ng) / Math.max(cleanRaw, 0.05)) * 255));
+          const baseB = Math.max(0, Math.min(255, (1 - (1 - nb) / Math.max(cleanRaw, 0.05)) * 255));
+          px[i] = Math.round(baseR * 0.84 + 246 * 0.16);
+          px[i + 1] = Math.round(baseG * 0.84 + 246 * 0.16);
+          px[i + 2] = Math.round(baseB * 0.84 + 246 * 0.16);
+          px[i + 3] = Math.round(softAlpha * edgeFade * 255);
         }
       }
       ctx.putImageData(data, 0, 0);
@@ -115,8 +119,9 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         <motion.p {...reveal(startBeat)} className="relative z-10 font-serif text-[11.5px] font-normal uppercase tracking-[0.38em] text-ink/65 sm:text-[12px]">Wir haben uns verlobt</motion.p>
         <h1 className="relative mt-7 flex w-full flex-col items-center text-ink">
           {cleanWatercolor && (
-            <span aria-hidden className="pointer-events-none absolute top-[50%] left-1/2 z-0 aspect-[21/9] w-[min(116vw,41rem)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none">
-              <motion.img src={cleanWatercolor} alt="" className="h-full w-full object-contain mix-blend-multiply"
+            <span aria-hidden className="pointer-events-none absolute top-[51%] left-1/2 z-0 h-[116%] w-[84vw] max-w-[21rem] -translate-x-1/2 -translate-y-1/2 -rotate-[3deg] select-none sm:h-[120%] sm:w-[32rem] sm:max-w-none">
+              <motion.img src={cleanWatercolor} alt="" className="h-full w-full object-fill mix-blend-multiply"
+                style={{ WebkitMaskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, black 58%, transparent 100%)", maskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, black 58%, transparent 100%)" }}
                 initial={instant ? false : { opacity: 0, scale: 0.94 }}
                 animate={instant || revealed ? { opacity: 0.44, scale: 1 } : { opacity: 0, scale: 0.94 }}
                 transition={instant ? { duration: 0 } : { duration: 1.8, delay: revealed ? startBeat : 0, ease: OUT }} />
