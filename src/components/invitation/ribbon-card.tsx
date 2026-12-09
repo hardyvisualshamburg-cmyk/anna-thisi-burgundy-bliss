@@ -66,7 +66,7 @@ function cleanRibbonCanvas(image: HTMLImageElement): HTMLCanvasElement | null {
 /** Split the cleaned ribbon into same-size layers that animate the untie; null keeps the raw image. */
 function buildSilkParts(clean: HTMLCanvasElement): SilkParts {
   const w = clean.width, h = clean.height, big = w + h;
-  const data = clean.getContext("2d")!.getImageData(Math.round(w * 0.1), 0, 1, h).data;
+  const data = clean.getContext("2d")?.getImageData(Math.round(w * 0.1), 0, 1, h).data ?? new Uint8ClampedArray();
   let bandTop = -1, bandBottom = -1;
   for (let y = 0; y < h; y++) if ((data[y * 4 + 3] ?? 0) > 80) { if (bandTop < 0) bandTop = y; bandBottom = y; }
   if (bandTop < 0) { bandTop = h * 0.45; bandBottom = h * 0.55; }
@@ -74,8 +74,8 @@ function buildSilkParts(clean: HTMLCanvasElement): SilkParts {
   const layer = (paint: (c: CanvasRenderingContext2D) => void) => {
     const canvas = document.createElement("canvas");
     canvas.width = w; canvas.height = h;
-    const c = canvas.getContext("2d")!;
-    paint(c);
+    const c = canvas.getContext("2d");
+    if (c) paint(c);
     return canvas.toDataURL("image/png");
   };
   /** Erase rectangles with a feathered edge. */
@@ -90,16 +90,24 @@ function buildSilkParts(clean: HTMLCanvasElement): SilkParts {
     const [sx0, sx1] = left ? [0.02 * w, 0.26 * w] : [0.74 * w, 0.98 * w];
     const [dx0, dx1] = left ? [0, cx + bandH * 0.15] : [cx - bandH * 0.15, w];
     const top = Math.max(0, bandTop - 4), height = Math.min(h, bandBottom + 4) - top;
-    c.drawImage(clean, sx0, top, sx1 - sx0, height, dx0, top, dx1 - dx0, height);
+    const span = dx1 - dx0;
+    for (let x = Math.floor(dx0); x < Math.ceil(dx1); x++) {
+      const position = Math.max(0, Math.min(1, (x - dx0) / span));
+      const p = left ? position : 1 - position;
+      const sag = Math.sin(p * Math.PI) * bandH * 0.38 + Math.pow(p, 1.7) * bandH * 0.52;
+      c.drawImage(clean, sx0 + position * (sx1 - sx0), top, (sx1 - sx0) / span, height, x, top + sag, 1, height);
+    }
     const tip = left ? dx1 : dx0, dir = left ? -1 : 1;
     c.globalCompositeOperation = "destination-out";
     c.filter = "blur(1px)";
     c.beginPath();
-    // Region beyond the 45° cut, measured from the band's top edge at the tip.
-    c.moveTo(tip, bandTop - 6);
-    c.lineTo(tip - dir * (bandH + 12), bandBottom + 6);
-    c.lineTo(tip - dir * big, bandBottom + 6);
-    c.lineTo(tip - dir * big, bandTop - 6);
+    // Feather the inner end at 38° along the sagged silk band.
+    const tipTop = bandTop + bandH * 0.52 - 6;
+    const tipBottom = bandBottom + bandH * 0.52 + 6;
+    c.moveTo(tip, tipTop);
+    c.lineTo(tip - dir * ((bandH + 12) / Math.tan(38 * Math.PI / 180)), tipBottom);
+    c.lineTo(tip - dir * big, tipBottom);
+    c.lineTo(tip - dir * big, tipTop);
     c.closePath();
     c.fill();
     c.filter = "none";
@@ -168,7 +176,7 @@ const VELLUM_MATERIAL = `
     --vellum-light: linear-gradient(135deg, color-mix(in srgb, var(--card) 35%, transparent), transparent, color-mix(in srgb, var(--wash-taupe) 12%, transparent));
     --vellum-right-light: linear-gradient(225deg, color-mix(in srgb, var(--card) 40%, transparent), transparent, color-mix(in srgb, var(--wash-taupe) 12%, transparent));
     --vellum-left-shadow: 2px 0 10px -3px color-mix(in srgb, var(--ink) 8%, transparent);
-    --vellum-right-shadow: -5px 0 15px -4px color-mix(in srgb, var(--ink) 14%, transparent);
+    --vellum-right-shadow: -2px 0 10px -4px color-mix(in srgb, var(--ink) 6%, transparent);
     --silk-shadow: color-mix(in srgb, var(--ink) 22%, transparent);
     --silk-mask-opaque: rgb(0 0 0);
     --silk-mask-left: linear-gradient(to right, var(--silk-mask-opaque) 0%, var(--silk-mask-opaque) 32%, transparent 45%);
@@ -189,23 +197,26 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
       aria-hidden
       className={`absolute inset-y-0 w-[51.5%] border-y border-card/55 backdrop-blur-[2.1px] [backface-visibility:hidden] [transform-style:preserve-3d] will-change-transform ${left
         ? "left-0 z-10 origin-left border-l border-r border-r-card/40 bg-[var(--vellum-left)] shadow-[var(--vellum-left-shadow)]"
-        : "right-0 z-20 origin-right border-l border-r border-l-card/85 bg-[var(--vellum-right)] shadow-[var(--vellum-right-shadow)]"}`}
+        : "right-0 z-20 origin-right border-l border-r border-l-card/45 bg-[var(--vellum-right)] shadow-[var(--vellum-right-shadow)]"}`}
       initial={false}
-      animate={revealed ? { rotateY: left ? -106 : 106, opacity: [1, 0.88, 0] } : { rotateY: 0, opacity: 1 }}
-      transition={instant ?? (revealed ? { delay: left ? 0.94 : 0.88, duration: 1.32, ease: OPEN_EASE } : { duration: 0 })}
+      animate={revealed ? { rotateY: left ? -104 : 104, opacity: [1, 0.86, 0] } : { rotateY: 0, opacity: 1 }}
+      transition={instant ?? (revealed ? { delay: left ? 0.5 : 0.46, duration: 1.15, ease: OPEN_EASE } : { duration: 0 })}
     >
       <div className="absolute inset-0 opacity-25 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
       <div className={`absolute inset-0 ${left ? "bg-[image:var(--vellum-light)]" : "bg-[image:var(--vellum-right-light)]"}`} />
     </motion.div>
   );
-  const fadePrint = instant ?? (revealed ? { delay: 1.02, duration: 0.62 } : { duration: 0 });
+  const fadePrint = instant ?? (revealed ? { delay: 0.76, duration: 0.55 } : { duration: 0 });
   type PieceKey = "leftStrap" | "rightStrap" | "leftLoop" | "rightLoop" | "leftTail" | "rightTail" | "knot";
   const piece = (key: PieceKey, closed: TargetAndTransition, opened: TargetAndTransition, transition: Transition) => parts && (
     <motion.img key={key} data-silk={key} src={parts[key]} alt="" className={silkClass} style={{ transformOrigin: origin }}
       initial={false} animate={revealed ? opened : closed} transition={instant ?? (revealed ? transition : { duration: 0 })} />
   );
   const hiddenPiece = { opacity: 0, x: "0%", y: "0%", rotate: 0, scale: 1, scaleX: 1, scaleY: 1 };
-  const loopEase = [0.42, 0, 0.2, 1] as const;
+  const loopEase = [0.4, 0, 0.2, 1] as const;
+  useEffect(() => {
+    if (!revealed) window.scrollTo({ top: 0 });
+  }, [revealed]);
 
   return (
     <motion.div
@@ -213,9 +224,9 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
       aria-hidden={open}
       inert={open}
       className="vellum-cover fixed inset-0 z-20 h-[100dvh] min-h-[100dvh] overflow-hidden bg-background will-change-transform"
-      initial={false}
+      initial={{ opacity: 0 }}
       animate={{ opacity: revealed ? 0 : 1 }}
-      transition={instant ?? (revealed ? { delay: 1.58, duration: 0.88, ease: OPEN_EASE } : { duration: 0 })}
+      transition={instant ?? (revealed ? { delay: 0.82, duration: 0.86, ease: OPEN_EASE } : { duration: 0.45 })}
       onAnimationComplete={() => { if (opening) onDone(); }}
       style={{ pointerEvents: open ? "none" : "auto" }}
     >
@@ -227,8 +238,8 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
           <motion.div aria-hidden className="absolute -inset-x-3 -bottom-5 top-6 rounded-[50%] bg-[var(--vellum-shadow)] blur-2xl"
             initial={false} animate={{ opacity: revealed ? 0 : 1 }} transition={fadePrint} />
           <motion.div className="absolute inset-0 overflow-hidden rounded-[2px] bg-card will-change-transform"
-            initial={false} animate={revealed ? { scale: 1.13, y: -14 } : { scale: 1, y: 0 }}
-            transition={instant ?? (revealed ? { delay: 0.92, duration: 1.5, ease: OPEN_EASE } : { duration: 0 })}>
+            initial={false} animate={revealed ? { scale: 1.24, y: -22 } : { scale: 1, y: 0 }}
+            transition={instant ?? (revealed ? { delay: 0.48, duration: 1.15, ease: OPEN_EASE } : { duration: 0 })}>
             <div aria-hidden className="absolute inset-0 opacity-30 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
             <div aria-hidden className="absolute inset-0 bg-[image:var(--vellum-wash)]" />
             <motion.div aria-hidden className="absolute inset-0 shadow-[0_18px_42px_-16px_var(--vellum-card-shadow)]" initial={false} animate={{ opacity: revealed ? 0 : 1 }} transition={fadePrint} />
@@ -255,16 +266,16 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
               <motion.img data-silk="full" src={parts?.full ?? silkRibbonSrc} alt="" loading="eager" fetchPriority="high" className={silkClass}
                 initial={false}
                 animate={revealed ? { opacity: parts ? 0 : [1, 0.9, 0], scale: 1 } : { opacity: 1, scale: [1, 1.006, 1] }}
-                transition={instant ?? (revealed ? { duration: parts ? 0.06 : 0.6 } : { duration: 8, repeat: Infinity, ease: "easeInOut" })} />
-              {piece("leftStrap", hiddenPiece, { opacity: [1, 1, 1, 0], x: ["0%", "-1.5%", "-106%"], y: ["0%", "0%", "2%"], rotate: [0, 0, -1.2] },
-                { duration: 1.5, times: [0, 0.31, 1], ease: [0.28, 0, 0.14, 1], opacity: { duration: 1.5, times: [0, 0.06, 0.9, 1] } })}
-              {piece("rightStrap", hiddenPiece, { opacity: [1, 1, 1, 0], x: ["0%", "1.5%", "106%"], y: ["0%", "0%", "2%"], rotate: [0, 0, 1.2] },
-                { duration: 1.5, times: [0, 0.31, 1], ease: [0.28, 0, 0.14, 1], opacity: { duration: 1.5, times: [0, 0.06, 0.9, 1] } })}
-              {piece("leftTail", hiddenPiece, { opacity: [1, 0.85, 0], rotate: 34, scaleY: [1, 0.5], x: "-7%", y: "-3%" }, { delay: 0.05, duration: 0.6, ease: loopEase })}
-              {piece("rightTail", hiddenPiece, { opacity: [1, 0.85, 0], rotate: -34, scaleY: [1, 0.5], x: "7%", y: "-3%" }, { delay: 0.11, duration: 0.6, ease: loopEase })}
-              {piece("leftLoop", hiddenPiece, { opacity: [1, 0.9, 0], scale: [1, 0.72, 0.1], rotate: [0, 7, 15], x: ["0%", "1.8%"], y: ["0%", "1.2%"] }, { duration: 0.56, ease: loopEase })}
-              {piece("rightLoop", hiddenPiece, { opacity: [1, 0.9, 0], scale: [1, 0.72, 0.1], rotate: [0, -7, -15], x: ["0%", "-1.8%"], y: ["0%", "1.2%"] }, { delay: 0.08, duration: 0.58, ease: loopEase })}
-              {piece("knot", hiddenPiece, { opacity: [1, 1, 0], scaleX: [1, 0.84, 1.35], scaleY: [1, 0.9, 0.5] }, { duration: 0.68, times: [0, 0.48, 1] })}
+                transition={instant ?? (revealed ? { duration: parts ? 0.16 : 0.6 } : { duration: 8, repeat: Infinity, ease: "easeInOut" })} />
+              {piece("leftStrap", hiddenPiece, { opacity: [1, 0.95, 0], x: ["0%", "-104%"], y: ["0%", "5.5%"], rotate: [0, -3.5] },
+                { delay: 0.22, duration: 0.96, ease: [0.32, 0.02, 0.16, 1] })}
+              {piece("rightStrap", hiddenPiece, { opacity: [1, 0.95, 0], x: ["0%", "104%"], y: ["0%", "5.5%"], rotate: [0, 3.5] },
+                { delay: 0.22, duration: 0.96, ease: [0.32, 0.02, 0.16, 1] })}
+              {piece("leftTail", hiddenPiece, { opacity: [1, 0.8, 0], rotate: 26, scaleY: [1, 0.55], x: "-5%" }, { delay: 0.03, duration: 0.5, ease: loopEase })}
+              {piece("rightTail", hiddenPiece, { opacity: [1, 0.8, 0], rotate: -26, scaleY: [1, 0.55], x: "5%" }, { delay: 0.08, duration: 0.52, ease: loopEase })}
+              {piece("leftLoop", hiddenPiece, { opacity: [1, 0.85, 0], scale: [1, 0.65, 0.08], rotate: 14 }, { delay: 0.02, duration: 0.5, ease: loopEase })}
+              {piece("rightLoop", hiddenPiece, { opacity: [1, 0.85, 0], scale: [1, 0.65, 0.08], rotate: -14 }, { delay: 0.07, duration: 0.52, ease: loopEase })}
+              {piece("knot", hiddenPiece, { opacity: [1, 0.95, 0], scaleX: [1, 0.86, 1.2], scaleY: [1, 0.9, 0.45] }, { duration: 0.52 })}
             </div>
           </div>
         </div>

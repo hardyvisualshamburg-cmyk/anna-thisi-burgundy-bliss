@@ -39,7 +39,7 @@ function Questions() {
       <div className="mt-6 space-y-5 text-left">
         <AnimatePresence initial={false}>
           {chat.map((m, i) => (
-            <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+            <motion.div key={i} initial={false}>
               <p className="text-[11px] uppercase tracking-[0.25em] text-ink/50">{m.q}</p>
               <p className="mt-1 font-serif text-lg leading-snug text-ink">{m.a}</p>
             </motion.div>
@@ -113,7 +113,7 @@ function Rsvp() {
       <p className="mt-3 font-serif italic text-ink/70">Wir freuen uns über eure Antwort bis zum 1. März 2027.</p>
       <AnimatePresence mode="wait">
         {state === "done" ? (
-          <motion.div key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mx-auto mt-10 max-w-[24rem] text-center">
+          <motion.div key="done" initial={false} className="mx-auto mt-10 max-w-[24rem] text-center">
             <p className="font-serif text-[19px] italic leading-snug text-ink">
               {attending ? "Vielen Dank – eure Antwort ist bei uns eingegangen." : "Danke für eure Rückmeldung."}
             </p>
@@ -133,7 +133,7 @@ function Rsvp() {
               </div>
             </fieldset>
             {attending && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="space-y-8 overflow-hidden">
+              <motion.div initial={false} className="space-y-8 overflow-hidden">
                 <div><span className={label}>Anzahl Personen</span>
                   <div className="mt-3 flex items-center justify-center gap-5">
                     <button type="button" aria-label="Eine Person weniger" disabled={guests <= 1} onClick={() => changeGuests(guests - 1)} className={roundBtn}>−</button>
