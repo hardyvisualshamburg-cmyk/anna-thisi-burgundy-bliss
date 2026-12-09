@@ -13,7 +13,7 @@
 - Keep the cover and inner invitation pre-mounted as separate layers from the first render; reveal with GPU-friendly transform/opacity and accessibility state, never conditional mounting, to avoid iOS reload flashes and layout shifts.
 - Preserve ribbon-timeline.ts and its tested ribbon beats unchanged; the photographic ribbon and vellum cover own their independent choreography in ribbon-card.tsx so the existing invitation flow stays compatible.
 - Paper texture uses inline SVG filters/noise instead of images, to keep loading fast.
-- Keep the single original-color photo strip in PolaroidTriptych with an accessible, keyboard-dismissable portal viewer; the separate photo module keeps collage interactions independent of the pre-mounted cover.
+- Keep the original-color photos in PolaroidTriptych as one PHOTOS list shown side by side (no stack) with an accessible, keyboard-dismissable portal viewer; the separate photo module keeps collage interactions independent of the pre-mounted cover.
 - Keep calendar-day counting and RFC-folded all-day calendar export in src/lib/event-date.ts; refresh the visible day count only at local midnight or tab return to avoid a seconds ticker and daylight-saving drift.
 - Tap anywhere skips to the finished card and reduced motion renders it finished, so no one waits on the animation.
 - Guest Q&A: askGuestQuestion server fn (src/lib/guest-qa.functions.ts) streams openai/gpt-6.1-sol and answers only from EVENT_FACTS (src/lib/event-facts.ts), so facts live in one place.
