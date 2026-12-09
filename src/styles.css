@@ -46,16 +46,16 @@
 :root {
   --radius: 0.5rem;
   --cream: oklch(0.935 0.014 80);
-  --ink: oklch(0.29 0.04 250);
-  --terracotta: oklch(0.31 0.045 250);
+  --ink: oklch(0.566 0.049 224);
+  --terracotta: oklch(0.566 0.049 224);
   --teal: oklch(0.55 0.04 240);
   --peach: oklch(0.89 0.015 80);
   --sage: oklch(0.52 0.02 125);
   --taupe: oklch(0.73 0.03 80);
   --rose: oklch(0.55 0.04 240);
-  --burgundy: oklch(0.29 0.04 250);
+  --burgundy: oklch(0.566 0.049 224);
   --gold: oklch(0.73 0.03 80);
-  --ink-wet: oklch(0.45 0.07 250);
+  --ink-wet: oklch(0.64 0.06 224);
   --wash-blue: #7f9bb0;
   --wash-olive: #8f9a7f;
   --wash-taupe: #cdbb9c;
@@ -71,13 +71,13 @@
   --secondary: var(--teal);
   --secondary-foreground: var(--cream);
   --muted: oklch(0.9 0.02 70);
-  --muted-foreground: oklch(0.45 0.03 250);
+  --muted-foreground: oklch(0.5 0.04 224);
   --accent: var(--peach);
   --accent-foreground: var(--ink);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: var(--cream);
-  --border: oklch(0.29 0.04 250 / 15%);
-  --input: oklch(0.29 0.04 250 / 25%);
+  --border: oklch(0.566 0.049 224 / 18%);
+  --input: oklch(0.566 0.049 224 / 30%);
   --ring: var(--terracotta);
 }
 

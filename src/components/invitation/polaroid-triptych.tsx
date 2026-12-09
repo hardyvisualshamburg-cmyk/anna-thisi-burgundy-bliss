@@ -21,7 +21,7 @@ export function PolaroidTriptych() {
           --viewer-backdrop: color-mix(in srgb, var(--ink) 48%, transparent);
         }
       `}</style>
-      <figure className="group relative w-[min(62vw,240px)] rounded-none border border-taupe/45 bg-[#fbf9f4] p-[10px] pb-0 shadow-[0_22px_40px_-22px_rgb(20_30_45/0.32),0_3px_8px_-4px_rgb(20_30_45/0.12)] transition-transform duration-500 hover:-translate-y-1 sm:w-[260px]">
+      <figure className="group relative w-[min(62vw,240px)] rounded-none border border-taupe/45 bg-[#fbf9f4] p-[10px] pb-0 shadow-[0_22px_40px_-22px_rgb(43_62_70/0.32),0_3px_8px_-4px_rgb(43_62_70/0.12)] transition-transform duration-500 hover:-translate-y-1 sm:w-[260px]">
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-15 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
         <span aria-hidden className="pointer-events-none absolute inset-[4px] border border-taupe/30" />
         <div className="relative aspect-[1/2] w-full overflow-hidden bg-background">

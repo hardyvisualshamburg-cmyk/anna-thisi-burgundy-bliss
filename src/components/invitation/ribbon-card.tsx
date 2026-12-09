@@ -63,6 +63,14 @@ function cleanRibbonCanvas(image: HTMLImageElement): HTMLCanvasElement | null {
     }
     for (let pixel = 0; pixel < seen.length; pixel++) if (!seen[pixel]) pixels[pixel * 4 + 3] = 0;
   }
+  // Retint the navy silk to the palette blue #567D8C, keeping its folds and sheen.
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (!pixels[i + 3]) continue;
+    const shade = ((pixels[i] ?? 0) + (pixels[i + 1] ?? 0) + (pixels[i + 2] ?? 0)) / 3 / 54;
+    pixels[i] = Math.min(255, 0x56 * shade);
+    pixels[i + 1] = Math.min(255, 0x7d * shade);
+    pixels[i + 2] = Math.min(255, 0x8c * shade);
+  }
   context.putImageData(frame, 0, 0);
   return canvas;
 }
