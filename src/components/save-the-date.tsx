@@ -85,21 +85,23 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
   const [plural, setPlural] = useState(false);
   useEffect(() => { setPlural(new URLSearchParams(window.location.search).get("an") === "ihr"); }, []);
   const cleanWatercolor = useWatercolorAlpha(watercolorRibbon.url);
-  const startBeat = instant ? 0 : 0.96;
+  const startBeat = instant ? 0 : 3.66;
+  const CADENCE = [0, 0, 0.24, 0.48, 0.48, 0.72, 0.72] as const;
+  const CALM = [0.25, 0.1, 0.25, 1] as const;
   const reveal = (delay: number) => {
-    const hidden = { opacity: 0, y: 5 };
+    const hidden = { opacity: 0, y: 7 };
     return {
       initial: instant ? false : hidden,
       animate: instant || revealed ? { opacity: 1, y: 0 } : hidden,
-      transition: instant ? { duration: 0 } : { duration: 0.62, delay: revealed ? delay : 0, ease: OUT },
+      transition: instant ? { duration: 0 } : { duration: 1.25, delay: revealed ? delay : 0, ease: CALM },
     };
   };
   const BEATS = { details: instant ? 0 : RIBBON.content, extras: instant ? 0 : RIBBON.content + 0.9 };
   /** The complete hero arrives as one printed sheet; only micro-offsets separate its blocks. */
   const hero = (step: number) => ({
-    initial: instant ? false as const : { opacity: 0, y: 5 },
-    animate: instant || revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 5 },
-    transition: instant ? { duration: 0 } : { duration: 0.62, delay: revealed ? startBeat + Math.min(step, 4) * 0.03 : 0, ease: [0.22, 1, 0.36, 1] as const },
+    initial: instant ? false as const : { opacity: 0, y: 7 },
+    animate: instant || revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 7 },
+    transition: instant ? { duration: 0 } : { duration: 1.25, delay: revealed ? startBeat + (CADENCE[step] ?? 0.72) : 0, ease: CALM },
   });
   return (
     <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center px-6 pt-[9svh] pb-16 text-center sm:pt-[11svh]">
@@ -151,7 +153,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         </motion.div>
       </div>
 
-      <motion.div {...reveal(startBeat + 0.15)} className="mt-14 w-full"><PolaroidTriptych /></motion.div>
+      <motion.div {...reveal(startBeat + 0.92)} className="mt-14 w-full"><PolaroidTriptych /></motion.div>
 
       <div className="w-full flex justify-center"><GuestCorner /></div>
       <motion.div aria-hidden {...reveal(BEATS.extras + 0.7)} className="mt-16 h-8 w-px bg-taupe/55" />
