@@ -4,14 +4,16 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
 import selfiePhoto from "@/assets/coast_selfie.jpg.asset.json";
 import ringPhoto from "@/assets/ring_coast.jpg.asset.json";
+import placePhoto from "@/assets/proposal_place.jpg.asset.json";
 
 /** Single photo inventory: the gallery, the viewer count and the route preloads all read from it. */
 export const PHOTOS = [
-  { src: selfiePhoto.url, caption: "Sie hat Ja gesagt", position: "32% 45%", alt: "Anna-Lena und Matthias lachend am Meer, sie zeigt ihren Verlobungsring" },
+  { src: placePhoto.url, caption: "Hier hat er gefragt", position: "20% 50%", alt: "Felsküste mit Leuchtturm, der Ort des Antrags" },
+  { src: selfiePhoto.url, caption: "Sie hat Ja gesagt", position: "0% 45%", alt: "Anna-Lena und Matthias lachend am Meer, sie zeigt ihren Verlobungsring" },
   { src: ringPhoto.url, caption: "Für immer du", position: "50% 55%", alt: "Anna-Lenas Hand mit dem Verlobungsring, im Hintergrund kommt Matthias den Hügel herunter" },
 ];
 
-/** Two upright fine-art prints side by side, with an accessible zoom view. */
+/** Three upright fine-art prints side by side, with an accessible zoom view. */
 export function PolaroidTriptych() {
   const [active, setActive] = useState<number | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -28,17 +30,17 @@ export function PolaroidTriptych() {
           --viewer-backdrop: color-mix(in srgb, var(--ink) 48%, transparent);
         }
       `}</style>
-      <div className="grid w-full max-w-[22rem] grid-cols-2 gap-3 sm:max-w-[34rem] sm:gap-6">
+      <div className="grid w-full max-w-[23rem] grid-cols-3 gap-2 sm:max-w-[44rem] sm:gap-6">
         {PHOTOS.map((p, i) => (
-          <figure key={p.src} className="group relative rounded-none border border-taupe/45 bg-[#fbf9f4] p-[7px] pb-0 shadow-[0_18px_34px_-20px_rgb(43_62_70/0.32),0_3px_8px_-4px_rgb(43_62_70/0.12)] transition-transform duration-500 hover:-translate-y-1 sm:p-[10px] sm:pb-0">
+          <figure key={p.src} className="group relative rounded-none border border-taupe/45 bg-[#fbf9f4] p-[5px] pb-0 shadow-[0_18px_34px_-20px_rgb(43_62_70/0.32),0_3px_8px_-4px_rgb(43_62_70/0.12)] transition-transform duration-500 hover:-translate-y-1 sm:p-[10px] sm:pb-0">
             <span aria-hidden className="pointer-events-none absolute inset-0 opacity-15 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
             <span aria-hidden className="pointer-events-none absolute inset-[3px] border border-taupe/30" />
             <div className="relative aspect-[4/5] w-full overflow-hidden bg-background">
               <img src={p.src} alt={p.alt} style={{ objectPosition: p.position }} width={800} height={1000} loading="eager" fetchPriority="high" draggable={false} className="h-full w-full object-cover" />
               <span aria-hidden className="pointer-events-none absolute inset-0 shadow-[var(--emulsion-shadow)]" />
             </div>
-            <div className="relative flex h-[40px] items-center justify-center px-1 sm:h-[50px]">
-              <figcaption className="whitespace-nowrap font-serif text-[13px] italic text-ink/80 sm:text-[14.5px]">{p.caption}</figcaption>
+            <div className="relative flex h-[34px] items-center justify-center px-0.5 sm:h-[50px]">
+              <figcaption className="whitespace-nowrap font-serif text-[11px] italic text-ink/80 sm:text-[14.5px]">{p.caption}</figcaption>
             </div>
             <Button variant="ghost" aria-label={`${p.caption} – Foto vergrößern`} onClick={e => { opener.current = e.currentTarget; setActive(i); }} className="absolute inset-0 z-30 h-full w-full cursor-pointer rounded-none p-0 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ink/60" />
           </figure>
