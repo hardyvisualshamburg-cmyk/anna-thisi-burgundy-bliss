@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
@@ -20,25 +20,9 @@ export function PolaroidTriptych() {
   const transition = { duration: reduced ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] as const };
   const browse = (step: number) => setActiveIndex(index => index === null ? null : (index + step + PHOTOS.length) % PHOTOS.length);
 
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const [mobileIdx, setMobileIdx] = useState(1);
-  useLayoutEffect(() => {
-    const el = trackRef.current;
-    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-  }, []);
-  const cards = () => Array.from(trackRef.current?.children ?? []) as HTMLElement[];
-  const onScroll = () => {
-    const el = trackRef.current;
-    if (!el) return;
-    const center = el.scrollLeft + el.clientWidth / 2;
-    let best = 0, dist = Infinity;
-    cards().forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - center); if (d < dist) { dist = d; best = i; } });
-    setMobileIdx(best);
-  };
-  const centerCard = (idx: number) => {
-    const el = trackRef.current; const c = cards()[idx];
-    if (el && c) el.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - el.clientWidth / 2, behavior: reduced ? "auto" : "smooth" });
-  };
+  const [active, setActive] = useState(1);
+  const swipeX = useRef<number | null>(null);
+  const step = (d: number) => setActive(i => (i + d + PHOTOS.length) % PHOTOS.length);
   const open = (index: number, target: HTMLButtonElement) => { opener.current = target; setActiveIndex(index); };
 
   function polaroid(index: number, placement: string, onPick: (target: HTMLButtonElement) => void, label: string) {
@@ -69,19 +53,42 @@ export function PolaroidTriptych() {
           --viewer-backdrop: color-mix(in srgb, var(--ink) 48%, transparent);
         }
       `}</style>
-      <div className="-mx-6 mt-12 w-[calc(100%+3rem)] sm:hidden">
-        <div ref={trackRef} onScroll={onScroll} className="flex items-center gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth px-[calc(50%-min(34vw,134px))] py-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {PHOTOS.map((photo, idx) => polaroid(idx,
-            `w-[min(68vw,268px)] shrink-0 snap-center transition-all duration-300 ease-out ${idx === mobileIdx ? "scale-100 opacity-100 shadow-[0_18px_36px_-16px_rgb(20_30_45/0.26)]" : "scale-[0.93] opacity-75 shadow-[0_10px_20px_-14px_rgb(20_30_45/0.14)]"}`,
-            target => (idx === mobileIdx ? open(idx, target) : centerCard(idx)),
-            idx === mobileIdx ? `${photo.caption} – Foto vergrößern` : `${photo.caption} – Foto anzeigen`))}
+      <div className="mx-auto mt-12 flex w-full max-w-[21rem] flex-col items-center select-none sm:hidden">
+        <div className="relative flex h-[286px] w-full items-center justify-center touch-pan-y"
+          onPointerDown={e => { swipeX.current = e.clientX; }}
+          onPointerUp={e => { const start = swipeX.current; swipeX.current = null; if (start === null) return; const d = e.clientX - start; if (Math.abs(d) >= 30) step(d < 0 ? 1 : -1); }}>
+          {PHOTOS.map((photo, idx) => {
+            const diff = (idx - active + 3) % 3;
+            const pose = diff === 0 ? { x: 0, y: 0, rotate: 0, scale: 1 } : diff === 2 ? { x: -66, y: 10, rotate: -5.5, scale: 0.86 } : { x: 66, y: 10, rotate: 5.5, scale: 0.86 };
+            return (
+              <motion.figure key={idx} initial={false} animate={pose} transition={{ duration: reduced ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }} style={{ zIndex: diff === 0 ? 30 : 15 }}
+                className={`absolute w-[196px] cursor-pointer rounded-none border border-taupe/50 bg-[#fbf9f4] p-[10px] pb-0 ${diff === 0 ? "shadow-[0_18px_36px_-15px_rgb(20_30_45/0.26)]" : "shadow-[0_10px_20px_-14px_rgb(20_30_45/0.16)]"}`}>
+                <span aria-hidden className="pointer-events-none absolute inset-0 opacity-15 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-background">
+                  <img src={photo.src} alt={photo.caption} width={768} height={960} loading="eager" fetchPriority="high" draggable={false} className="h-full w-full object-cover contrast-[0.98] brightness-[1.01]" />
+                  <span aria-hidden className="pointer-events-none absolute inset-0 bg-[var(--baryt-veil)] mix-blend-multiply" />
+                  <span aria-hidden className="pointer-events-none absolute inset-0 shadow-[var(--emulsion-shadow)]" />
+                </div>
+                <div className="relative flex h-[44px] items-center justify-center px-1.5">
+                  <figcaption className={`whitespace-nowrap font-serif text-[13.5px] italic text-ink/80 transition-opacity duration-200 ${diff === 0 ? "opacity-100" : "opacity-0"}`}>{photo.caption}</figcaption>
+                </div>
+                <button type="button" aria-label={diff === 0 ? `${photo.caption} – Foto vergrößern` : `${photo.caption} – nach vorn holen`}
+                  onClick={e => (diff === 0 ? open(idx, e.currentTarget) : setActive(idx))}
+                  className="absolute inset-0 z-30 h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-ink/60" />
+              </motion.figure>
+            );
+          })}
         </div>
-        <div className="mt-2 flex items-center justify-center gap-2.5">
-          {PHOTOS.map((photo, idx) => (
-            <button key={idx} type="button" aria-label={`Foto ${idx + 1}: ${photo.caption}`} aria-current={idx === mobileIdx} onClick={() => centerCard(idx)} className="flex h-6 cursor-pointer items-center">
-              <span className={idx === mobileIdx ? "h-[1.5px] w-7 bg-ink transition-all duration-300" : "h-[1.5px] w-2.5 bg-taupe/60 transition-all duration-300"} />
-            </button>
+        <div className="mt-2 flex items-center justify-center gap-4 font-serif text-[12px] tracking-[0.2em] text-ink/45">
+          <button type="button" aria-label="Vorheriges Foto" onClick={() => step(-1)} className="cursor-pointer px-1 hover:text-ink">‹</button>
+          {["I", "II", "III"].map((n, idx) => (
+            <span key={n} className="flex items-center gap-4">
+              {idx > 0 && <span aria-hidden>·</span>}
+              <button type="button" aria-label={`Foto ${idx + 1}`} aria-current={idx === active} onClick={() => setActive(idx)}
+                className={`cursor-pointer ${idx === active ? "border-b border-ink/70 pb-0.5 text-ink" : "text-ink/35 hover:text-ink/70"}`}>{n}</button>
+            </span>
           ))}
+          <button type="button" aria-label="Nächstes Foto" onClick={() => step(1)} className="cursor-pointer px-1 hover:text-ink">›</button>
         </div>
       </div>
       <div className="mt-14 hidden sm:flex sm:flex-col sm:items-center">

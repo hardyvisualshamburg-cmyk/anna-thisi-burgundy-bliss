@@ -11,10 +11,10 @@ const field = "w-full border-0 border-b border-ink/25 bg-transparent px-0 py-2 f
 
 function Divider({ title }: { title: string }) {
   return (
-    <div className="flex items-center gap-4">
-      <span className="h-px flex-1 bg-taupe/60" />
+    <div className="flex items-center justify-center gap-4">
+      <span className="h-px w-12 bg-taupe/55 sm:w-16" />
       <h2 className="font-script text-4xl text-ink">{title}</h2>
-      <span className="h-px flex-1 bg-taupe/60" />
+      <span className="h-px w-12 bg-taupe/55 sm:w-16" />
     </div>
   );
 }
@@ -163,7 +163,7 @@ function Rsvp() {
 /** Below the card: guest questions answered by AI from the event facts, and a quiet RSVP form. */
 export function GuestCorner() {
   return (
-    <div className="guest-stationery mt-20 flex w-full max-w-md flex-col gap-20 text-center">
+    <div className="guest-stationery mt-20 flex lining-nums w-full max-w-md flex-col gap-20 text-center">
       <style>{`
         .guest-stationery {
           --rsvp-chip-shadow: color-mix(in srgb, var(--ink) 42%, transparent);
