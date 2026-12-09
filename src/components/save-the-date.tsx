@@ -49,28 +49,23 @@ function useWatercolorAlpha(src: string) {
       const corners: [number, number][] = [[2, 2], [cw - 3, 2], [2, ch - 3], [cw - 3, ch - 3]];
       const avg = (c: number) => corners.reduce((sum, [x, y]) => sum + (px[(y * cw + x) * 4 + c] ?? 255), 0) / 4;
       const wr = Math.max(240, avg(0)), wg = Math.max(240, avg(1)), wb = Math.max(240, avg(2));
-      const cutoff = 0.962;
+      const cutoff = 0.972;
       for (let y = 0; y < ch; y++) {
         const ny = (y / (ch - 1)) * 2 - 1;
+        const fadeY = Math.abs(ny) < 0.86 ? 1 : Math.max(0, 1 - (Math.abs(ny) - 0.86) / 0.14);
         for (let x = 0; x < cw; x++) {
           const i = (y * cw + x) * 4;
           const nx = (x / (cw - 1)) * 2 - 1;
-          const dist = Math.hypot(nx / 0.90, ny / 0.86);
-          if (dist >= 0.92) { px[i + 3] = 0; continue; }
-          const edgeFade = dist <= 0.28 ? 1 : Math.pow(Math.cos(((dist - 0.28) / (0.92 - 0.28)) * Math.PI * 0.5), 1.55);
+          const fadeX = Math.abs(nx) < 0.92 ? 1 : Math.max(0, 1 - (Math.abs(nx) - 0.92) / 0.08);
+          const edgeFade = fadeX * fadeY;
           const nr = Math.min(1, (px[i] ?? 255) / wr / cutoff), ng = Math.min(1, (px[i + 1] ?? 255) / wg / cutoff), nb = Math.min(1, (px[i + 2] ?? 255) / wb / cutoff);
           const minC = Math.min(nr, ng, nb);
-          const cleanRaw = Math.max(0, (1 - minC - 0.015) / 0.985);
-          if (cleanRaw <= 0) { px[i + 3] = 0; continue; }
-          const lifted = Math.pow(cleanRaw, 0.74);
-          const softAlpha = lifted / (1 + lifted * 1.5);
-          const baseR = Math.max(0, Math.min(255, (1 - (1 - nr) / Math.max(cleanRaw, 0.05)) * 255));
-          const baseG = Math.max(0, Math.min(255, (1 - (1 - ng) / Math.max(cleanRaw, 0.05)) * 255));
-          const baseB = Math.max(0, Math.min(255, (1 - (1 - nb) / Math.max(cleanRaw, 0.05)) * 255));
-          px[i] = Math.round(baseR * 0.84 + 246 * 0.16);
-          px[i + 1] = Math.round(baseG * 0.84 + 246 * 0.16);
-          px[i + 2] = Math.round(baseB * 0.84 + 246 * 0.16);
-          px[i + 3] = Math.round(softAlpha * edgeFade * 255);
+          const rawAlpha = Math.min(1, Math.max(0, (1 - minC) * 1.15));
+          if (rawAlpha <= 0.01) { px[i + 3] = 0; continue; }
+          px[i] = Math.max(0, Math.min(255, Math.round((1 - (1 - nr) / rawAlpha) * 255)));
+          px[i + 1] = Math.max(0, Math.min(255, Math.round((1 - (1 - ng) / rawAlpha) * 255)));
+          px[i + 2] = Math.max(0, Math.min(255, Math.round((1 - (1 - nb) / rawAlpha) * 255)));
+          px[i + 3] = Math.round(rawAlpha * edgeFade * 255);
         }
       }
       ctx.putImageData(data, 0, 0);
@@ -119,11 +114,10 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         <motion.p {...reveal(startBeat)} className="relative z-10 font-serif text-[11.5px] font-normal uppercase tracking-[0.38em] text-ink/65 sm:text-[12px]">Wir haben uns verlobt</motion.p>
         <h1 className="relative mt-7 flex w-full flex-col items-center text-ink">
           {cleanWatercolor && (
-            <span aria-hidden className="pointer-events-none absolute top-[51%] left-1/2 z-0 h-[116%] w-[84vw] max-w-[21rem] -translate-x-1/2 -translate-y-1/2 -rotate-[3deg] select-none sm:h-[120%] sm:w-[32rem] sm:max-w-none">
-              <motion.img src={cleanWatercolor} alt="" className="h-full w-full object-fill mix-blend-multiply"
-                style={{ WebkitMaskImage: "radial-gradient(ellipse 50% 47% at 50% 50%, black 36%, rgb(0 0 0 / 0.55) 68%, transparent 96%)", maskImage: "radial-gradient(ellipse 50% 47% at 50% 50%, black 36%, rgb(0 0 0 / 0.55) 68%, transparent 96%)" }}
+            <span aria-hidden className="pointer-events-none absolute top-[50%] left-1/2 z-0 aspect-[21/9] w-[94vw] max-w-[24rem] -translate-x-1/2 -translate-y-1/2 -rotate-[2deg] scale-y-[1.35] select-none sm:w-[38rem] sm:max-w-none sm:rotate-0 sm:scale-y-100">
+              <motion.img src={cleanWatercolor} alt="" className="h-full w-full object-contain mix-blend-multiply"
                 initial={instant ? false : { opacity: 0, scale: 0.94 }}
-                animate={instant || revealed ? { opacity: 0.58, scale: 1 } : { opacity: 0, scale: 0.94 }}
+                animate={instant || revealed ? { opacity: 0.42, scale: 1 } : { opacity: 0, scale: 0.94 }}
                 transition={instant ? { duration: 0 } : { duration: 1.8, delay: revealed ? startBeat : 0, ease: OUT }} />
             </span>
           )}
@@ -149,10 +143,10 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         </motion.div>
         <motion.div {...reveal(startBeat + 1.1)} className="relative z-10 mt-7 text-center">
           <p className="font-serif text-[clamp(1.34rem,4.3vw,1.55rem)] font-normal tracking-[0.02em] text-ink">Standesamt Nandlstadt</p>
-          <p className="mt-1.5 font-serif text-[clamp(1.06rem,3.4vw,1.2rem)] font-normal italic leading-[1.48] lining-nums text-ink/75"><span>Trauung um 13:00 Uhr</span><span aria-hidden className="hidden sm:inline"> · </span><br className="sm:hidden" /><span>anschließende Feier im Garten</span></p>
+          <p className="mt-1.5 font-serif text-[clamp(1.06rem,3.4vw,1.2rem)] font-normal italic leading-[1.48] lining-nums text-ink/75"><span>Trauung um 13:00 Uhr</span><span aria-hidden className="hidden sm:inline"> · </span><br className="sm:hidden" /><span>Anschließend Feier im Garten</span></p>
         </motion.div>
         <motion.p {...reveal(startBeat + 1.25)} className="mt-7 font-serif text-[11px] font-normal uppercase tracking-[0.3em] lining-nums tabular-nums text-ink/55">Noch {days} Tage bis zum Ja-Wort</motion.p>
-        <motion.div {...reveal(startBeat + 1.3)} className="mt-7 grid w-full max-w-[23.5rem] grid-cols-2 gap-3">
+        <motion.div {...reveal(startBeat + 1.3)} className="mt-7 grid w-full max-w-[21rem] grid-cols-2 gap-3">
           <a href={CALENDAR_ICS} download="anna-lena-matthias-hochzeit.ics" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink bg-ink px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-cream transition-colors duration-200 hover:bg-ink/88">Termin speichern</a>
           <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink/35 bg-transparent px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-ink transition-colors duration-200 hover:border-ink hover:bg-ink/[0.04]">Anfahrt &amp; Karte</a>
         </motion.div>
