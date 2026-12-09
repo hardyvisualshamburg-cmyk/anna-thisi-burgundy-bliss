@@ -1,7 +1,17 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const PHOTOS = [
+type Photo = {
+  id: string;
+  src: string;
+  alt: string;
+  caption: string;
+  rotation: string;
+  mobileRotation: string;
+  prominent?: boolean;
+};
+
+const PHOTOS: readonly Photo[] = [
   {
     id: "matthias_kneipe",
     src: "/story-matthias.jpg", // oder deine exakte Quelle
@@ -27,7 +37,7 @@ const PHOTOS = [
     rotation: "2.4deg",
     mobileRotation: "2.6deg",
   },
-] as const;
+];
 
 export function PolaroidTriptych() {
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
@@ -41,6 +51,8 @@ export function PolaroidTriptych() {
     e.stopPropagation();
     setActiveIdx((prev) => (prev !== null ? (prev + 1) % PHOTOS.length : null));
   };
+
+  const active = activeIdx !== null ? PHOTOS[activeIdx] : undefined;
 
   return (
     <div className="relative mx-auto w-full max-w-2xl px-4 mt-12 sm:mt-16">
@@ -90,7 +102,7 @@ export function PolaroidTriptych() {
 
       {/* Edles Fine-Art Lightbox Modal */}
       <AnimatePresence>
-        {activeIdx !== null && (
+        {active && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -114,11 +126,11 @@ export function PolaroidTriptych() {
               </button>
 
               <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#f4eee4]">
-                <img src={PHOTOS[activeIdx].src} alt={PHOTOS[activeIdx].alt} className="h-full w-full object-cover" />
+                <img src={active.src} alt={active.alt} className="h-full w-full object-cover" />
               </div>
 
               <div className="mt-5 text-center">
-                <p className="font-script text-[1.85rem] leading-none text-ink/85">{PHOTOS[activeIdx].caption}</p>
+                <p className="font-script text-[1.85rem] leading-none text-ink/85">{active.caption}</p>
               </div>
 
               {/* Navigation */}
