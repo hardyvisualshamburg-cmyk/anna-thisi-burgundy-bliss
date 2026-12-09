@@ -114,7 +114,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         }
       `}</style>
       <div data-invitation-hero className="invitation-hero relative isolate flex w-full flex-col items-center">
-        <motion.p {...hero(0)} className="relative z-10 font-serif text-[11.5px] font-normal uppercase tracking-[0.38em] text-ink/65 sm:text-[12px]">Wir haben uns verlobt</motion.p>
+        <motion.p {...hero(0)} className="relative z-10 font-serif text-[11.5px] font-normal uppercase tracking-[0.38em] text-ink/78 sm:text-[12px]">Wir haben uns verlobt</motion.p>
         <h1 className="relative mt-7 flex w-full flex-col items-center text-ink">
           {cleanWatercolor && (
             <span aria-hidden className="pointer-events-none absolute top-[50%] left-1/2 z-0 aspect-[21/9] w-[94vw] max-w-[24rem] -translate-x-1/2 -translate-y-1/2 -rotate-[2deg] scale-y-[1.35] select-none sm:w-[38rem] sm:max-w-none sm:rotate-0 sm:scale-y-100">
@@ -146,7 +146,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
           <p className="font-serif text-[clamp(1.34rem,4.3vw,1.55rem)] font-normal tracking-[0.02em] text-ink">Standesamt Nandlstadt</p>
           <p className="mt-1.5 font-serif text-[clamp(1.06rem,3.4vw,1.2rem)] font-normal italic leading-[1.48] lining-nums text-ink/75"><span>Trauung um 13:00 Uhr</span><span aria-hidden className="hidden sm:inline"> · </span><br className="sm:hidden" /><span>Anschließend Feier im Garten</span></p>
         </motion.div>
-        <motion.p {...hero(5)} className="mt-7 font-serif text-[11px] font-normal uppercase tracking-[0.3em] lining-nums tabular-nums text-ink/55">Noch {days} Tage bis zum Ja-Wort</motion.p>
+        <motion.p {...hero(5)} className="mt-7 font-serif text-[11px] font-normal uppercase tracking-[0.3em] lining-nums tabular-nums text-ink/72">Noch {days} Tage bis zum Ja-Wort</motion.p>
         <motion.div {...hero(6)} className="mt-7 grid w-full max-w-[21rem] grid-cols-2 gap-3">
           <a href="/api/public/kalender.ics" download="anna-lena-matthias-verlobung.ics" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink bg-ink px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-cream transition-colors duration-200 hover:bg-ink/88">Termin speichern</a>
           <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink/35 bg-transparent px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-ink transition-colors duration-200 hover:border-ink hover:bg-ink/[0.04]">Anfahrt &amp; Karte</a>
@@ -159,7 +159,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
       <motion.div aria-hidden {...reveal(BEATS.extras + 0.7)} className="mt-16 h-8 w-px bg-taupe/55" />
       <motion.p {...reveal(BEATS.extras + 0.7)} className="mt-5 font-script text-[clamp(2.6rem,10vw,3.6rem)] leading-tight text-ink">Wir freuen uns auf euch</motion.p>
       <motion.div {...reveal(BEATS.extras + 0.7)} className="mt-9">
-        <Button variant="link" onClick={onReplay} className="h-auto p-0 font-sans text-[9.5px] uppercase tracking-[0.32em] text-ink/40 transition-colors hover:text-ink/75">
+        <Button variant="link" onClick={onReplay} className="h-auto p-0 font-sans text-[9.5px] uppercase tracking-[0.32em] text-ink/60 transition-colors hover:text-ink/75">
           Eröffnung erneut ansehen
         </Button>
       </motion.div>

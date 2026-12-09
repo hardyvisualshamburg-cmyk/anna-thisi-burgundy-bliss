@@ -46,7 +46,7 @@ export function PolaroidTriptych() {
           </figure>
         ))}
       </div>
-      <p className="mt-5 text-center font-serif text-[12.5px] italic text-ink/45">Zum Vergrößern antippen</p>
+      <p className="mt-5 text-center font-serif text-[12.5px] italic text-ink/65">Zum Vergrößern antippen</p>
 
       <Dialog.Root open={active !== null} onOpenChange={o => { if (!o) setActive(null); }}>
         <Dialog.Portal forceMount>
@@ -60,14 +60,14 @@ export function PolaroidTriptych() {
                     <figure className="relative w-full rounded-none border border-taupe/60 bg-card p-3 pb-4 shadow-2xl">
                       <Dialog.Title className="sr-only">{photo.caption}</Dialog.Title>
                       <div className="relative z-10 mb-2 flex justify-end">
-                        <Dialog.Close asChild><Button variant="link" className="h-auto p-0 font-serif text-[12.5px] italic text-ink/55 hover:text-ink">Schließen</Button></Dialog.Close>
+                        <Dialog.Close asChild><Button variant="link" className="h-auto p-0 font-serif text-[12.5px] italic text-ink/72 hover:text-ink">Schließen</Button></Dialog.Close>
                       </div>
                       <img src={photo.src} alt={photo.alt} style={{ objectPosition: photo.position }} className="block aspect-[4/5] w-full object-cover" />
                       <figcaption className="mt-3 text-center font-serif text-[18px] italic text-ink/85">{photo.caption}</figcaption>
-                      <div className="mt-3 flex items-center justify-center gap-5 font-serif text-[13px] italic text-ink/60">
-                        <Button variant="link" onClick={() => browse(-1)} className="h-auto p-0 font-serif italic text-ink/60 hover:text-ink">Zurück</Button>
+                      <div className="mt-3 flex items-center justify-center gap-5 font-serif text-[13px] italic text-ink/75">
+                        <Button variant="link" onClick={() => browse(-1)} className="h-auto p-0 font-serif italic text-ink/75 hover:text-ink">Zurück</Button>
                         <span className="lining-nums tabular-nums">{active + 1} / {PHOTOS.length}</span>
-                        <Button variant="link" onClick={() => browse(1)} className="h-auto p-0 font-serif italic text-ink/60 hover:text-ink">Weiter</Button>
+                        <Button variant="link" onClick={() => browse(1)} className="h-auto p-0 font-serif italic text-ink/75 hover:text-ink">Weiter</Button>
                       </div>
                     </figure>
                   </motion.div>

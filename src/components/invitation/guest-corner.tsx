@@ -6,8 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 const SUGGEST = ["Wie ist der Ablauf?", "Gibt es einen Dresscode?", "Wie kommen wir hin?"];
-const label = "font-serif text-[11px] uppercase tracking-[0.32em] text-ink/60";
-const field = "w-full border-0 border-b border-ink/25 bg-transparent px-0 py-2 font-serif text-lg text-ink placeholder:text-ink/35 focus:border-ink focus:outline-hidden";
+const label = "font-serif text-[11px] uppercase tracking-[0.32em] text-ink/75";
+const field = "w-full border-0 border-b border-ink/25 bg-transparent px-0 py-2 font-serif text-lg text-ink placeholder:text-ink/55 focus:border-ink focus:outline-hidden";
 
 function Divider({ title }: { title: string }) {
   return (
@@ -40,12 +40,12 @@ function Questions() {
         <AnimatePresence initial={false}>
           {chat.map((m, i) => (
             <motion.div key={i} initial={false}>
-              <p className="text-[11px] uppercase tracking-[0.25em] text-ink/50">{m.q}</p>
+              <p className="text-[11px] uppercase tracking-[0.25em] text-ink/70">{m.q}</p>
               <p className="mt-1 font-serif text-lg leading-snug text-ink">{m.a}</p>
             </motion.div>
           ))}
         </AnimatePresence>
-        {busy && <p className="font-serif italic text-ink/50">Einen Moment …</p>}
+        {busy && <p className="font-serif italic text-ink/70">Einen Moment …</p>}
       </div>
       {chat.length === 0 && (
         <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -67,7 +67,7 @@ function Questions() {
 }
 
 const STORE = "am_rsvp_v1";
-const centered = "w-full border-0 border-b border-taupe/75 bg-transparent px-2 py-2 text-center font-serif text-[18px] text-ink placeholder:italic placeholder:text-ink/35 transition-colors focus:border-ink focus:outline-hidden";
+const centered = "w-full border-0 border-b border-taupe/75 bg-transparent px-2 py-2 text-center font-serif text-[18px] text-ink placeholder:italic placeholder:text-ink/55 transition-colors focus:border-ink focus:outline-hidden";
 const roundBtn = "inline-flex h-7 w-7 items-center justify-center rounded-none border border-ink/30 bg-transparent font-serif text-base leading-none text-ink transition-colors hover:border-ink disabled:opacity-35 cursor-pointer";
 
 function Rsvp() {
@@ -117,7 +117,7 @@ function Rsvp() {
             <p className="font-serif text-[19px] italic leading-snug text-ink">
               {attending ? "Vielen Dank – eure Antwort ist bei uns eingegangen." : "Danke für eure Rückmeldung."}
             </p>
-            <Button variant="link" type="button" onClick={reopen} className="mt-4 h-auto p-0 font-serif text-[14px] font-normal italic text-ink/60 underline decoration-taupe/80 underline-offset-[5px] hover:text-ink">
+            <Button variant="link" type="button" onClick={reopen} className="mt-4 h-auto p-0 font-serif text-[14px] font-normal italic text-ink/75 underline decoration-taupe/80 underline-offset-[5px] hover:text-ink">
               Weitere Antwort oder Änderung senden
             </Button>
           </motion.div>

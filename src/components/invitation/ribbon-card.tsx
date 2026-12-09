@@ -63,14 +63,6 @@ function cleanRibbonCanvas(image: HTMLImageElement): HTMLCanvasElement | null {
     }
     for (let pixel = 0; pixel < seen.length; pixel++) if (!seen[pixel]) pixels[pixel * 4 + 3] = 0;
   }
-  // Retint the navy silk to the palette blue #567D8C, keeping its folds and sheen.
-  for (let i = 0; i < pixels.length; i += 4) {
-    if (!pixels[i + 3]) continue;
-    const shade = ((pixels[i] ?? 0) + (pixels[i + 1] ?? 0) + (pixels[i + 2] ?? 0)) / 3 / 54;
-    pixels[i] = Math.min(255, 0x56 * shade);
-    pixels[i + 1] = Math.min(255, 0x7d * shade);
-    pixels[i + 2] = Math.min(255, 0x8c * shade);
-  }
   context.putImageData(frame, 0, 0);
   return canvas;
 }
@@ -255,7 +247,7 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
               <motion.div aria-hidden className="pointer-events-none absolute inset-[12px] border border-taupe/45 shadow-[inset_0_1px_0_var(--vellum-highlight)]" initial={false} animate={{ opacity: revealed ? 0 : 1 }} transition={fadeCardDetails} />
               <motion.div initial={false} animate={{ opacity: revealed ? 0 : 1 }} transition={fadePrint} className="absolute inset-0">
               <div className="absolute inset-x-0 top-[10%] flex flex-col items-center px-6 text-center">
-                <p className="font-serif text-[9px] uppercase tracking-[0.34em] text-ink/65">Wir haben uns verlobt</p>
+                <p className="font-serif text-[9px] uppercase tracking-[0.34em] text-ink/78">Wir haben uns verlobt</p>
                 <div className="relative mt-3 flex flex-col items-center font-script leading-[1.02] text-ink">
                   <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[120%] w-[150%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[image:var(--vellum-wash)] opacity-90 blur-md" />
                   <span className="text-[2.3rem] sm:text-[2.55rem]">Anna-Lena</span>
@@ -295,7 +287,7 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
           </div>
         </div>
       </div>
-      <motion.p className="pointer-events-none absolute inset-x-0 bottom-9 pb-[env(safe-area-inset-bottom)] text-center font-serif text-[14px] italic tracking-[0.04em] text-ink/65"
+      <motion.p className="pointer-events-none absolute inset-x-0 bottom-9 pb-[env(safe-area-inset-bottom)] text-center font-serif text-[14px] italic tracking-[0.04em] text-ink/78"
         initial={false} animate={{ opacity: revealed ? 0 : [0.45, 0.85, 0.45] }}
         transition={revealed ? { duration: open ? 0 : 0.25 } : { duration: 3.5, repeat: Infinity, ease: "easeInOut" }}>
         Zum Öffnen berühren
