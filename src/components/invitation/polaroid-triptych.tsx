@@ -2,14 +2,14 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
-import pubPhoto from "@/assets/matthias_kneipe.jpg.asset.json";
-import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
-import storyRing from "@/assets/story-ring.jpg";
+import laughPhoto from "@/assets/couple_laughing.jpg.asset.json";
+import ringPhoto from "@/assets/ring_hand.jpg.asset.json";
+import gazePhoto from "@/assets/couple_gaze.jpg.asset.json";
 
 const PHOTOS = [
-  { src: pubPhoto.url, caption: "Matthias in seinem Element" },
-  { src: storyRing, caption: "Sie hat Ja gesagt" },
-  { src: selfiePhoto.url, caption: "Ganz der Romantiker" },
+  { src: laughPhoto.url, caption: "Einfach wir", position: "40% 50%" },
+  { src: ringPhoto.url, caption: "Sie hat Ja gesagt", position: "50% 50%" },
+  { src: gazePhoto.url, caption: "Für immer du", position: "60% 40%" },
 ];
 
 export function PolaroidTriptych() {
@@ -32,7 +32,7 @@ export function PolaroidTriptych() {
       <figure key={index} className={`group relative flex cursor-pointer flex-col rounded-none border border-taupe/45 bg-[#fbf9f4] p-[11px] pb-0 ${placement}`}>
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-15 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-background">
-          <img src={photo.src} alt={photo.caption} width={768} height={960} loading="eager" fetchPriority="high" draggable={false} className="h-full w-full object-cover contrast-[0.98] brightness-[1.01]" />
+          <img src={photo.src} alt={photo.caption} style={{ objectPosition: photo.position }} width={768} height={960} loading="eager" fetchPriority="high" draggable={false} className="h-full w-full object-cover contrast-[0.98] brightness-[1.01]" />
           <span aria-hidden className="pointer-events-none absolute inset-0 bg-[var(--baryt-veil)] mix-blend-multiply" />
           <span aria-hidden className="pointer-events-none absolute inset-0 shadow-[var(--emulsion-shadow)]" />
         </div>
@@ -65,7 +65,7 @@ export function PolaroidTriptych() {
                 className={`absolute w-[196px] cursor-pointer rounded-none border border-taupe/50 bg-[#fbf9f4] p-[10px] pb-0 ${diff === 0 ? "shadow-[0_18px_36px_-15px_rgb(20_30_45/0.26)]" : "shadow-[0_10px_20px_-14px_rgb(20_30_45/0.16)]"}`}>
                 <span aria-hidden className="pointer-events-none absolute inset-0 opacity-15 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
                 <div className="relative aspect-[4/5] w-full overflow-hidden bg-background">
-                  <img src={photo.src} alt={photo.caption} width={768} height={960} loading="eager" fetchPriority="high" draggable={false} className="h-full w-full object-cover contrast-[0.98] brightness-[1.01]" />
+                  <img src={photo.src} alt={photo.caption} style={{ objectPosition: photo.position }} width={768} height={960} loading="eager" fetchPriority="high" draggable={false} className="h-full w-full object-cover contrast-[0.98] brightness-[1.01]" />
                   <span aria-hidden className="pointer-events-none absolute inset-0 bg-[var(--baryt-veil)] mix-blend-multiply" />
                   <span aria-hidden className="pointer-events-none absolute inset-0 shadow-[var(--emulsion-shadow)]" />
                 </div>
@@ -112,7 +112,7 @@ export function PolaroidTriptych() {
                         <Dialog.Close asChild><Button variant="link" className="h-auto p-0 font-serif text-[12.5px] italic text-ink/55 hover:text-ink">Schließen</Button></Dialog.Close>
                       </div>
                       <div className="relative aspect-[4/5] w-full overflow-hidden bg-background ring-1 ring-ink/[0.08]">
-                        <img src={activePhoto.src} alt={activePhoto.caption} className="h-full w-full object-cover contrast-[0.98] brightness-[1.01]" />
+                        <img src={activePhoto.src} alt={activePhoto.caption} style={{ objectPosition: activePhoto.position }} className="h-full w-full object-cover contrast-[0.98] brightness-[1.01]" />
                         <span aria-hidden className="pointer-events-none absolute inset-0 bg-[var(--baryt-veil)] mix-blend-multiply" />
                         <span aria-hidden className="pointer-events-none absolute inset-0 shadow-[var(--emulsion-shadow)]" />
                       </div>

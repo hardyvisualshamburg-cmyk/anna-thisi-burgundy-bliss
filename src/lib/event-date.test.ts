@@ -15,7 +15,7 @@ describe("event calendar", () => {
     const content = decodeURIComponent(CALENDAR_ICS.slice(CALENDAR_ICS.indexOf(",") + 1));
     const unfolded = content.replace(/\r\n /g, "");
     expect(unfolded).toContain("DTSTART;VALUE=DATE:20270625\r\nDTEND;VALUE=DATE:20270626");
-    expect(unfolded).toContain("SUMMARY:Hochzeit Anna-Lena & Matthias");
+    expect(unfolded).toContain("SUMMARY:Verlobung Anna-Lena & Matthias");
     expect(unfolded).toContain("LOCATION:Standesamt Nandlstadt\\, 85405 Nandlstadt");
     expect(unfolded).toContain("DESCRIPTION:Save the Date – Standesamtliche Trauung & Feier von Anna-Lena & Matthias am Freitag\\, 25. Juni 2027 in Nandlstadt.");
     expect(unfolded).toContain("BEGIN:VALARM\r\nTRIGGER:-P45D\r\nACTION:DISPLAY");

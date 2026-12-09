@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SaveTheDate } from "@/components/save-the-date";
-import pubPhoto from "@/assets/matthias_kneipe.jpg.asset.json";
-import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
-import storyRing from "@/assets/story-ring.jpg";
+import laughPhoto from "@/assets/couple_laughing.jpg.asset.json";
+import ringPhoto from "@/assets/ring_hand.jpg.asset.json";
+import gazePhoto from "@/assets/couple_gaze.jpg.asset.json";
 import silkRibbonAsset from "@/assets/silk-ribbon.png.asset.json";
 import watercolorRibbon from "@/assets/watercolor-ribbon-wash.jpg.asset.json";
 
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/")({
     open: search["open"] === true || search["open"] === "true",
   }),
   head: () => ({
-    links: [pubPhoto.url, storyRing, selfiePhoto.url, silkRibbonAsset.url, watercolorRibbon.url].map((href) => ({
+    links: [laughPhoto.url, ringPhoto.url, gazePhoto.url, silkRibbonAsset.url, watercolorRibbon.url].map((href) => ({
       rel: "preload",
       as: "image",
       href,
