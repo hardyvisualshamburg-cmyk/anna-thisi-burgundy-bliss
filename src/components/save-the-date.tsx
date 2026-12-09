@@ -62,9 +62,11 @@ function useWatercolorAlpha(src: string) {
           const nr = Math.min(1, (px[i] ?? 255) / wr / cutoff), ng = Math.min(1, (px[i + 1] ?? 255) / wg / cutoff), nb = Math.min(1, (px[i + 2] ?? 255) / wb / cutoff);
           const minC = Math.min(nr, ng, nb);
           if (minC >= 1) { px[i + 3] = 0; continue; }
-          const rawAlpha = Math.min(1, (1 - minC) * 1.55);
+          const rawAlpha = Math.min(1, (1 - minC) * 1.05);
+          const centerDist = Math.hypot(nx / 0.44, ny / 0.62);
+          const centerLift = centerDist >= 1 ? 1 : 0.45 + 0.55 * Math.pow(centerDist, 1.35);
           px[i] = unmix(nr, rawAlpha); px[i + 1] = unmix(ng, rawAlpha); px[i + 2] = unmix(nb, rawAlpha);
-          px[i + 3] = Math.round(rawAlpha * edgeFade * 255);
+          px[i + 3] = Math.round(rawAlpha * edgeFade * centerLift * 255);
         }
       }
       ctx.putImageData(data, 0, 0);
@@ -116,7 +118,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
             <span aria-hidden className="pointer-events-none absolute top-[50%] left-1/2 z-0 aspect-[21/9] w-[min(116vw,41rem)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none">
               <motion.img src={cleanWatercolor} alt="" className="h-full w-full object-contain mix-blend-multiply"
                 initial={instant ? false : { opacity: 0, scale: 0.94 }}
-                animate={instant || revealed ? { opacity: 0.9, scale: 1 } : { opacity: 0, scale: 0.94 }}
+                animate={instant || revealed ? { opacity: 0.44, scale: 1 } : { opacity: 0, scale: 0.94 }}
                 transition={instant ? { duration: 0 } : { duration: 1.8, delay: revealed ? startBeat : 0, ease: OUT }} />
             </span>
           )}

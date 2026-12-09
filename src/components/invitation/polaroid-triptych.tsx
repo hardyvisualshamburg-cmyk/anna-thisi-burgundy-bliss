@@ -7,11 +7,10 @@ import selfiePhoto from "@/assets/matthias_selfie.jpg.asset.json";
 import storyRing from "@/assets/story-ring.jpg";
 
 const PHOTOS = [
-  { src: pubPhoto.url, caption: "Matthias in seinem Element", tape: "-rotate-[2deg]" },
-  { src: storyRing, caption: "Sie hat Ja gesagt", tape: "rotate-[1.5deg]" },
-  { src: selfiePhoto.url, caption: "Ganz der Romantiker", tape: "-rotate-[1.2deg]" },
+  { src: pubPhoto.url, caption: "Matthias in seinem Element" },
+  { src: storyRing, caption: "Sie hat Ja gesagt" },
+  { src: selfiePhoto.url, caption: "Ganz der Romantiker" },
 ];
-const TORN_EDGE = "polygon(2% 0%, 98% 0%, 100% 22%, 97% 48%, 100% 74%, 98% 100%, 2% 100%, 0% 75%, 3% 49%, 0% 23%)";
 
 export function PolaroidTriptych() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -21,43 +20,43 @@ export function PolaroidTriptych() {
   const transition = { duration: reduced ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] as const };
   const browse = (step: number) => setActiveIndex(index => index === null ? null : (index + step + PHOTOS.length) % PHOTOS.length);
 
-  function polaroid(index: number, placement: string) {
+  function polaroid(index: number, placement: string, framePadding: string) {
     const photo = PHOTOS[index];
     if (!photo) return null;
     return (
-      <figure className={`group relative flex shrink-0 flex-col rounded-[1.5px] bg-card p-[8px] pb-0 ring-1 ring-taupe/45 shadow-[var(--photo-shadow)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:z-30 hover:-translate-y-1.5 hover:rotate-0 motion-reduce:transition-none ${placement}`}>
+      <figure className={`group relative flex cursor-pointer flex-col rounded-none border border-taupe/55 bg-card shadow-[var(--photo-shadow)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-taupe/85 hover:shadow-[var(--photo-hover-shadow)] ${framePadding} ${placement}`}>
         <span aria-hidden className="pointer-events-none absolute inset-0 opacity-15 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
-        <span aria-hidden className={`pointer-events-none absolute -top-[7.5px] left-1/2 z-20 h-[15px] w-[56px] -translate-x-1/2 border-y border-[rgb(176_158_132/0.35)] bg-[rgb(206_191_167/0.72)] shadow-[0_1px_2px_rgb(20_30_45/0.09)] ${photo.tape}`} style={{ clipPath: TORN_EDGE }} />
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-cream after:pointer-events-none after:absolute after:inset-0 after:shadow-[var(--emulsion-shadow)]">
-          <img src={photo.src} alt={photo.caption} width={768} height={960} loading="eager" fetchPriority="high" className="h-full w-full object-cover" />
+        <span aria-hidden className="pointer-events-none absolute inset-[4px] border border-taupe/25" />
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-background ring-1 ring-ink/[0.08]">
+          <img src={photo.src} alt={photo.caption} width={768} height={960} loading="eager" fetchPriority="high" className="h-full w-full object-cover contrast-[0.98] brightness-[1.01] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]" />
+          <span aria-hidden className="pointer-events-none absolute inset-0 bg-[var(--baryt-veil)] mix-blend-multiply" />
+          <span aria-hidden className="pointer-events-none absolute inset-0 shadow-[var(--emulsion-shadow)]" />
         </div>
-        <div className="flex min-h-[46px] items-center justify-center px-1.5 py-2 text-center">
-          <figcaption className="font-serif text-[13.5px] italic leading-[1.16] text-ink/80 sm:text-[14.5px]">{photo.caption}</figcaption>
+        <div className="relative flex min-h-[46px] items-center justify-center px-2 py-2.5 text-center">
+          <figcaption className="font-serif text-[13px] font-normal italic leading-[1.2] tracking-[0.02em] text-ink/75 sm:text-[14px]">{photo.caption}</figcaption>
         </div>
-        <Button variant="ghost" aria-label={`${photo.caption} – Foto vergrößern`} onClick={event => { opener.current = event.currentTarget; setActiveIndex(index); }} className="absolute inset-0 z-30 h-full w-full rounded-[1.5px] p-0 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ink/60" />
+        <Button variant="ghost" aria-label={`${photo.caption} – Foto vergrößern`} onClick={event => { opener.current = event.currentTarget; setActiveIndex(index); }} className="absolute inset-0 z-30 h-full w-full rounded-none p-0 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-ink/60" />
       </figure>
     );
   }
 
   return (
-    <section className="polaroid-atelier w-full" aria-label="Unsere Geschichte">
+    <section className="polaroid-atelier flex w-full flex-col items-center" aria-label="Unsere Geschichte">
       <style>{`
         .polaroid-atelier, .polaroid-viewer {
-          --photo-shadow: 0 14px 30px -12px color-mix(in srgb, var(--ink) 26%, transparent), 0 3px 7px -2px color-mix(in srgb, var(--ink) 10%, transparent);
-          --tape-paper: color-mix(in srgb, color-mix(in srgb, var(--taupe) 60%, var(--cream)) 52%, transparent);
-          --tape-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 7%, transparent);
-          --emulsion-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+          --photo-shadow: 0 14px 30px -18px color-mix(in srgb, var(--ink) 22%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--ink) 6%, transparent);
+          --photo-hover-shadow: 0 20px 38px -16px color-mix(in srgb, var(--ink) 26%, transparent);
+          --baryt-veil: color-mix(in srgb, var(--taupe) 10%, transparent);
+          --emulsion-shadow: inset 0 1.5px 3px color-mix(in srgb, var(--ink) 16%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--card) 60%, transparent);
           --viewer-backdrop: color-mix(in srgb, var(--ink) 48%, transparent);
         }
       `}</style>
-      <div className="flex w-full flex-col items-center sm:flex-row sm:items-center sm:justify-center">
-        {polaroid(1, "order-1 w-[min(58vw,218px)] -rotate-[1.2deg] z-20 sm:order-2 sm:w-[208px] sm:-rotate-[0.5deg]")}
-        <div className="order-2 -mt-2 flex w-full max-w-[348px] items-start justify-center gap-3.5 sm:contents">
-          {polaroid(0, "w-[46%] max-w-[162px] -rotate-[3.2deg] z-10 sm:order-1 sm:w-[186px] sm:max-w-none sm:-rotate-[3.8deg] sm:translate-x-3 sm:translate-y-3 sm:hover:-translate-y-1.5")}
-          {polaroid(2, "w-[46%] max-w-[162px] rotate-[2.8deg] translate-y-2 z-10 sm:order-3 sm:w-[186px] sm:max-w-none sm:rotate-[3.4deg] sm:-translate-x-3 sm:translate-y-2.5 sm:hover:-translate-y-1.5")}
-        </div>
+      <div className="grid w-full max-w-[344px] grid-cols-2 items-center gap-3.5 sm:max-w-[640px] sm:grid-cols-[180px_224px_180px] sm:justify-center sm:gap-6">
+        {polaroid(1, "col-span-2 mx-auto w-[min(72vw,244px)] sm:col-span-1 sm:order-2 sm:w-full", "p-[12px] pb-0 sm:p-[13px] sm:pb-0")}
+        {polaroid(0, "col-span-1 w-full sm:order-1", "p-[10px] pb-0 sm:p-[11px] sm:pb-0")}
+        {polaroid(2, "col-span-1 w-full sm:order-3", "p-[10px] pb-0 sm:p-[11px] sm:pb-0")}
       </div>
-      <p className="mt-6 text-center font-serif text-[13.5px] italic text-ink/60">Foto antippen zum Vergrößern</p>
+      <p className="mt-6 text-center font-serif text-[12.5px] italic tracking-[0.03em] text-ink/45">Zum Vergrößern antippen</p>
 
       <Dialog.Root open={activeIndex !== null} onOpenChange={open => { if (!open) setActiveIndex(null); }}>
         <Dialog.Portal forceMount>
@@ -68,18 +67,23 @@ export function PolaroidTriptych() {
                   onClick={event => { if (event.target === event.currentTarget) setActiveIndex(null); }}
                   onKeyDown={event => { if (event.key === "ArrowLeft") { event.preventDefault(); browse(-1); } if (event.key === "ArrowRight") { event.preventDefault(); browse(1); } }}>
                   <motion.div className="my-auto flex w-[min(86vw,340px)] flex-col items-center" initial={{ opacity: 0, scale: 0.92, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.94, y: 8 }} transition={transition}>
-                    <figure className="w-full rounded-[2px] bg-card p-3 pb-5 shadow-2xl">
-                      <div className="relative aspect-[4/5] w-full overflow-hidden bg-cream after:pointer-events-none after:absolute after:inset-0 after:shadow-[var(--emulsion-shadow)]">
-                        <img src={activePhoto.src} alt={activePhoto.caption} className="h-full w-full object-cover" />
+                    <figure className="relative w-full rounded-none border border-taupe/60 bg-card p-4 pb-6 shadow-2xl">
+                      <span aria-hidden className="pointer-events-none absolute inset-0 opacity-15 mix-blend-multiply" style={{ backgroundImage: "var(--paper-noise)" }} />
+                      <div className="relative z-10 mb-2 flex justify-end">
+                        <Dialog.Close asChild><Button variant="link" className="h-auto p-0 font-serif text-[12.5px] italic text-ink/55 hover:text-ink">Schließen</Button></Dialog.Close>
                       </div>
-                      <figcaption className="mt-4 text-center font-serif text-[18px] italic text-ink/85"><Dialog.Title asChild><p>{activePhoto.caption}</p></Dialog.Title></figcaption>
+                      <div className="relative aspect-[4/5] w-full overflow-hidden bg-background ring-1 ring-ink/[0.08]">
+                        <img src={activePhoto.src} alt={activePhoto.caption} className="h-full w-full object-cover contrast-[0.98] brightness-[1.01]" />
+                        <span aria-hidden className="pointer-events-none absolute inset-0 bg-[var(--baryt-veil)] mix-blend-multiply" />
+                        <span aria-hidden className="pointer-events-none absolute inset-0 shadow-[var(--emulsion-shadow)]" />
+                      </div>
+                      <figcaption className="relative mt-4 text-center font-serif text-[18px] italic text-ink/85"><Dialog.Title asChild><p>{activePhoto.caption}</p></Dialog.Title></figcaption>
                     </figure>
                     <div className="mt-5 flex w-full items-center justify-center gap-1 text-cream">
-                      <Button variant="link" className="h-auto px-2 py-2 font-serif text-[15px] text-cream hover:text-cream/80" onClick={() => browse(-1)}>Vorheriges</Button>
-                      <span aria-live="polite" className="whitespace-nowrap font-sans text-[11px] tabular-nums">{activeIndex + 1} / 3</span>
-                      <Button variant="link" className="h-auto px-2 py-2 font-serif text-[15px] text-cream hover:text-cream/80" onClick={() => browse(1)}>Nächstes</Button>
+                      <Button variant="link" className="h-auto px-2 py-2 font-serif text-[15px] text-cream hover:text-cream/80" onClick={() => browse(-1)}>Zurück</Button>
+                      <span aria-live="polite" className="whitespace-nowrap font-serif text-[12px] tabular-nums">{activeIndex + 1} / 3</span>
+                      <Button variant="link" className="h-auto px-2 py-2 font-serif text-[15px] text-cream hover:text-cream/80" onClick={() => browse(1)}>Weiter</Button>
                     </div>
-                    <Dialog.Close asChild><Button variant="link" className="mt-1 h-auto py-2 font-sans text-[10px] uppercase tracking-[0.2em] text-cream/85 hover:text-cream">Schließen</Button></Dialog.Close>
                   </motion.div>
                 </motion.div>
               </Dialog.Content>
