@@ -13,12 +13,15 @@ const silkPartsCache = new Map<string, Promise<SilkParts | null>>();
 /** Remove export background and speckles, keeping the connected ribbon silhouette. */
 function cleanRibbonCanvas(image: HTMLImageElement): HTMLCanvasElement | null {
   const canvas = document.createElement("canvas");
-  const width = image.naturalWidth, height = image.naturalHeight;
+  // Cap the working size: full-resolution copies exhausted memory on Android phones.
+  const limit = Math.min(1000, Math.max(560, Math.round(window.innerWidth * Math.min(2, window.devicePixelRatio || 1))));
+  const scale = Math.min(1, limit / image.naturalWidth);
+  const width = Math.max(4, Math.round(image.naturalWidth * scale)), height = Math.max(4, Math.round(image.naturalHeight * scale));
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) return null;
-  context.drawImage(image, 0, 0);
+  context.drawImage(image, 0, 0, width, height);
   const frame = context.getImageData(0, 0, width, height);
   const pixels = frame.data;
   const whiteBackground = (pixels[(2 * width + 2) * 4 + 3] ?? 0) > 10;
@@ -191,7 +194,7 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
     <motion.div
       data-vellum-wing={left ? "left" : "right"}
       aria-hidden
-      className={`absolute inset-y-0 w-[51.5%] border-y border-card/55 backdrop-blur-[2.1px] [backface-visibility:hidden] [transform-style:preserve-3d] will-change-transform ${left
+      className={`absolute inset-y-0 w-[51.5%] border-y border-card/55 bg-card/35 sm:bg-transparent sm:backdrop-blur-[2.1px] [backface-visibility:hidden] [transform-style:preserve-3d] will-change-transform ${left
         ? "left-0 z-10 origin-left border-l border-r border-r-card/40 bg-[var(--vellum-left)] shadow-[var(--vellum-left-shadow)]"
         : "right-0 z-20 origin-right border-l border-r border-l-card/45 bg-[var(--vellum-right)] shadow-[var(--vellum-right-shadow)]"}`}
       initial={false}

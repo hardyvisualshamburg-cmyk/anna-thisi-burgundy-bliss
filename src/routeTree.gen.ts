@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicKalenderDoticsRouteImport } from './routes/api/public/kalender[.]ics'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicKalenderDoticsRoute = ApiPublicKalenderDoticsRouteImport.update({
+  id: '/api/public/kalender.ics',
+  path: '/api/public/kalender.ics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/kalender.ics': typeof ApiPublicKalenderDoticsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/kalender.ics': typeof ApiPublicKalenderDoticsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/kalender.ics': typeof ApiPublicKalenderDoticsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/api/public/kalender.ics'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/api/public/kalender.ics'
+  id: '__root__' | '/' | '/api/public/kalender.ics'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicKalenderDoticsRoute: typeof ApiPublicKalenderDoticsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/kalender.ics': {
+      id: '/api/public/kalender.ics'
+      path: '/api/public/kalender.ics'
+      fullPath: '/api/public/kalender.ics'
+      preLoaderRoute: typeof ApiPublicKalenderDoticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicKalenderDoticsRoute: ApiPublicKalenderDoticsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

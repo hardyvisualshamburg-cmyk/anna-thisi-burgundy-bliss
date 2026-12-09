@@ -3,7 +3,7 @@ import { motion, MotionConfig, useMotionValue, useReducedMotion, useSpring, useM
 import { Button } from "@/components/ui/button";
 import { PolaroidTriptych } from "./invitation/polaroid-triptych";
 import watercolorRibbon from "@/assets/watercolor-ribbon-wash.jpg.asset.json";
-import { CALENDAR_ICS, daysUntilEvent } from "@/lib/event-date";
+import { daysUntilEvent } from "@/lib/event-date";
 import { RibbonCard } from "./invitation/ribbon-card";
 import { RIBBON } from "./invitation/ribbon-timeline";
 import { GuestCorner } from "./invitation/guest-corner";
@@ -36,7 +36,7 @@ function useWatercolorAlpha(src: string) {
     img.decoding = "async";
     img.onload = () => {
       if (cancelled) return;
-      const scale = Math.min(1, 1100 / img.naturalWidth);
+      const scale = Math.min(1, (window.innerWidth < 640 ? 720 : 1100) / img.naturalWidth);
       const cw = Math.max(4, Math.round(img.naturalWidth * scale)), ch = Math.max(4, Math.round(img.naturalHeight * scale));
       const canvas = document.createElement("canvas");
       canvas.width = cw; canvas.height = ch;
@@ -148,7 +148,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         </motion.div>
         <motion.p {...hero(5)} className="mt-7 font-serif text-[11px] font-normal uppercase tracking-[0.3em] lining-nums tabular-nums text-ink/55">Noch {days} Tage bis zum Ja-Wort</motion.p>
         <motion.div {...hero(6)} className="mt-7 grid w-full max-w-[21rem] grid-cols-2 gap-3">
-          <a href={CALENDAR_ICS} download="anna-lena-matthias-hochzeit.ics" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink bg-ink px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-cream transition-colors duration-200 hover:bg-ink/88">Termin speichern</a>
+          <a href="/api/public/kalender.ics" download="anna-lena-matthias-verlobung.ics" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink bg-ink px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-cream transition-colors duration-200 hover:bg-ink/88">Termin speichern</a>
           <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink/35 bg-transparent px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-ink transition-colors duration-200 hover:border-ink hover:bg-ink/[0.04]">Anfahrt &amp; Karte</a>
         </motion.div>
       </div>
@@ -181,10 +181,8 @@ export function SaveTheDate({ initialOpen = false }: { initialOpen?: boolean }) 
   useEffect(() => {
     if (reduce) return;
     const move = (e: PointerEvent) => { lx.set((e.clientX / window.innerWidth) * 100); ly.set((e.clientY / window.innerHeight) * 100); };
-    const tilt = (e: DeviceOrientationEvent) => { if (e.gamma == null || e.beta == null) return; lx.set(50 + Math.max(-30, Math.min(30, e.gamma)) * 1.2); ly.set(30 + Math.max(-30, Math.min(30, e.beta - 45)) * 1); };
     window.addEventListener("pointermove", move);
-    window.addEventListener("deviceorientation", tilt);
-    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("deviceorientation", tilt); };
+    return () => { window.removeEventListener("pointermove", move); };
   }, [reduce, lx, ly]);
 
   const [stage, setStage] = useState<"closed" | "opening" | "open">(() => initialOpen ? "open" : "closed");
