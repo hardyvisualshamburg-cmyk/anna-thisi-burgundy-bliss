@@ -157,7 +157,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
 
       <div className="w-full flex justify-center"><GuestCorner /></div>
       <motion.div aria-hidden {...reveal(BEATS.extras + 0.7)} className="mt-16 h-8 w-px bg-taupe/55" />
-      <motion.p {...reveal(BEATS.extras + 0.7)} className="mt-5 font-script text-[clamp(2.6rem,10vw,3.6rem)] leading-tight text-ink">Wir freuen uns auf euch</motion.p>
+      <motion.p {...reveal(BEATS.extras + 0.7)} className="mt-5 font-script text-[clamp(2.6rem,10vw,3.6rem)] leading-tight text-ink">Wir freuen uns auf dich</motion.p>
       <motion.div {...reveal(BEATS.extras + 0.7)} className="mt-9">
         <Button variant="link" onClick={onReplay} className="h-auto p-0 font-sans text-[9.5px] uppercase tracking-[0.32em] text-ink/60 transition-colors hover:text-ink/75">
           Eröffnung erneut ansehen

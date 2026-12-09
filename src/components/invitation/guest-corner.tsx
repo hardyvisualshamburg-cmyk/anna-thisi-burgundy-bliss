@@ -35,7 +35,7 @@ function Questions() {
   return (
     <section aria-label="Fragen an uns" className="w-full">
       <Divider title="Fragen?" />
-      <p className="mt-3 font-serif italic text-ink/70">Zu Ablauf, Anreise oder Dresscode – fragt einfach.</p>
+      <p className="mt-3 font-serif italic text-ink/70">Zu Ablauf, Anreise oder Dresscode – frag einfach.</p>
       <div className="mt-6 space-y-5 text-left">
         <AnimatePresence initial={false}>
           {chat.map((m, i) => (
@@ -57,7 +57,7 @@ function Questions() {
         </div>
       )}
       <form onSubmit={(e) => { e.preventDefault(); send(q); }} className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
-        <input aria-label="Deine Frage" value={q} onChange={(e) => setQ(e.target.value)} maxLength={400} placeholder="Eure Frage …" className={field} />
+        <input aria-label="Deine Frage" value={q} onChange={(e) => setQ(e.target.value)} maxLength={400} placeholder="Deine Frage …" className={field} />
         <Button variant="link" type="submit" disabled={busy || q.trim().length < 2} className="h-auto shrink-0 rounded-none border border-ink/25 bg-transparent px-4 py-1.5 font-serif text-[11px] uppercase tracking-[0.24em] text-ink no-underline shadow-none transition-colors hover:border-ink hover:bg-ink hover:text-cream hover:no-underline disabled:opacity-35 cursor-pointer">
           Fragen
         </Button>
@@ -89,8 +89,8 @@ function Rsvp() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const name = String(f.get("name") ?? "").trim();
-    if (!name) return setErr("Bitte gebt euren Namen an.");
-    if (attending === null) return setErr("Kommt ihr? Bitte auswählen.");
+    if (!name) return setErr("Bitte gib deinen Namen an.");
+    if (attending === null) return setErr("Kommst du? Bitte auswählen.");
     setErr(""); setState("busy");
     const typed = String(f.get("note") ?? "").trim();
     const note = typed.slice(0, 1000) || null;
@@ -110,12 +110,12 @@ function Rsvp() {
   return (
     <section aria-label="Zusage" className="w-full">
       <Divider title="Zusage" />
-      <p className="mt-3 font-serif italic text-ink/70">Wir freuen uns über eure Antwort bis zum 1. März 2027.</p>
+      <p className="mt-3 font-serif italic text-ink/70">Wir freuen uns über deine Antwort bis zum 1. März 2027.</p>
       <AnimatePresence mode="wait">
         {state === "done" ? (
           <motion.div key="done" initial={false} className="mx-auto mt-10 max-w-[24rem] text-center">
             <p className="font-serif text-[19px] italic leading-snug text-ink">
-              {attending ? "Vielen Dank – eure Antwort ist bei uns eingegangen." : "Danke für eure Rückmeldung."}
+              {attending ? "Vielen Dank – deine Antwort ist bei uns eingegangen." : "Danke für deine Rückmeldung."}
             </p>
             <Button variant="link" type="button" onClick={reopen} className="mt-4 h-auto p-0 font-serif text-[14px] font-normal italic text-ink/75 underline decoration-taupe/80 underline-offset-[5px] hover:text-ink">
               Weitere Antwort oder Änderung senden
@@ -126,7 +126,7 @@ function Rsvp() {
             <label className="block"><span className={label}>Name</span>
               <input name="name" maxLength={120} autoComplete="name" placeholder="Vor- und Nachname" className={centered} />
             </label>
-            <fieldset><legend className={`${label} mx-auto`}>Kommt ihr?</legend>
+            <fieldset><legend className={`${label} mx-auto`}>Kommst du?</legend>
               <div className="mt-3 flex flex-wrap justify-center gap-2.5">
                 <button type="button" aria-pressed={attending === true} onClick={() => setAttending(true)} className={chip(attending === true)}>Wir kommen gern</button>
                 <button type="button" aria-pressed={attending === false} onClick={() => setAttending(false)} className={chip(attending === false)}>Leider nicht</button>
