@@ -46,7 +46,7 @@ function useWatercolorAlpha(src: string) {
       let data: ImageData;
       try { data = ctx.getImageData(0, 0, cw, ch); } catch { return; }
       const px = data.data;
-      const corners = [[2, 2], [cw - 3, 2], [2, ch - 3], [cw - 3, ch - 3]];
+      const corners: [number, number][] = [[2, 2], [cw - 3, 2], [2, ch - 3], [cw - 3, ch - 3]];
       const avg = (c: number) => corners.reduce((sum, [x, y]) => sum + (px[(y * cw + x) * 4 + c] ?? 255), 0) / 4;
       const wr = Math.max(238, avg(0)), wg = Math.max(238, avg(1)), wb = Math.max(238, avg(2));
       const cutoff = 0.962;
