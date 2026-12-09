@@ -121,9 +121,9 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
           {cleanWatercolor && (
             <span aria-hidden className="pointer-events-none absolute top-[51%] left-1/2 z-0 h-[116%] w-[84vw] max-w-[21rem] -translate-x-1/2 -translate-y-1/2 -rotate-[3deg] select-none sm:h-[120%] sm:w-[32rem] sm:max-w-none">
               <motion.img src={cleanWatercolor} alt="" className="h-full w-full object-fill mix-blend-multiply"
-                style={{ WebkitMaskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, black 58%, transparent 100%)", maskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, black 58%, transparent 100%)" }}
+                style={{ WebkitMaskImage: "radial-gradient(ellipse 50% 47% at 50% 50%, black 36%, rgb(0 0 0 / 0.55) 68%, transparent 96%)", maskImage: "radial-gradient(ellipse 50% 47% at 50% 50%, black 36%, rgb(0 0 0 / 0.55) 68%, transparent 96%)" }}
                 initial={instant ? false : { opacity: 0, scale: 0.94 }}
-                animate={instant || revealed ? { opacity: 0.44, scale: 1 } : { opacity: 0, scale: 0.94 }}
+                animate={instant || revealed ? { opacity: 0.58, scale: 1 } : { opacity: 0, scale: 0.94 }}
                 transition={instant ? { duration: 0 } : { duration: 1.8, delay: revealed ? startBeat : 0, ease: OUT }} />
             </span>
           )}
@@ -149,7 +149,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         </motion.div>
         <motion.div {...reveal(startBeat + 1.1)} className="relative z-10 mt-7 text-center">
           <p className="font-serif text-[clamp(1.34rem,4.3vw,1.55rem)] font-normal tracking-[0.02em] text-ink">Standesamt Nandlstadt</p>
-          <p className="mt-1.5 font-serif text-[clamp(1.08rem,3.5vw,1.2rem)] font-normal italic lining-nums text-ink/75">Trauung um 13:00 Uhr · anschließende Feier im Garten</p>
+          <p className="mt-1.5 font-serif text-[clamp(1.06rem,3.4vw,1.2rem)] font-normal italic leading-[1.48] lining-nums text-ink/75"><span>Trauung um 13:00 Uhr</span><span aria-hidden className="hidden sm:inline"> · </span><br className="sm:hidden" /><span>anschließende Feier im Garten</span></p>
         </motion.div>
         <motion.p {...reveal(startBeat + 1.25)} className="mt-7 font-serif text-[11px] font-normal uppercase tracking-[0.3em] lining-nums tabular-nums text-ink/55">Noch {days} Tage bis zum Ja-Wort</motion.p>
         <motion.div {...reveal(startBeat + 1.3)} className="mt-7 grid w-full max-w-[23.5rem] grid-cols-2 gap-3">
