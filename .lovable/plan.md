@@ -18,12 +18,11 @@ Animation, Umschlag mit Seidenband, Pergamentflügel, Aufbau, Zusage, Fragen und
 - **Seidenband** in Dusty Teal, **Aquarellband** in Terrakotta-, Peach- und Salbeitönen umgefärbt, keine neuen Bilddateien nötig.
 - **Umschlag**: „04 · 09 · 2027 · ECHING".
 - **Karte**: „Wir heiraten", Samstag 04 September 2027, „Forster am See", „Kirchliche Trauung um 14:00 Uhr · Anschließend Feier am See", Tageszähler, „Termin speichern" (eigene Kalenderdatei) und „Anfahrt & Karte" zum Forster am See.
-- **Fotokollage**: eigene drei Fotos nebeneinander, Bildunterschriften von mir.
+- **Foto**: nur ein Bild, der Fotostreifen (lachend Wange an Wange, Ringhand, verliebter Blick) als einzelnes Passepartout mit Großansicht. Die Bildunterschrift „Sie hat Ja gesagt“ ist ein Vorschlag von mir.
 - **Fragen-Assistent**: eigene Fakten. Getränke inklusive Sektempfang, mehrgängiges Menü, Band Groove Garage, Dresscode wird noch verkündet. Budget, Preise pro Person und Gästezahl erfährt kein Gast.
 - **Zusage**: gleiche drei Knöpfe. Jede Antwort wird mit ihrer Version gespeichert, damit ihr beide Gästelisten auseinanderhalten könnt.
 
 ## Offen
-- Fotos für die Hochzeitskollage (bitte schicken).
 - Uhrzeit 14:00 Uhr steht im Dokument noch als „bestätigen", und die Kirche fehlt noch.
 - Frist für die Zusage zur Hochzeit.
 
@@ -34,7 +33,7 @@ Animation, Umschlag mit Seidenband, Pergamentflügel, Aufbau, Zusage, Fragen und
 - `ribbon-card.tsx`: Datum/Ort und Zielfarbe für das bestehende Luminanz-Mapping als Props, Choreografie unverändert. `ribbon-timeline.ts` bleibt unangetastet.
 - `useWatercolorAlpha`: optionales Tint-Mapping auf die Palette.
 - `event-date.ts`: `daysUntil(date)` und `buildCalendar(variant)`, Tests für beide Termine. `kalender[.]ics.ts` nimmt `?k=`.
-- `polaroid-triptych.tsx`: `photos` als Prop.
+- `polaroid-triptych.tsx`: `photos` als Prop. Bei einem Foto zeigt die Kollage ein zentriertes Bild, die Großansicht ohne Blättern. Neues Asset `wedding_photo_strip.jpg`.
 - `guest-qa.functions.ts`: Variante als Input, Fakten aus der Variante, private Planungsdaten nie im Prompt.
 - Migration: `rsvps.variant text not null default 'standesamt'`, Insert-Policy um `variant in ('standesamt','kirche')` erweitern. Anon darf weiterhin nur einfügen.
 - Memory: Core-Regel um die zweite Version mit eigener Palette ergänzen, AGENTS.md: Variantenregel.
