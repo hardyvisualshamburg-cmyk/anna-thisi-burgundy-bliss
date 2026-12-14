@@ -23,7 +23,7 @@ Animation, Umschlag mit Seidenband, Pergamentflügel, Aufbau, Zusage, Fragen und
 - **Zusage**: gleiche drei Knöpfe. Jede Antwort wird mit ihrer Version gespeichert, damit ihr beide Gästelisten auseinanderhalten könnt.
 
 ## Offen
-- Uhrzeit 14:00 Uhr steht im Dokument noch als „bestätigen", und die Kirche fehlt noch.
+- 14:00 Uhr ist bestätigt. Eine eigene Kirche wird nicht genannt, die Karte zeigt nur „Forster am See“.
 - Frist für die Zusage zur Hochzeit.
 
 ## Technische Details
