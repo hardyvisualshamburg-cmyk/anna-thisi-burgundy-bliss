@@ -1,19 +1,25 @@
-# Adminbereich mit Zimmerübersicht und E-Mail bei jeder Zusage
+# Zusage-E-Mails und direkte Hotelanfrage
 
-## Was ihr bekommt
-- Eine private Seite **/admin**, nur nach Anmeldung erreichbar (nur euer Konto bekommt Adminrechte; Gäste brauchen weiterhin kein Konto).
-- Oben zwei Übersichtskarten, getrennt nach **Verlobung (Standesamt)** und **Hochzeit**:
-  - Zusagen, Absagen, Personen gesamt
-  - Hochzeit zusätzlich: benötigte Hotelzimmer gesamt, Zusagen mit / ohne Zimmerbedarf
-- Darunter eine Tabelle aller Antworten: Datum, Name, Version, kommt/kommt nicht, Personenzahl, Hotelzimmer (Hochzeit), Nachricht. Filter nach Version, neueste zuerst.
-- Bei **jeder neuen Zusage oder Absage** (beide Versionen) eine E-Mail mit Name, Version, Teilnahme, Personenzahl, Hotelzimmerbedarf und Nachricht.
+## 1. Bestätigung jeder Zusage an annalenaundmatthiashochzeit@gmail.com
+- Gilt für Verlobung und Hochzeit, für Zusagen und Absagen.
+- Betreff fest aufgebaut, damit Gmail/Gemini leicht filtern und sortieren können:
+  `[Zusage] Hochzeit · Ja · 3 Personen · 2 Zimmer · Max Muster`
+  `[Zusage] Verlobung · Nein · Erika Muster`
+- Inhalt als ruhige Tabelle mit immer gleichen Feldern: Version, Name, Teilnahme, Personen, Hotelzimmer (nur Hochzeit: „selbst beim Hotel anfragen" bzw. „kein Bedarf"), Nachricht, Zeitpunkt.
+- Versand von eurer Domain (z. B. noreply@notify.annaundmatthias.life); dafür einmalig die Absenderdomain einrichten. Bis sie bestätigt ist, werden Zusagen gespeichert, aber noch nicht gemailt.
 
-## E-Mail-Weg
-- Jede Zusage geht an **annalenaundmatthiashochzeit@gmail.com**, gesendet von eurer Domain (z. B. noreply@notify.annaundmatthias.life).
-- Dafür richtest du einmalig die Absenderdomain ein (Dialog im Chat); bis sie bestätigt ist, werden Zusagen gespeichert, aber noch nicht gemailt.
+## 2. Hotelzimmer: Gäste melden sich direkt beim Hotel
+Der bisherige Zimmer-Auswahlblock in der Zusage entfällt. Stattdessen nur auf der Hochzeitskarte ein eigener, klar abgesetzter Block **„Übernachtung"** unter der Adresse:
+- Kurzer Satz: „Du brauchst ein Zimmer? Melde dich bitte direkt beim Hotel."
+- Drei Kontaktknöpfe im Stil der Karte:
+  - **E-Mail an das Hotel** – öffnet das Mailprogramm mit fertigem Text; Name, Personen, Zimmeranzahl und Nächte sind als Lücken vorbereitet und werden mit den Angaben aus der Zusage vorausgefüllt, wenn der Gast sie schon eingegeben hat.
+  - **Anrufen** – Telefonnummer, auf dem Handy direkt wählbar.
+  - **WhatsApp** – öffnet einen Chat mit kurzem vorbereitetem Text (nur falls das Hotel WhatsApp hat).
+- In der Zusage bleibt nur eine einfache Frage „Brauchst du ein Hotelzimmer? Ja / Nein", damit ihr in eurer Bestätigungs-E-Mail seht, wer sich beim Hotel melden wird. Ein Kontingent wird weiterhin nicht erwähnt.
+- Nach einer Zusage mit „Ja" erscheint im Dankeschön direkt der Hinweis mit den Hotelknöpfen.
 
 ## Technische Details
-- Zusagen laufen künftig über eine Server-Funktion statt direkt aus dem Browser: Eingabe prüfen (bestehende Regeln aus rsvp-hotel.ts), in `rsvps` speichern, danach E-Mail senden (Idempotenz-Schlüssel = Zeilen-ID). Gastzugang bleibt ohne Konto; Lesen fremder Antworten bleibt für Gäste unmöglich.
-- Rollen: Tabelle `user_roles` + `has_role()`; SELECT-Policy auf `rsvps` nur für Admins. Anmeldung per E-Mail/Passwort, `/admin` hinter Route-Guard, `noindex`.
-- Auswertung als reine Funktion mit Tests (Personen- und Zimmersummen je Version, Absagen zählen 0 Personen/0 Zimmer).
-- E-Mail: Domain-Setup, App-E-Mail-Vorlage „Neue Zusage“ an die feste Adresse (serverseitig, Empfänger nie aus dem Browser).
+- Zusage über eine Server-Funktion: prüfen, in `rsvps` speichern, dann App-E-Mail-Vorlage „rsvp-notification" an feste Adresse (Empfänger nie aus dem Browser, Idempotenz = Zeilen-ID). Gäste bleiben ohne Konto und können keine Antworten lesen.
+- Hotelbedarf künftig als Ja/Nein (bestehende Spalte: 0 = nein, 1 = ja angemeldet); rsvp-hotel.ts und Tests angepasst.
+- Hotelkontakt (E-Mail, Telefon, WhatsApp) zentral in variants.ts für die Kirche-Variante; mailto-/tel-/wa.me-Links mit URL-kodiertem Vorlagentext; auch in event-facts.ts, damit der Fragen-Assistent sie nennen kann.
+- Standesamt-Karte ohne Hotelblock.
