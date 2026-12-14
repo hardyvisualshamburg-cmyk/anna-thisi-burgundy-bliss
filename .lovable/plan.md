@@ -11,15 +11,17 @@
 ## 2. Hotelzimmer: Gäste melden sich direkt beim Hotel
 Der bisherige Zimmer-Auswahlblock in der Zusage entfällt. Stattdessen nur auf der Hochzeitskarte ein eigener, klar abgesetzter Block **„Übernachtung"** unter der Adresse:
 - Kurzer Satz: „Du brauchst ein Zimmer? Melde dich bitte direkt beim Hotel."
-- Drei Kontaktknöpfe im Stil der Karte:
+- Hotel: Gasthaus Forster am See (forster-am-see.de), E-Mail info@forster-am-see.de, Tel. 08709 / 1783.
+- Kontaktknöpfe im Stil der Karte:
   - **E-Mail an das Hotel** – öffnet das Mailprogramm mit fertigem Text; Name, Personen, Zimmeranzahl und Nächte sind als Lücken vorbereitet und werden mit den Angaben aus der Zusage vorausgefüllt, wenn der Gast sie schon eingegeben hat.
   - **Anrufen** – Telefonnummer, auf dem Handy direkt wählbar.
-  - **WhatsApp** – öffnet einen Chat mit kurzem vorbereitetem Text (nur falls das Hotel WhatsApp hat).
+  - **Online buchen** – öffnet die Buchungsseite des Hotels (smartwebui.hs3.de/search/MiddleIndex/7315).
+  - WhatsApp entfällt, da keine Nummer bekannt; kann später ergänzt werden.
 - In der Zusage bleibt nur eine einfache Frage „Brauchst du ein Hotelzimmer? Ja / Nein", damit ihr in eurer Bestätigungs-E-Mail seht, wer sich beim Hotel melden wird. Ein Kontingent wird weiterhin nicht erwähnt.
 - Nach einer Zusage mit „Ja" erscheint im Dankeschön direkt der Hinweis mit den Hotelknöpfen.
 
 ## Technische Details
 - Zusage über eine Server-Funktion: prüfen, in `rsvps` speichern, dann App-E-Mail-Vorlage „rsvp-notification" an feste Adresse (Empfänger nie aus dem Browser, Idempotenz = Zeilen-ID). Gäste bleiben ohne Konto und können keine Antworten lesen.
 - Hotelbedarf künftig als Ja/Nein (bestehende Spalte: 0 = nein, 1 = ja angemeldet); rsvp-hotel.ts und Tests angepasst.
-- Hotelkontakt (E-Mail, Telefon, WhatsApp) zentral in variants.ts für die Kirche-Variante; mailto-/tel-/wa.me-Links mit URL-kodiertem Vorlagentext; auch in event-facts.ts, damit der Fragen-Assistent sie nennen kann.
+- Hotelkontakt (E-Mail, Telefon `tel:+4987091783`, Buchungslink) zentral in variants.ts für die Kirche-Variante; mailto-/tel-Links mit URL-kodiertem Vorlagentext; auch in event-facts.ts, damit der Fragen-Assistent sie nennen kann.
 - Standesamt-Karte ohne Hotelblock.
