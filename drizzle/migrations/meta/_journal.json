@@ -29,6 +29,13 @@
       "when": 1797279579430,
       "tag": "0003_rsvp_variant",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797282147753,
+      "tag": "0004_rsvp_hotel_rooms",
+      "breakpoints": true
     }
   ]
 }

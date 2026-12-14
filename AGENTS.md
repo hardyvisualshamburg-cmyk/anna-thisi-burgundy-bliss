@@ -18,6 +18,7 @@
 - Tap anywhere skips to the finished card and reduced motion renders it finished, so no one waits on the animation.
 - Guest Q&A: askGuestQuestion server fn (src/lib/guest-qa.functions.ts) streams openai/gpt-6.1-sol and answers only from EVENT_FACTS (src/lib/event-facts.ts), so facts live in one place.
 - RSVPs go straight from the browser into public.rsvps (anon INSERT only, no reads), so guests never need an account and nobody can read others' answers.
+- Hotel demand belongs to the RSVP: rsvp-hotel.ts validates wedding-only requests, NULL means uncollected, zero means no room, and the database mirrors the bounds; keep cached completion variant-scoped so one invitation cannot hide the other form.
 
 - Mobile memory: ribbon and watercolor canvas cleanup run at a capped working size, vellum wings skip backdrop-blur below sm, no deviceorientation listener — full-size copies crashed Android phones.
 - The calendar download is served by src/routes/api/public/kalender[.]ics.ts from event-date.ts, not a data: link, so Android browsers do not reload the page.

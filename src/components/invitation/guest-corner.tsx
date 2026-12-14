@@ -5,6 +5,7 @@ import { askGuestQuestion } from "@/lib/guest-qa.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useVariant } from "./variant-context";
+import { hotelRoomsForRsvp } from "@/lib/rsvp-hotel";
 
 const SUGGEST = ["Wie ist der Ablauf?", "Gibt es einen Dresscode?", "Wie komme ich hin?"];
 const label = "font-serif text-[11px] uppercase tracking-[0.32em] text-ink/75";
@@ -68,26 +69,30 @@ function Questions() {
   );
 }
 
-const STORE = "am_rsvp_v1";
 const centered = "w-full border-0 border-b border-taupe/75 bg-transparent px-2 py-2 text-center font-serif text-[18px] text-ink placeholder:italic placeholder:text-ink/55 transition-colors focus:border-ink focus:outline-hidden";
 const roundBtn = "inline-flex h-7 w-7 items-center justify-center rounded-none border border-ink/30 bg-transparent font-serif text-base leading-none text-ink transition-colors hover:border-ink disabled:opacity-35 cursor-pointer";
 
 function Rsvp() {
   const { variant } = useVariant();
+  const store = `am_rsvp_v2_${variant.id}`;
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guests, setGuests] = useState(1);
   const [plus, setPlus] = useState(false);
+  const [needsRoom, setNeedsRoom] = useState<boolean | null>(null);
+  const [rooms, setRooms] = useState(1);
+  const partySize = attending && plus ? guests : 1;
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [err, setErr] = useState("");
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORE) ?? "null") as { name?: string; attending?: boolean } | null;
+      const saved = JSON.parse(localStorage.getItem(store) ?? "null") as { name?: string; attending?: boolean } | null;
       if (saved && typeof saved.attending === "boolean") { setAttending(saved.attending); setState("done"); }
     } catch { /* ignore broken storage */ }
-  }, []);
+  }, [store]);
   const changeGuests = (n: number) => {
     const next = Math.min(10, Math.max(2, n));
     setGuests(next);
+    setRooms((r) => Math.min(r, next));
   };
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -95,20 +100,23 @@ function Rsvp() {
     const name = String(f.get("name") ?? "").trim();
     if (!name) return setErr("Bitte gib deinen Namen an.");
     if (attending === null) return setErr("Kommst du? Bitte auswählen.");
+    let hotelRooms: number | null;
+    try { hotelRooms = hotelRoomsForRsvp(variant.id, attending, needsRoom, rooms, partySize); }
+    catch (error) { return setErr(error instanceof Error ? error.message : "Bitte prüfe deinen Zimmerbedarf."); }
     setErr(""); setState("busy");
     const typed = String(f.get("note") ?? "").trim();
     const note = typed.slice(0, 1000) || null;
     const { error } = await supabase.from("rsvps").insert({
-      name: name.slice(0, 120), attending, guests: attending && plus ? guests : 1,
-      meal: null, note, variant: variant.id,
+      name: name.slice(0, 120), attending, guests: partySize,
+      meal: null, note, variant: variant.id, hotel_rooms: hotelRooms,
     });
     if (error) return setState("error");
-    try { localStorage.setItem(STORE, JSON.stringify({ name, attending })); } catch { /* private mode */ }
+    try { localStorage.setItem(store, JSON.stringify({ name, attending })); } catch { /* private mode */ }
     setState("done");
   };
   const reopen = () => {
-    try { localStorage.removeItem(STORE); } catch { /* ignore */ }
-    setAttending(null); setPlus(false); setGuests(1); setState("idle");
+    try { localStorage.removeItem(store); } catch { /* ignore */ }
+    setAttending(null); setPlus(false); setGuests(1); setNeedsRoom(null); setRooms(1); setState("idle"); setErr("");
   };
   const chip = (on: boolean) => `rounded-none border px-5 py-2 font-serif text-[16px] transition-colors cursor-pointer ${on ? "border-ink bg-ink text-cream" : "border-ink/30 bg-transparent text-ink hover:border-ink"}`;
   return (
@@ -132,7 +140,7 @@ function Rsvp() {
             </label>
             <fieldset><legend className={`${label} mx-auto`}>Kommst du?</legend>
               <div className="mt-3 flex flex-wrap justify-center gap-2.5">
-                <button type="button" aria-pressed={attending === true && !plus} onClick={() => { setAttending(true); setPlus(false); setGuests(1); }} className={chip(attending === true && !plus)}>Ich komme</button>
+                <button type="button" aria-pressed={attending === true && !plus} onClick={() => { setAttending(true); setPlus(false); setGuests(1); setRooms(1); }} className={chip(attending === true && !plus)}>Ich komme</button>
                 <button type="button" aria-pressed={attending === true && plus} onClick={() => { setAttending(true); setPlus(true); setGuests((g) => Math.max(2, g)); }} className={chip(attending === true && plus)}>Ich komme mit Begleitung</button>
                 <button type="button" aria-pressed={attending === false} onClick={() => { setAttending(false); setPlus(false); }} className={chip(attending === false)}>Leider nicht</button>
               </div>
@@ -148,6 +156,26 @@ function Rsvp() {
                   <input type="hidden" name="guests" value={guests} />
                 </div>
               </motion.div>
+            )}
+            {variant.id === "kirche" && attending === true && (
+              <fieldset className="border-y border-taupe/50 py-6">
+                <legend className={`${label} mx-auto px-3`}>Übernachtung vor Ort</legend>
+                <p className="font-serif text-[18px] text-ink">Benötigst du ein Hotelzimmer?</p>
+                <p className="mt-2 font-serif text-[16px] italic leading-relaxed text-ink/80">Teile uns deinen Zimmerbedarf im Gasthaus Forster am See mit, damit wir die benötigte Anzahl sammeln können.</p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                  <button type="button" aria-pressed={needsRoom === true} onClick={() => setNeedsRoom(true)} className={chip(needsRoom === true)}>Ja, ich benötige ein Zimmer</button>
+                  <button type="button" aria-pressed={needsRoom === false} onClick={() => setNeedsRoom(false)} className={chip(needsRoom === false)}>Nein, kein Zimmer nötig</button>
+                </div>
+                {needsRoom === true && (
+                  <label className="mx-auto mt-5 block max-w-[10rem]">
+                    <span className={label}>Anzahl Zimmer</span>
+                    <select aria-label="Anzahl Zimmer" value={rooms} onChange={(e) => setRooms(Number(e.target.value))} className={centered}>
+                      {Array.from({ length: partySize }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} Zimmer</option>)}
+                    </select>
+                  </label>
+                )}
+                <p className="mt-4 font-serif text-[14px] italic leading-relaxed text-ink/75">Deine Angabe ist noch keine bestätigte Zimmerbuchung.</p>
+              </fieldset>
             )}
             <label className="block"><span className={label}>Nachricht (optional)</span>
               <textarea name="note" rows={2} maxLength={1000} placeholder="Allergien, Wünsche, liebe Worte …" className={`${centered} resize-none`} />

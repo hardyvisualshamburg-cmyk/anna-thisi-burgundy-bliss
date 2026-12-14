@@ -1,0 +1,3 @@
+ALTER TABLE public.rsvps ADD COLUMN hotel_rooms integer;
+ALTER TABLE public.rsvps ADD CONSTRAINT rsvps_hotel_rooms_valid CHECK (hotel_rooms IS NULL OR (variant = 'kirche' AND attending AND hotel_rooms >= 0 AND hotel_rooms <= guests));
+COMMENT ON COLUMN public.rsvps.hotel_rooms IS 'Requested hotel rooms for the wedding: NULL means not collected, 0 means no rooms needed. A request is not a confirmed booking.';

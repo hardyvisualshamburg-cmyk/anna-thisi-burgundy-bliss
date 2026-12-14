@@ -1,4 +1,7 @@
 # Feinschliff
+- [x] Hochzeitsadresse vollständig und gut lesbar auf der Karte zeigen.
+- [x] Hotelzimmerbedarf bei der Hochzeit erfassen; echte Zusage mit zwei Zimmern, ohne Zimmer und Absage geprüft, Testantworten entfernt.
+- [x] Anmeldeweg bestätigt: Zimmerbedarf mit der Zusage ans Brautpaar, Weitergabe ans Hotel durch das Brautpaar.
 - [x] Aquarell und Pergament-Tape ausbalancieren.
 - [x] Gästebereich scharfkantig gestalten und Anreise-Verweis aktualisieren.
 - [x] Deutsche Sprachkennung, Monogramm-Favicon und private Vorschau-Metadaten ergänzen.

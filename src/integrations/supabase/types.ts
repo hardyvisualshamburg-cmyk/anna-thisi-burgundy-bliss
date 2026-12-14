@@ -19,6 +19,7 @@ export type Database = {
           attending: boolean
           created_at: string
           guests: number
+          hotel_rooms: number | null
           id: string
           meal: string | null
           name: string
@@ -30,6 +31,7 @@ export type Database = {
           attending: boolean
           created_at?: string
           guests?: number
+          hotel_rooms?: number | null
           id?: string
           meal?: string | null
           name: string
@@ -40,6 +42,7 @@ export type Database = {
           attending?: boolean
           created_at?: string
           guests?: number
+          hotel_rooms?: number | null
           id?: string
           meal?: string | null
           name?: string

@@ -17,6 +17,7 @@ export type Variant = {
   weekday: string; day: string; monthYear: string;
   coverDate: string; coverVenue: string;
   venue: string; ceremony: string; after: string;
+  address?: { street: string; town: string };
   mapsUrl: string; calendarFile: string;
   title: string; description: string; ogDescription: string;
   photos: Photo[];
@@ -49,7 +50,8 @@ export const VARIANTS: Record<VariantId, Variant> = {
     date: { y: 2027, m: 9, d: 4 },
     weekday: "Samstag", day: "04", monthYear: "Sept. 2027",
     coverDate: "Samstag · 04 · September 2027", coverVenue: "Forster am See",
-    venue: "Forster am See", ceremony: "Kirchliche Trauung um 14:00 Uhr", after: "Anschließend Feier am See",
+    venue: "Gasthaus Forster am See", ceremony: "Kirchliche Trauung um 14:00 Uhr", after: "Anschließend Feier am See",
+    address: { street: "Stauseestraße 1", town: "84174 Eching" },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Gasthaus+Forster+am+See+Stauseestra%C3%9Fe+1+84174+Eching",
     calendarFile: "anna-lena-matthias-hochzeit.ics",
     title: "Save the Date · Anna-Lena & Matthias · 04.09.2027",
