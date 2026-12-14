@@ -8,7 +8,7 @@ export const Route = createFileRoute("/api/public/kalender.ics")({
   server: {
     handlers: {
       GET: ({ request }) =>
-        new Response(buildCalendar(variantForToken(new URL(request.url).searchParams.get("k"))), {
+        new Response(buildCalendar(new URL(request.url).searchParams.get("v") === "kirche" ? "kirche" : variantForToken(new URL(request.url).searchParams.get("k"))), {
           headers: {
             "Content-Type": "text/calendar; charset=utf-8",
             "Content-Disposition": 'attachment; filename="anna-lena-matthias-hochzeit.ics"',

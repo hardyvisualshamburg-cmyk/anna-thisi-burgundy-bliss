@@ -10,11 +10,29 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HochzeitRouteImport } from './routes/hochzeit'
+import { Route as StandesamtRouteImport } from './routes/standesamt'
+import { Route as VerlobungRouteImport } from './routes/verlobung'
 import { Route as ApiPublicKalenderDoticsRouteImport } from './routes/api/public/kalender[.]ics'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HochzeitRoute = HochzeitRouteImport.update({
+  id: '/hochzeit',
+  path: '/hochzeit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StandesamtRoute = StandesamtRouteImport.update({
+  id: '/standesamt',
+  path: '/standesamt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerlobungRoute = VerlobungRouteImport.update({
+  id: '/verlobung',
+  path: '/verlobung',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicKalenderDoticsRoute = ApiPublicKalenderDoticsRouteImport.update({
@@ -25,27 +43,55 @@ const ApiPublicKalenderDoticsRoute = ApiPublicKalenderDoticsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/hochzeit': typeof HochzeitRoute
+  '/standesamt': typeof StandesamtRoute
+  '/verlobung': typeof VerlobungRoute
   '/api/public/kalender.ics': typeof ApiPublicKalenderDoticsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/hochzeit': typeof HochzeitRoute
+  '/standesamt': typeof StandesamtRoute
+  '/verlobung': typeof VerlobungRoute
   '/api/public/kalender.ics': typeof ApiPublicKalenderDoticsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/hochzeit': typeof HochzeitRoute
+  '/standesamt': typeof StandesamtRoute
+  '/verlobung': typeof VerlobungRoute
   '/api/public/kalender.ics': typeof ApiPublicKalenderDoticsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/kalender.ics'
+  fullPaths:
+    | '/'
+    | '/hochzeit'
+    | '/standesamt'
+    | '/verlobung'
+    | '/api/public/kalender.ics'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/kalender.ics'
-  id: '__root__' | '/' | '/api/public/kalender.ics'
+  to:
+    | '/'
+    | '/hochzeit'
+    | '/standesamt'
+    | '/verlobung'
+    | '/api/public/kalender.ics'
+  id:
+    | '__root__'
+    | '/'
+    | '/hochzeit'
+    | '/standesamt'
+    | '/verlobung'
+    | '/api/public/kalender.ics'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HochzeitRoute: typeof HochzeitRoute
+  StandesamtRoute: typeof StandesamtRoute
+  VerlobungRoute: typeof VerlobungRoute
   ApiPublicKalenderDoticsRoute: typeof ApiPublicKalenderDoticsRoute
 }
 
@@ -56,6 +102,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hochzeit': {
+      id: '/hochzeit'
+      path: '/hochzeit'
+      fullPath: '/hochzeit'
+      preLoaderRoute: typeof HochzeitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/standesamt': {
+      id: '/standesamt'
+      path: '/standesamt'
+      fullPath: '/standesamt'
+      preLoaderRoute: typeof StandesamtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verlobung': {
+      id: '/verlobung'
+      path: '/verlobung'
+      fullPath: '/verlobung'
+      preLoaderRoute: typeof VerlobungRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/kalender.ics': {
@@ -70,6 +137,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HochzeitRoute: HochzeitRoute,
+  StandesamtRoute: StandesamtRoute,
+  VerlobungRoute: VerlobungRoute,
   ApiPublicKalenderDoticsRoute: ApiPublicKalenderDoticsRoute,
 }
 export const routeTree = rootRouteImport
