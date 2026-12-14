@@ -1,6 +1,7 @@
 import { motion, type TargetAndTransition, type Transition } from "motion/react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useVariant } from "./variant-context";
 import silkRibbonAsset from "@/assets/silk-ribbon.png.asset.json";
 
 const SILK_EASE = [0.42, 0, 0.2, 1] as const;
@@ -185,6 +186,7 @@ const VELLUM_MATERIAL = `
 
 /** Pre-mounted frosted vellum gatefold over a printed deckle-paper card. */
 export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean; open: boolean; onOpen: () => void; onDone: () => void }) {
+  const { variant } = useVariant();
   const revealed = opening || open;
   const parts = useSilkRibbonParts(silkRibbonSrc);
   const instant = open ? { duration: 0 } : null;
@@ -257,15 +259,15 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
                 <p className="mt-4 max-w-[14rem] font-serif text-[12px] italic leading-[1.5] text-ink/75">Du bist herzlich eingeladen, diesen besonderen Tag mit uns zu feiern.</p>
               </div>
               <div className="absolute inset-x-0 bottom-[9%] flex flex-col items-center px-6 text-center">
-                <p className="font-serif text-[9px] uppercase tracking-[0.28em] tabular-nums lining-nums text-ink/75">Freitag · 25 · Juni 2027</p>
-                <p className="mt-1.5 font-serif text-[13px] tracking-[0.02em] text-ink/85">Standesamt Nandlstadt</p>
+                <p className="font-serif text-[9px] uppercase tracking-[0.28em] tabular-nums lining-nums text-ink/75">{variant.coverDate}</p>
+                <p className="mt-1.5 font-serif text-[13px] tracking-[0.02em] text-ink/85">{variant.coverVenue}</p>
               </div>
               </motion.div>
             </div>
           </motion.div>
           {wing(true)}
           {wing(false)}
-          <div data-silk-clip aria-hidden className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[2px]">
+          <div data-silk-clip aria-hidden className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[2px]" style={{ filter: "var(--silk-filter, none)" }}>
             <div className="absolute inset-x-[-2%] top-[55%] aspect-[16/9] w-[104%] -translate-y-1/2">
               <motion.img data-silk="full" src={parts?.full ?? silkRibbonSrc} alt="" loading="eager" fetchPriority="high" className={silkClass}
                 initial={false}

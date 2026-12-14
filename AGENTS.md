@@ -21,3 +21,4 @@
 
 - Mobile memory: ribbon and watercolor canvas cleanup run at a capped working size, vellum wings skip backdrop-blur below sm, no deviceorientation listener — full-size copies crashed Android phones.
 - The calendar download is served by src/routes/api/public/kalender[.]ics.ts from event-date.ts, not a data: link, so Android browsers do not reload the page.
+- Two private invitation variants (standesamt, kirche) live in src/lib/variants.ts and reach components via VariantContext; ?k=<code> picks one through resolveVariant, codes stay in variant-tokens.server.ts, unknown codes fall back to standesamt, and no variant may mention or link the other. Variant palettes override CSS vars on html[data-variant] so portals match.

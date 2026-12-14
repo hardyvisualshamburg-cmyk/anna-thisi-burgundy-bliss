@@ -1,34 +1,50 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SaveTheDate } from "@/components/save-the-date";
-import { PHOTOS } from "@/components/invitation/polaroid-triptych";
+import { VariantContext } from "@/components/invitation/variant-context";
+import { VARIANTS } from "@/lib/variants";
+import { resolveVariant } from "@/lib/variant.functions";
 import silkRibbonAsset from "@/assets/silk-ribbon.png.asset.json";
 import watercolorRibbon from "@/assets/watercolor-ribbon-wash.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   ssr: false,
-  validateSearch: (search: Record<string, unknown>): { open?: boolean } => ({
+  validateSearch: (search: Record<string, unknown>): { open?: boolean; k?: string } => ({
     open: search["open"] === true || search["open"] === "true",
+    ...(typeof search["k"] === "string" && search["k"] ? { k: search["k"] } : {}),
   }),
-  head: () => ({
-    links: [...PHOTOS.map((p) => p.src), silkRibbonAsset.url, watercolorRibbon.url].map((href) => ({
-      rel: "preload",
-      as: "image",
-      href,
-    }) as const),
-    meta: [
-      { title: "Save the Date · Anna-Lena & Matthias · 25.06.2027" },
-      { name: "robots", content: "noindex, nofollow" },
-      { name: "description", content: "Anna-Lena & Matthias heiraten – Freitag, 25. Juni 2027 · Standesamt Nandlstadt." },
-      { property: "og:title", content: "Anna-Lena & Matthias · Save the Date" },
-      { property: "og:description", content: "Freitag, 25. Juni 2027 · Standesamt Nandlstadt" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loaderDeps: ({ search }) => ({ k: search.k }),
+  loader: ({ deps }) => resolveVariant({ data: { k: deps.k ?? "" } }),
+  head: ({ loaderData }) => {
+    const v = VARIANTS[loaderData ?? "standesamt"];
+    return {
+      links: [...v.photos.map((p) => p.src), silkRibbonAsset.url, watercolorRibbon.url].map((href) => ({
+        rel: "preload",
+        as: "image",
+        href,
+      }) as const),
+      meta: [
+        { title: v.title },
+        { name: "robots", content: "noindex, nofollow" },
+        { name: "description", content: v.description },
+        { property: "og:title", content: "Anna-Lena & Matthias · Save the Date" },
+        { property: "og:description", content: v.ogDescription },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
+  errorComponent: () => <p className="p-10 text-center font-serif italic text-ink">Die Einladung konnte nicht geladen werden. Bitte lade die Seite neu.</p>,
+  notFoundComponent: () => <p className="p-10 text-center font-serif italic text-ink">Diese Seite gibt es nicht.</p>,
   component: HomePage,
 });
 
 function HomePage() {
-  const { open } = Route.useSearch();
-  return <SaveTheDate initialOpen={open === true} />;
+  const { open, k } = Route.useSearch();
+  const id = Route.useLoaderData();
+  const variant = VARIANTS[id];
+  return (
+    <VariantContext.Provider value={{ variant, k: id === "kirche" ? k ?? null : null }}>
+      <SaveTheDate initialOpen={open === true} />
+    </VariantContext.Provider>
+  );
 }

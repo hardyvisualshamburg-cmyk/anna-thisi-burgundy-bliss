@@ -1,21 +1,22 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, MotionConfig, useMotionValue, useReducedMotion, useSpring, useMotionTemplate } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { PolaroidTriptych } from "./invitation/polaroid-triptych";
 import watercolorRibbon from "@/assets/watercolor-ribbon-wash.jpg.asset.json";
-import { daysUntilEvent } from "@/lib/event-date";
+import { daysUntil } from "@/lib/event-date";
+import { useVariant } from "./invitation/variant-context";
 import { RibbonCard } from "./invitation/ribbon-card";
 import { RIBBON } from "./invitation/ribbon-timeline";
 import { GuestCorner } from "./invitation/guest-corner";
 import { useLionAnthem, LionAnthemBanner } from "./invitation/lion-anthem";
 
 const OUT = [0.16, 1, 0.3, 1] as const;
-function useEventDays() {
-  const [days, setDays] = useState(() => daysUntilEvent());
+function useEventDays(date: { y: number; m: number; d: number }) {
+  const [days, setDays] = useState(() => daysUntil(date));
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const update = () => {
-      setDays(daysUntilEvent());
+      setDays(daysUntil(date));
       const now = new Date();
       const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
       timer = setTimeout(update, tomorrow.getTime() - now.getTime() + 50);
@@ -24,7 +25,7 @@ function useEventDays() {
     const refresh = () => { if (document.visibilityState === "visible") { clearTimeout(timer); update(); } };
     document.addEventListener("visibilitychange", refresh);
     return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", refresh); };
-  }, []);
+  }, [date]);
   return days;
 }
 
@@ -82,7 +83,8 @@ const PAPER_NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.32 0 0 0 0 0.28 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E\")";
 
 function Invitation({ instant, revealed, onReplay }: { instant: boolean; revealed: boolean; onReplay: () => void }) {
-  const days = useEventDays();
+  const { variant, k } = useVariant();
+  const days = useEventDays(variant.date);
   const [plural, setPlural] = useState(false);
   const lion = useLionAnthem();
   useEffect(() => { setPlural(new URLSearchParams(window.location.search).get("an") === "ihr"); }, []);
@@ -121,7 +123,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         <h1 className="relative mt-7 flex w-full flex-col items-center text-ink">
           {cleanWatercolor && (
             <span aria-hidden className="pointer-events-none absolute top-[50%] left-1/2 z-0 aspect-[21/9] w-[94vw] max-w-[24rem] -translate-x-1/2 -translate-y-1/2 -rotate-[2deg] scale-y-[1.35] select-none sm:w-[38rem] sm:max-w-none sm:rotate-0 sm:scale-y-100">
-              <motion.img src={cleanWatercolor} alt="" className="h-full w-full object-contain mix-blend-multiply"
+              <motion.img src={cleanWatercolor} alt="" style={{ filter: "var(--wash-filter, none)" }} className="h-full w-full object-contain mix-blend-multiply"
                 initial={instant ? false : { opacity: 0, scale: 0.94 }}
                 animate={instant || revealed ? { opacity: 0.42, scale: 1 } : { opacity: 0, scale: 0.94 }}
                 transition={instant ? { duration: 0 } : { duration: 1.8, delay: revealed ? startBeat : 0, ease: OUT }} />
@@ -138,21 +140,21 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         </motion.p>
         <motion.div {...hero(3)} onClick={lion.tap} className="relative z-10 mt-9 flex select-none items-center justify-center gap-5 sm:gap-7 [-webkit-tap-highlight-color:transparent]">
           <div className="w-[7rem] border-y border-ink/20 py-2 text-center sm:w-[8.2rem]">
-            <span className="block font-serif text-[11.5px] font-normal uppercase tracking-[0.28em] text-ink/80 sm:text-[12px]">Freitag</span>
+            <span className="block font-serif text-[11.5px] font-normal uppercase tracking-[0.28em] text-ink/80 sm:text-[12px]">{variant.weekday}</span>
           </div>
-          <span className="px-1 font-serif text-[clamp(3.1rem,10vw,4.15rem)] font-normal leading-[0.88] -translate-y-[1px] lining-nums text-ink">25</span>
+          <span className="px-1 font-serif text-[clamp(3.1rem,10vw,4.15rem)] font-normal leading-[0.88] -translate-y-[1px] lining-nums text-ink">{variant.day}</span>
           <div className="w-[7rem] border-y border-ink/20 py-2 text-center sm:w-[8.2rem]">
-            <span className="block whitespace-nowrap font-serif text-[11.5px] font-normal uppercase tracking-[0.24em] lining-nums tabular-nums text-ink/80 sm:text-[12px]">Juni 2027</span>
+            <span className="block whitespace-nowrap font-serif text-[11.5px] font-normal uppercase tracking-[0.24em] lining-nums tabular-nums text-ink/80 sm:text-[12px]">{variant.monthYear}</span>
           </div>
         </motion.div>
         <motion.div {...hero(4)} className="relative z-10 mt-7 text-center">
-          <p className="font-serif text-[clamp(1.34rem,4.3vw,1.55rem)] font-normal tracking-[0.02em] text-ink">Standesamt Nandlstadt</p>
-          <p className="mt-1.5 font-serif text-[clamp(1.06rem,3.4vw,1.2rem)] font-normal italic leading-[1.48] lining-nums text-ink/75"><span>Trauung um 13:00 Uhr</span><span aria-hidden className="hidden sm:inline"> · </span><br className="sm:hidden" /><span>Anschließend Feier im Garten</span></p>
+          <p className="font-serif text-[clamp(1.34rem,4.3vw,1.55rem)] font-normal tracking-[0.02em] text-ink">{variant.venue}</p>
+          <p className="mt-1.5 font-serif text-[clamp(1.06rem,3.4vw,1.2rem)] font-normal italic leading-[1.48] lining-nums text-ink/75"><span>{variant.ceremony}</span><span aria-hidden className="hidden sm:inline"> · </span><br className="sm:hidden" /><span>{variant.after}</span></p>
         </motion.div>
         <motion.p {...hero(5)} className="mt-7 font-serif text-[11px] font-normal uppercase tracking-[0.3em] lining-nums tabular-nums text-ink/72">Noch {days} Tage bis zum Ja-Wort</motion.p>
         <motion.div {...hero(6)} className="mt-7 grid w-full max-w-[21rem] grid-cols-2 gap-3">
-          <a href="/api/public/kalender.ics" download="anna-lena-matthias-hochzeit.ics" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink bg-ink px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-cream transition-colors duration-200 hover:bg-ink/88">Termin speichern</a>
-          <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink/35 bg-transparent px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-ink transition-colors duration-200 hover:border-ink hover:bg-ink/[0.04]">Anfahrt &amp; Karte</a>
+          <a href={`/api/public/kalender.ics${k ? `?k=${encodeURIComponent(k)}` : ""}`} download={variant.calendarFile} className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink bg-ink px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-cream transition-colors duration-200 hover:bg-ink/88">Termin speichern</a>
+          <a href={variant.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink/35 bg-transparent px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-ink transition-colors duration-200 hover:border-ink hover:bg-ink/[0.04]">Anfahrt &amp; Karte</a>
         </motion.div>
       </div>
 
@@ -171,6 +173,9 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
 }
 
 export function SaveTheDate({ initialOpen = false }: { initialOpen?: boolean }) {
+  const { variant } = useVariant();
+  // Palette lives on <html> so portals (photo viewer, banners) share it.
+  useLayoutEffect(() => { document.documentElement.dataset["variant"] = variant.id; }, [variant.id]);
   const reduce = !!useReducedMotion();
   const [run, setRun] = useState(0);
   const [skipped, setSkipped] = useState(false);

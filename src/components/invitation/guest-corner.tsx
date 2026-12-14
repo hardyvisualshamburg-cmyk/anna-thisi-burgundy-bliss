@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { askGuestQuestion } from "@/lib/guest-qa.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useVariant } from "./variant-context";
 
 const SUGGEST = ["Wie ist der Ablauf?", "Gibt es einen Dresscode?", "Wie komme ich hin?"];
 const label = "font-serif text-[11px] uppercase tracking-[0.32em] text-ink/75";
@@ -21,6 +22,7 @@ function Divider({ title }: { title: string }) {
 
 function Questions() {
   const ask = useServerFn(askGuestQuestion);
+  const { variant } = useVariant();
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [chat, setChat] = useState<{ q: string; a: string }[]>([]);
@@ -28,7 +30,7 @@ function Questions() {
     const text = question.trim();
     if (text.length < 2 || busy) return;
     setBusy(true); setQ("");
-    const res = await ask({ data: { question: text } }).catch(() => ({ answer: null, error: "Das hat nicht geklappt. Bitte nochmal versuchen." }));
+    const res = await ask({ data: { question: text, variant: variant.id } }).catch(() => ({ answer: null, error: "Das hat nicht geklappt. Bitte nochmal versuchen." }));
     setChat((c) => [...c, { q: text, a: res.answer ?? res.error ?? "" }]);
     setBusy(false);
   };
@@ -71,6 +73,7 @@ const centered = "w-full border-0 border-b border-taupe/75 bg-transparent px-2 p
 const roundBtn = "inline-flex h-7 w-7 items-center justify-center rounded-none border border-ink/30 bg-transparent font-serif text-base leading-none text-ink transition-colors hover:border-ink disabled:opacity-35 cursor-pointer";
 
 function Rsvp() {
+  const { variant } = useVariant();
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guests, setGuests] = useState(1);
   const [plus, setPlus] = useState(false);
@@ -97,7 +100,7 @@ function Rsvp() {
     const note = typed.slice(0, 1000) || null;
     const { error } = await supabase.from("rsvps").insert({
       name: name.slice(0, 120), attending, guests: attending && plus ? guests : 1,
-      meal: null, note,
+      meal: null, note, variant: variant.id,
     });
     if (error) return setState("error");
     try { localStorage.setItem(STORE, JSON.stringify({ name, attending })); } catch { /* private mode */ }

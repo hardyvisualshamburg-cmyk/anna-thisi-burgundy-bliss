@@ -23,6 +23,7 @@ export type Database = {
           meal: string | null
           name: string
           note: string | null
+          variant: string
         }
         ComputedFields: never
         Insert: {
@@ -33,6 +34,7 @@ export type Database = {
           meal?: string | null
           name: string
           note?: string | null
+          variant?: string
         }
         Update: {
           attending?: boolean
@@ -42,6 +44,7 @@ export type Database = {
           meal?: string | null
           name?: string
           note?: string | null
+          variant?: string
         }
         Relationships: []
       }
