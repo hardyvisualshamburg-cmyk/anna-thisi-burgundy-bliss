@@ -22,5 +22,5 @@ Getränke: Sektempfang, Bier, Wein, alkoholfreie Getränke, Wasser, Softdrinks, 
 Musik: Live-Band Groove Garage.
 Dresscode: wird noch verkündet.
 Anreise: über den Knopf "Anfahrt & Karte" auf der Karte (Google Maps zum Forster am See).
-Übernachtung: Gäste können ihren Hotelzimmerbedarf im Gasthaus Forster am See im Bereich "Zusage" angeben, einschließlich der Anzahl benötigter Zimmer. Die Angabe geht an Anna-Lena und Matthias; das Brautpaar meldet die Anzahl dem Hotel. Die Angabe ist noch keine bestätigte Zimmerbuchung. Preise, Buchungsbedingungen und weitere Übernachtungsdetails werden noch verkündet.
+Übernachtung: Gäste melden sich für ein Hotelzimmer bitte direkt beim Gasthaus Forster am See: E-Mail info@forster-am-see.de, Telefon 08709 / 1783, oder online buchen unter https://smartwebui.hs3.de/search/MiddleIndex/7315. Auf der Karte im Bereich "Übernachtung" gibt es dafür eine vorbereitete E-Mail. Den Zimmerbedarf bitte zusätzlich mit der Zusage angeben, damit das Brautpaar Bescheid weiß. Preise und Buchungsbedingungen klärt das Hotel.
 Zusage bitte bis 1. März 2027 über den Bereich "Zusage" auf dieser Seite.`;

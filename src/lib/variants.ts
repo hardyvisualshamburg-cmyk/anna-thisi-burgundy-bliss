@@ -18,6 +18,8 @@ export type Variant = {
   coverDate: string; coverVenue: string;
   venue: string; ceremony: string; after: string;
   address?: { street: string; town: string };
+  /** Hotel guests contact directly (wedding only). */
+  hotel?: { name: string; email: string; phone: string; tel: string; bookingUrl: string };
   mapsUrl: string; calendarFile: string;
   title: string; description: string; ogDescription: string;
   photos: Photo[];
@@ -52,6 +54,7 @@ export const VARIANTS: Record<VariantId, Variant> = {
     coverDate: "Samstag · 04 · September 2027", coverVenue: "Forster am See",
     venue: "Gasthaus Forster am See", ceremony: "Kirchliche Trauung um 14:00 Uhr", after: "Anschließend Feier am See",
     address: { street: "Stauseestraße 1", town: "84174 Eching" },
+    hotel: { name: "Gasthaus Forster am See", email: "info@forster-am-see.de", phone: "08709 / 1783", tel: "+4987091783", bookingUrl: "https://smartwebui.hs3.de/search/MiddleIndex/7315" },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Gasthaus+Forster+am+See+Stauseestra%C3%9Fe+1+84174+Eching",
     calendarFile: "anna-lena-matthias-hochzeit.ics",
     title: "Save the Date · Anna-Lena & Matthias · 04.09.2027",

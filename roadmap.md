@@ -1,12 +1,3 @@
-# Feinschliff
-- [x] Personenanzahl für Einzelgäste und Begleitung sichtbar; Hotelzimmerfrage hervorgehoben und auf Desktop sowie 320/393 px geprüft.
-- [x] Hochzeitsadresse vollständig und gut lesbar auf der Karte zeigen.
-- [x] Hotelzimmerbedarf bei der Hochzeit erfassen; echte Zusage mit zwei Zimmern, ohne Zimmer und Absage geprüft, Testantworten entfernt.
-- [x] Anmeldeweg bestätigt: Zimmerbedarf mit der Zusage ans Brautpaar, Weitergabe ans Hotel durch das Brautpaar.
-- [x] Aquarell und Pergament-Tape ausbalancieren.
-- [x] Gästebereich scharfkantig gestalten und Anreise-Verweis aktualisieren.
-- [x] Deutsche Sprachkennung, Monogramm-Favicon und private Vorschau-Metadaten ergänzen.
-- [x] Bestehende Tests und Darstellung auf Handy/Desktop prüfen (9 Tests bestanden).
-- [x] Schleifenteile sauber begrenzen und Öffnungsbewegung ohne Geisterknoten abstimmen.
-- [x] Doppelten Cover-Text und Übergang zur inneren Karte bereinigen.
-- [x] Hero und Aktionen als zusammenhängenden Druckbogen einblenden und Abläufe prüfen.
+# Zusagen & Hotel
+- [x] Eigenständiger Übernachtungsblock mit vorbereiteter Hotel-Mail, Telefon und Online-Buchung (nur Hochzeit).
+- [ ] Zusage-E-Mail an annalenaundmatthiashochzeit@gmail.com (beide Versionen) – wartet auf Einrichtung der Absenderdomain.

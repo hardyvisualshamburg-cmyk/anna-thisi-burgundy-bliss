@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useVariant } from "./variant-context";
 import { hotelRoomsForRsvp } from "@/lib/rsvp-hotel";
+import { hotelMailto } from "@/lib/hotel-request";
+import type { Variant } from "@/lib/variants";
 
 const SUGGEST = ["Wie ist der Ablauf?", "Gibt es einen Dresscode?", "Wie komme ich hin?"];
 const label = "font-serif text-[11px] uppercase tracking-[0.32em] text-ink/75";
@@ -72,6 +74,22 @@ function Questions() {
 const centered = "w-full border-0 border-b border-taupe/75 bg-transparent px-2 py-2 text-center font-serif text-[18px] text-ink placeholder:italic placeholder:text-ink/55 transition-colors focus:border-ink focus:outline-hidden";
 const roundBtn = "inline-flex h-7 w-7 items-center justify-center rounded-none border border-ink/30 bg-transparent font-serif text-base leading-none text-ink transition-colors hover:border-ink disabled:opacity-35 cursor-pointer";
 
+const contactBtn = "inline-flex min-h-[44px] items-center justify-center rounded-none border border-ink px-4 py-2 font-serif text-[15px] text-ink transition-colors hover:bg-ink hover:text-cream";
+
+function HotelContact({ hotel, name, guests, rooms }: { hotel: NonNullable<Variant["hotel"]>; name: string; guests: number; rooms: number | null }) {
+  return (
+    <div className="mt-5 border-t border-ink/25 pt-5">
+      <p className="font-serif text-[16px] leading-relaxed text-ink">Bitte melde dich für dein Zimmer direkt beim {hotel.name}.</p>
+      <div className="mt-4 grid grid-cols-1 gap-2.5">
+        <a className={contactBtn} href={hotelMailto(hotel.email, { name, guests, rooms })}>E-Mail an das Hotel (vorbereitet)</a>
+        <a className={contactBtn} href={`tel:${hotel.tel}`}>Anrufen · {hotel.phone}</a>
+        <a className={contactBtn} href={hotel.bookingUrl} target="_blank" rel="noopener noreferrer">Online buchen</a>
+      </div>
+      <p className="mt-3 font-serif text-[14px] italic text-ink/80">{hotel.email}</p>
+    </div>
+  );
+}
+
 function Rsvp() {
   const { variant } = useVariant();
   const store = `am_rsvp_v2_${variant.id}`;
@@ -80,6 +98,7 @@ function Rsvp() {
   const [plus, setPlus] = useState(false);
   const [needsRoom, setNeedsRoom] = useState<boolean | null>(null);
   const [rooms, setRooms] = useState(1);
+  const [guestName, setGuestName] = useState("");
   const partySize = attending && plus ? guests : 1;
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [err, setErr] = useState("");
@@ -116,7 +135,7 @@ function Rsvp() {
   };
   const reopen = () => {
     try { localStorage.removeItem(store); } catch { /* ignore */ }
-    setAttending(null); setPlus(false); setGuests(1); setNeedsRoom(null); setRooms(1); setState("idle"); setErr("");
+    setAttending(null); setPlus(false); setGuests(1); setNeedsRoom(null); setRooms(1); setGuestName(""); setState("idle"); setErr("");
   };
   const chip = (on: boolean) => `rounded-none border px-5 py-2 font-serif text-[16px] transition-colors cursor-pointer ${on ? "border-ink bg-ink text-cream" : "border-ink/30 bg-transparent text-ink hover:border-ink"}`;
   return (
@@ -129,6 +148,7 @@ function Rsvp() {
             <p className="font-serif text-[19px] italic leading-snug text-ink">
               {attending ? "Vielen Dank – deine Antwort ist bei uns eingegangen." : "Danke für deine Rückmeldung."}
             </p>
+            {attending && needsRoom && variant.hotel && <HotelContact hotel={variant.hotel} name={guestName} guests={partySize} rooms={rooms} />}
             <Button variant="link" type="button" onClick={reopen} className="mt-4 h-auto p-0 font-serif text-[14px] font-normal italic text-ink/75 underline decoration-taupe/80 underline-offset-[5px] hover:text-ink">
               Weitere Antwort oder Änderung senden
             </Button>
@@ -136,7 +156,7 @@ function Rsvp() {
         ) : (
           <motion.form key="form" onSubmit={submit} exit={{ opacity: 0 }} className="mx-auto mt-8 w-full max-w-[24rem] space-y-8 text-center">
             <label className="block"><span className={label}>Name</span>
-              <input name="name" maxLength={120} autoComplete="name" placeholder="Vor- und Nachname" className={centered} />
+              <input name="name" value={guestName} onChange={(e) => setGuestName(e.target.value)} maxLength={120} autoComplete="name" placeholder="Vor- und Nachname" className={centered} />
             </label>
             <fieldset><legend className={`${label} mx-auto`}>Kommst du?</legend>
               <div className="mt-3 flex flex-wrap justify-center gap-2.5">
@@ -158,25 +178,26 @@ function Rsvp() {
                 </div>
               </motion.div>
             )}
-            {variant.id === "kirche" && attending !== false && (
+            {variant.hotel && (
               <fieldset className="border border-ink/45 bg-ink/[0.06] px-4 pb-6 pt-4 sm:px-6">
-                <legend className="mx-auto bg-ink px-4 py-2 font-serif text-[12px] uppercase tracking-[0.18em] text-cream">Hotelzimmer</legend>
+                <legend className="mx-auto bg-ink px-4 py-2 font-serif text-[12px] uppercase tracking-[0.18em] text-cream">Übernachtung</legend>
                 <p className="font-serif text-[24px] leading-snug text-ink">Benötigst du ein Hotelzimmer?</p>
-                <p className="mt-2 font-serif text-[18px] text-ink">Übernachten im Gasthaus Forster am See</p>
-                <p className="mt-3 font-serif text-[16px] leading-relaxed text-ink/90">Bitte gib deinen Zimmerbedarf direkt mit deiner Zusage an. Wir sammeln die Anzahl und geben sie an das Hotel weiter.</p>
+                <p className="mt-2 font-serif text-[18px] text-ink">Im {variant.hotel.name}</p>
                 <div className="mt-5 grid grid-cols-1 gap-3">
                   <button type="button" aria-pressed={needsRoom === true} onClick={() => setNeedsRoom(true)} className={chip(needsRoom === true)}>Ja, ich benötige ein Zimmer</button>
                   <button type="button" aria-pressed={needsRoom === false} onClick={() => setNeedsRoom(false)} className={chip(needsRoom === false)}>Nein, kein Zimmer nötig</button>
                 </div>
                 {needsRoom === true && (
-                  <label className="mx-auto mt-5 block max-w-[10rem]">
-                    <span className="font-serif text-[16px] text-ink">Wie viele Zimmer benötigst du?</span>
-                    <select aria-label="Anzahl Zimmer" value={rooms} onChange={(e) => setRooms(Number(e.target.value))} className={centered}>
-                      {Array.from({ length: partySize }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} Zimmer</option>)}
-                    </select>
-                  </label>
+                  <>
+                    <label className="mx-auto mt-5 block max-w-[10rem]">
+                      <span className="font-serif text-[16px] text-ink">Wie viele Zimmer?</span>
+                      <select aria-label="Anzahl Zimmer" value={rooms} onChange={(e) => setRooms(Number(e.target.value))} className={centered}>
+                        {Array.from({ length: Math.max(partySize, 1) }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} Zimmer</option>)}
+                      </select>
+                    </label>
+                    <HotelContact hotel={variant.hotel} name={guestName} guests={partySize} rooms={rooms} />
+                  </>
                 )}
-                <p className="mt-4 font-serif text-[14px] italic leading-relaxed text-ink/85">Deine Angabe ist noch keine bestätigte Zimmerbuchung.</p>
               </fieldset>
             )}
             <label className="block"><span className={label}>Nachricht (optional)</span>
