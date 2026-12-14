@@ -119,12 +119,12 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @utility animate-marquee { animation: marquee 40s linear infinite; }
 
-/* Church-wedding palette (Terracotta, Dusty Teal, Blush Peach, Sage, Warm Taupe, Dusty Rose) on the same linen paper. */
+/* Church-wedding palette: terracotta ink on the same linen paper, warm taupe lines, peach and sage accents. */
 html[data-variant="kirche"] {
-  --ink: #4a5a3c;
+  --ink: #9b3f20;
   --terracotta: #9b3f20;
   --burgundy: #a64a40;
-  --teal: #4a5a3c;
+  --teal: #9b3f20;
   --rose: #a64a40;
   --sage: #576646;
   --olive: #576646;
@@ -132,13 +132,13 @@ html[data-variant="kirche"] {
   --gold: #9c8775;
   --peach: #e29b7b;
   --cream: #efe9de;
-  --ink-wet: #5f7050;
+  --ink-wet: #b8614a;
   --wash-blue: #e29b7b;
   --wash-olive: #7d8a68;
   --wash-taupe: #b8614a;
-  --border: rgb(74 90 60 / 18%);
-  --input: rgb(74 90 60 / 30%);
-  --muted-foreground: #56654a;
+  --border: rgb(155 63 32 / 18%);
+  --input: rgb(155 63 32 / 30%);
+  --muted-foreground: #a85a3c;
   --silk-filter: none;
   --wash-filter: none;
 }
