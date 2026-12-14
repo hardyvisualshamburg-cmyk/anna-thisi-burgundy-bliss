@@ -36,7 +36,7 @@ const EVENTS = {
   kirche: {
     uid: "annalena-matthias-20270904", start: "20270904", end: "20270905",
     location: "Gasthaus Forster am See\\, Stauseestraße 1\\, 84174 Eching",
-    description: "Save the Date – Kirchliche Hochzeit von Anna-Lena & Matthias am Samstag\\, 4. September 2027. Kirchliche Trauung um 14:00 Uhr\\, anschließend Feier im Forster am See in Eching.",
+    description: "Save the Date – Kirchliche Hochzeit von Anna-Lena & Matthias am Samstag\\, 4. September 2027. Kirchliche Trauung\\, anschließend Feier im Forster am See in Eching.",
   },
 } as const;
 

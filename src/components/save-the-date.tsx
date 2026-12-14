@@ -154,7 +154,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
               <span className="block">{variant.address.town}</span>
             </address>
           )}
-          <p className="mt-1.5 font-serif text-[clamp(1.06rem,3.4vw,1.2rem)] font-normal italic leading-[1.48] lining-nums text-ink/75"><span>{variant.ceremony}</span><span aria-hidden className="hidden sm:inline"> · </span><br className="sm:hidden" /><span>{variant.after}</span></p>
+          <p className="mt-1.5 font-serif text-[clamp(1.06rem,3.4vw,1.2rem)] font-normal italic leading-[1.48] lining-nums text-ink/75"><span>{variant.ceremony}</span>{variant.after && <><span aria-hidden className="hidden sm:inline"> · </span><br className="sm:hidden" /><span>{variant.after}</span></>}</p>
         </motion.div>
         <motion.p {...hero(5)} className="mt-7 font-serif text-[11px] font-normal uppercase tracking-[0.3em] lining-nums tabular-nums text-ink/72">Noch {days} Tage bis zum Ja-Wort</motion.p>
         <motion.div {...hero(6)} className="mt-7 grid w-full max-w-[21rem] grid-cols-2 gap-3">

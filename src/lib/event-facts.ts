@@ -16,7 +16,7 @@ Zusage bitte bis 1. März 2027 über den Bereich "Zusage" auf dieser Seite.`;
 export const WEDDING_FACTS = `Paar: Anna-Lena & Matthias. Anlass: kirchliche Hochzeit.
 Datum: Samstag, 4. September 2027.
 Ort: Gasthaus Forster am See, Stauseestraße 1, 84174 Eching (bei Landshut).
-Ablauf: 14:00 Uhr kirchliche Trauung, anschließend Feier im Forster am See. Weitere Uhrzeiten werden noch verkündet.
+Ablauf: Kirchliche Trauung, anschließend Feier im Forster am See. Die Uhrzeiten werden noch verkündet.
 Essen: mehrgängiges Menü.
 Getränke: Sektempfang, Bier, Wein, alkoholfreie Getränke, Wasser, Softdrinks, Kaffee und Tee sind dabei.
 Musik: Live-Band Groove Garage.

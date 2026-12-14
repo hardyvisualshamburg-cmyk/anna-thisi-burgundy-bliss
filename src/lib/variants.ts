@@ -52,7 +52,7 @@ export const VARIANTS: Record<VariantId, Variant> = {
     date: { y: 2027, m: 9, d: 4 },
     weekday: "Samstag", day: "04", monthYear: "Sept. 2027",
     coverDate: "Samstag · 04 · September 2027", coverVenue: "Forster am See",
-    venue: "Gasthaus Forster am See", ceremony: "Kirchliche Trauung um 14:00 Uhr", after: "Anschließend Feier am See",
+    venue: "Gasthaus Forster am See", ceremony: "Save the Date", after: "",
     address: { street: "Stauseestraße 1", town: "84174 Eching" },
     hotel: { name: "Gasthaus Forster am See", email: "info@forster-am-see.de", phone: "08709 / 1783", tel: "+4987091783", bookingUrl: "https://smartwebui.hs3.de/search/MiddleIndex/7315" },
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Gasthaus+Forster+am+See+Stauseestra%C3%9Fe+1+84174+Eching",
