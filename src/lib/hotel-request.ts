@@ -15,6 +15,6 @@ export function hotelMailto(email: string, o: { name?: string; guests?: number; 
     `Telefon für Rückfragen: ${blank}`,
     "",
     "Vielen Dank und freundliche Grüße",
-  ].join("\n");
+  ].join("\r\n");
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
