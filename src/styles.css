@@ -121,22 +121,24 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Church-wedding palette (Terracotta, Dusty Teal, Blush Peach, Sage, Warm Taupe, Dusty Rose) on the same linen paper. */
 html[data-variant="kirche"] {
-  --ink: oklch(0.42 0.055 205);
-  --terracotta: oklch(0.42 0.055 205);
-  --burgundy: oklch(0.42 0.055 205);
-  --teal: oklch(0.42 0.055 205);
-  --rose: oklch(0.55 0.11 25);
-  --sage: oklch(0.5 0.05 135);
-  --taupe: oklch(0.68 0.035 65);
-  --gold: oklch(0.68 0.035 65);
-  --peach: oklch(0.82 0.07 50);
-  --ink-wet: oklch(0.5 0.06 205);
-  --wash-blue: #c98a6a;
-  --wash-olive: #8d9a78;
-  --wash-taupe: #eab89a;
-  --border: oklch(0.42 0.055 205 / 18%);
-  --input: oklch(0.42 0.055 205 / 30%);
-  --muted-foreground: oklch(0.45 0.05 205);
-  --silk-filter: hue-rotate(-28deg) saturate(0.85) brightness(1.05);
-  --wash-filter: sepia(0.75) saturate(1.7) hue-rotate(-18deg);
+  --ink: #1d434a;
+  --terracotta: #9b3f20;
+  --burgundy: #a64a40;
+  --teal: #1d434a;
+  --rose: #a64a40;
+  --sage: #576646;
+  --olive: #576646;
+  --taupe: #9c8775;
+  --gold: #9c8775;
+  --peach: #e29b7b;
+  --cream: #efe9de;
+  --ink-wet: #2c5a62;
+  --wash-blue: #e29b7b;
+  --wash-olive: #7d8a68;
+  --wash-taupe: #b8614a;
+  --border: rgb(29 67 74 / 18%);
+  --input: rgb(29 67 74 / 30%);
+  --muted-foreground: #3f5f64;
+  --silk-filter: hue-rotate(-32deg) saturate(0.75) brightness(0.95);
+  --wash-filter: sepia(1) saturate(4.2) hue-rotate(-28deg) contrast(1.08);
 }
