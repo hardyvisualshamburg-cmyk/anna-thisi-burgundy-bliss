@@ -22,9 +22,9 @@ Animation, Umschlag mit Seidenband, Pergamentflügel, Aufbau, Zusage, Fragen und
 - **Fragen-Assistent**: eigene Fakten. Getränke inklusive Sektempfang, mehrgängiges Menü, Band Groove Garage, Dresscode wird noch verkündet. Budget, Preise pro Person und Gästezahl erfährt kein Gast.
 - **Zusage**: gleiche drei Knöpfe. Jede Antwort wird mit ihrer Version gespeichert, damit ihr beide Gästelisten auseinanderhalten könnt.
 
-## Offen
-- Uhrzeit 14:00 Uhr steht im Dokument noch als „bestätigen", und die Kirche fehlt noch.
-- Frist für die Zusage zur Hochzeit.
+## Geklärt
+- Die Zusage zur Hochzeit gilt bis 1. März 2027, wie beim Standesamt.
+- 14:00 Uhr ist bestätigt. Eine eigene Kirche wird nicht genannt, die Karte zeigt nur „Forster am See“.
 
 ## Technische Details
 - `src/lib/variants.ts`: zwei Varianten-Objekte (`standesamt`, `kirche`) mit Datum, Ort, Texten, Kartenlink, Fotos, Fakten, Palette und Bandfarbe. Zugriffscodes als zufällige Tokens. Unbekannter oder fehlender Code ergibt `standesamt`.
