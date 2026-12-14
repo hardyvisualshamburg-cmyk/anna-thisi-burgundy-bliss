@@ -52,15 +52,13 @@ function Questions() {
         </AnimatePresence>
         {busy && <p className="font-serif italic text-ink/70">Einen Moment …</p>}
       </div>
-      {chat.length === 0 && (
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           {SUGGEST.map((s) => (
-            <Button variant="ghost" key={s} type="button" onClick={() => send(s)} className="h-auto rounded-none border border-ink/25 bg-transparent px-4 py-1.5 font-serif text-[14.5px] font-normal italic text-ink/80 shadow-none transition-colors hover:border-ink hover:bg-transparent cursor-pointer">
+            <Button variant="ghost" key={s} type="button" disabled={busy} onClick={() => send(s)} className="h-auto rounded-none border border-ink/25 bg-transparent px-4 py-1.5 font-serif text-[14.5px] font-normal italic text-ink/80 shadow-none transition-colors hover:border-ink hover:bg-transparent cursor-pointer">
               {s}
             </Button>
           ))}
         </div>
-      )}
       <form onSubmit={(e) => { e.preventDefault(); send(q); }} className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
         <input aria-label="Deine Frage" value={q} onChange={(e) => setQ(e.target.value)} maxLength={400} placeholder="Deine Frage …" className={field} />
         <Button variant="link" type="submit" disabled={busy || q.trim().length < 2} className="h-auto shrink-0 rounded-none border border-ink/25 bg-transparent px-4 py-1.5 font-serif text-[11px] uppercase tracking-[0.24em] text-ink no-underline shadow-none transition-colors hover:border-ink hover:bg-ink hover:text-cream hover:no-underline disabled:opacity-35 cursor-pointer">
