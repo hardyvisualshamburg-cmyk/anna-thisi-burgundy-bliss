@@ -7,6 +7,7 @@ import { daysUntilEvent } from "@/lib/event-date";
 import { RibbonCard } from "./invitation/ribbon-card";
 import { RIBBON } from "./invitation/ribbon-timeline";
 import { GuestCorner } from "./invitation/guest-corner";
+import { useLionAnthem, LionAnthemBanner } from "./invitation/lion-anthem";
 
 const OUT = [0.16, 1, 0.3, 1] as const;
 function useEventDays() {
@@ -83,6 +84,7 @@ const PAPER_NOISE =
 function Invitation({ instant, revealed, onReplay }: { instant: boolean; revealed: boolean; onReplay: () => void }) {
   const days = useEventDays();
   const [plural, setPlural] = useState(false);
+  const lion = useLionAnthem();
   useEffect(() => { setPlural(new URLSearchParams(window.location.search).get("an") === "ihr"); }, []);
   const cleanWatercolor = useWatercolorAlpha(watercolorRibbon.url);
   const startBeat = instant ? 0 : 3.66;
@@ -105,6 +107,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
   });
   return (
     <div className="relative mx-auto flex w-full max-w-2xl flex-col items-center px-6 pt-[9svh] pb-16 text-center sm:pt-[11svh]">
+      <LionAnthemBanner on={lion.on} stop={lion.stop} />
       <style>{`
         .invitation-hero {
           --hero-light: color-mix(in srgb, var(--card) 80%, transparent);
@@ -133,7 +136,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
           <br />
           diesen besonderen Tag mit uns zu feiern.
         </motion.p>
-        <motion.div {...hero(3)} className="relative z-10 mt-9 flex items-center justify-center gap-5 sm:gap-7">
+        <motion.div {...hero(3)} onClick={lion.tap} className="relative z-10 mt-9 flex select-none items-center justify-center gap-5 sm:gap-7 [-webkit-tap-highlight-color:transparent]">
           <div className="w-[7rem] border-y border-ink/20 py-2 text-center sm:w-[8.2rem]">
             <span className="block font-serif text-[11.5px] font-normal uppercase tracking-[0.28em] text-ink/80 sm:text-[12px]">Freitag</span>
           </div>
