@@ -1,5 +1,5 @@
 /** Guest-facing facts the Q&A assistant may state. Keep in sync with what the couple tells us; unknowns stay "wird noch verkündet". */
-export const EVENT_FACTS = `Paar: Anna-Lena & Matthias. Anlass: standesamtliche Trauung (Verlobte laden ein).
+export const EVENT_FACTS = `Paar: Anna-Lena & Matthias. Anlass: Hochzeit, standesamtliche Trauung.
 Datum: Freitag, 25. Juni 2027.
 Ablauf:
 - 12:45 Uhr Eintreffen der Gäste, Standesamt Nandlstadt (85405 Nandlstadt)

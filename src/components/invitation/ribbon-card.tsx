@@ -247,7 +247,7 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
               <motion.div aria-hidden className="pointer-events-none absolute inset-[12px] border border-taupe/45 shadow-[inset_0_1px_0_var(--vellum-highlight)]" initial={false} animate={{ opacity: revealed ? 0 : 1 }} transition={fadeCardDetails} />
               <motion.div initial={false} animate={{ opacity: revealed ? 0 : 1 }} transition={fadePrint} className="absolute inset-0">
               <div className="absolute inset-x-0 top-[10%] flex flex-col items-center px-6 text-center">
-                <p className="font-serif text-[9px] uppercase tracking-[0.34em] text-ink/78">Wir haben uns verlobt</p>
+                <p className="font-serif text-[9px] uppercase tracking-[0.34em] text-ink/78">Wir heiraten</p>
                 <div className="relative mt-3 flex flex-col items-center font-script leading-[1.02] text-ink">
                   <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[120%] w-[150%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[image:var(--vellum-wash)] opacity-90 blur-md" />
                   <span className="text-[2.3rem] sm:text-[2.55rem]">Anna-Lena</span>

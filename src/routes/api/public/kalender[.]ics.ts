@@ -9,7 +9,7 @@ export const Route = createFileRoute("/api/public/kalender.ics")({
         new Response(decodeURIComponent(CALENDAR_ICS.slice(CALENDAR_ICS.indexOf(",") + 1)), {
           headers: {
             "Content-Type": "text/calendar; charset=utf-8",
-            "Content-Disposition": 'attachment; filename="anna-lena-matthias-verlobung.ics"',
+            "Content-Disposition": 'attachment; filename="anna-lena-matthias-hochzeit.ics"',
             "Cache-Control": "public, max-age=3600",
           },
         }),

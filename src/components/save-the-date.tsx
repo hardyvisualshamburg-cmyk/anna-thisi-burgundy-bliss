@@ -114,7 +114,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         }
       `}</style>
       <div data-invitation-hero className="invitation-hero relative isolate flex w-full flex-col items-center">
-        <motion.p {...hero(0)} className="relative z-10 font-serif text-[11.5px] font-normal uppercase tracking-[0.38em] text-ink/78 sm:text-[12px]">Wir haben uns verlobt</motion.p>
+        <motion.p {...hero(0)} className="relative z-10 font-serif text-[11.5px] font-normal uppercase tracking-[0.38em] text-ink/78 sm:text-[12px]">Wir heiraten</motion.p>
         <h1 className="relative mt-7 flex w-full flex-col items-center text-ink">
           {cleanWatercolor && (
             <span aria-hidden className="pointer-events-none absolute top-[50%] left-1/2 z-0 aspect-[21/9] w-[94vw] max-w-[24rem] -translate-x-1/2 -translate-y-1/2 -rotate-[2deg] scale-y-[1.35] select-none sm:w-[38rem] sm:max-w-none sm:rotate-0 sm:scale-y-100">
@@ -148,7 +148,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
         </motion.div>
         <motion.p {...hero(5)} className="mt-7 font-serif text-[11px] font-normal uppercase tracking-[0.3em] lining-nums tabular-nums text-ink/72">Noch {days} Tage bis zum Ja-Wort</motion.p>
         <motion.div {...hero(6)} className="mt-7 grid w-full max-w-[21rem] grid-cols-2 gap-3">
-          <a href="/api/public/kalender.ics" download="anna-lena-matthias-verlobung.ics" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink bg-ink px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-cream transition-colors duration-200 hover:bg-ink/88">Termin speichern</a>
+          <a href="/api/public/kalender.ics" download="anna-lena-matthias-hochzeit.ics" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink bg-ink px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-cream transition-colors duration-200 hover:bg-ink/88">Termin speichern</a>
           <a href="https://www.google.com/maps/search/?api=1&query=Standesamt+Nandlstadt+85405+Nandlstadt" target="_blank" rel="noopener noreferrer" className="inline-flex h-[42px] items-center justify-center rounded-none border border-ink/35 bg-transparent px-3 font-serif text-[11px] font-normal uppercase whitespace-nowrap tracking-[0.14em] sm:px-4 sm:tracking-[0.25em] text-ink transition-colors duration-200 hover:border-ink hover:bg-ink/[0.04]">Anfahrt &amp; Karte</a>
         </motion.div>
       </div>

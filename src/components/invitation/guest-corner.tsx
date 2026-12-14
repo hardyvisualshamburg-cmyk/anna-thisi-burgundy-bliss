@@ -5,7 +5,7 @@ import { askGuestQuestion } from "@/lib/guest-qa.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
-const SUGGEST = ["Wie ist der Ablauf?", "Gibt es einen Dresscode?", "Wie kommen wir hin?"];
+const SUGGEST = ["Wie ist der Ablauf?", "Gibt es einen Dresscode?", "Wie komme ich hin?"];
 const label = "font-serif text-[11px] uppercase tracking-[0.32em] text-ink/75";
 const field = "w-full border-0 border-b border-ink/25 bg-transparent px-0 py-2 font-serif text-lg text-ink placeholder:text-ink/55 focus:border-ink focus:outline-hidden";
 
@@ -73,6 +73,7 @@ const roundBtn = "inline-flex h-7 w-7 items-center justify-center rounded-none b
 function Rsvp() {
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guests, setGuests] = useState(1);
+  const [plus, setPlus] = useState(false);
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [err, setErr] = useState("");
   useEffect(() => {
@@ -82,7 +83,7 @@ function Rsvp() {
     } catch { /* ignore broken storage */ }
   }, []);
   const changeGuests = (n: number) => {
-    const next = Math.min(10, Math.max(1, n));
+    const next = Math.min(10, Math.max(2, n));
     setGuests(next);
   };
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -95,7 +96,7 @@ function Rsvp() {
     const typed = String(f.get("note") ?? "").trim();
     const note = typed.slice(0, 1000) || null;
     const { error } = await supabase.from("rsvps").insert({
-      name: name.slice(0, 120), attending, guests: attending ? guests : 1,
+      name: name.slice(0, 120), attending, guests: attending && plus ? guests : 1,
       meal: null, note,
     });
     if (error) return setState("error");
@@ -104,7 +105,7 @@ function Rsvp() {
   };
   const reopen = () => {
     try { localStorage.removeItem(STORE); } catch { /* ignore */ }
-    setAttending(null); setGuests(1); setState("idle");
+    setAttending(null); setPlus(false); setGuests(1); setState("idle");
   };
   const chip = (on: boolean) => `rounded-none border px-5 py-2 font-serif text-[16px] transition-colors cursor-pointer ${on ? "border-ink bg-ink text-cream" : "border-ink/30 bg-transparent text-ink hover:border-ink"}`;
   return (
@@ -128,15 +129,16 @@ function Rsvp() {
             </label>
             <fieldset><legend className={`${label} mx-auto`}>Kommst du?</legend>
               <div className="mt-3 flex flex-wrap justify-center gap-2.5">
-                <button type="button" aria-pressed={attending === true} onClick={() => setAttending(true)} className={chip(attending === true)}>Wir kommen gern</button>
-                <button type="button" aria-pressed={attending === false} onClick={() => setAttending(false)} className={chip(attending === false)}>Leider nicht</button>
+                <button type="button" aria-pressed={attending === true && !plus} onClick={() => { setAttending(true); setPlus(false); setGuests(1); }} className={chip(attending === true && !plus)}>Ich komme</button>
+                <button type="button" aria-pressed={attending === true && plus} onClick={() => { setAttending(true); setPlus(true); setGuests((g) => Math.max(2, g)); }} className={chip(attending === true && plus)}>Ich komme mit Begleitung</button>
+                <button type="button" aria-pressed={attending === false} onClick={() => { setAttending(false); setPlus(false); }} className={chip(attending === false)}>Leider nicht</button>
               </div>
             </fieldset>
-            {attending && (
+            {attending && plus && (
               <motion.div initial={false} className="space-y-8 overflow-hidden">
                 <div><span className={label}>Anzahl Personen</span>
                   <div className="mt-3 flex items-center justify-center gap-5">
-                    <button type="button" aria-label="Eine Person weniger" disabled={guests <= 1} onClick={() => changeGuests(guests - 1)} className={roundBtn}>−</button>
+                    <button type="button" aria-label="Eine Person weniger" disabled={guests <= 2} onClick={() => changeGuests(guests - 1)} className={roundBtn}>−</button>
                     <span aria-live="polite" className="min-w-[7rem] font-serif text-[18px] text-ink lining-nums">{guests} {guests === 1 ? "Person" : "Personen"}</span>
                     <button type="button" aria-label="Eine Person mehr" disabled={guests >= 10} onClick={() => changeGuests(guests + 1)} className={roundBtn}>+</button>
                   </div>

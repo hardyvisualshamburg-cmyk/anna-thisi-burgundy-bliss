@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Save the Date · Anna-Lena & Matthias · 25.06.2027" },
       { name: "robots", content: "noindex, nofollow" },
-      { name: "description", content: "Anna-Lena & Matthias haben sich verlobt – Freitag, 25. Juni 2027 · Standesamt Nandlstadt." },
+      { name: "description", content: "Anna-Lena & Matthias heiraten – Freitag, 25. Juni 2027 · Standesamt Nandlstadt." },
       { property: "og:title", content: "Anna-Lena & Matthias · Save the Date" },
       { property: "og:description", content: "Freitag, 25. Juni 2027 · Standesamt Nandlstadt" },
       { property: "og:type", content: "website" },
