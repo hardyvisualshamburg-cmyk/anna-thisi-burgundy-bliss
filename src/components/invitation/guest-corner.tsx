@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useVariant } from "./variant-context";
 import { hotelRoomsForRsvp } from "@/lib/rsvp-hotel";
 import { hotelMailto } from "@/lib/hotel-request";
+import { rsvpDeadlineLabel } from "@/lib/event-facts";
 import type { Variant } from "@/lib/variants";
 
 const SUGGEST = ["Wie ist der Ablauf?", "Gibt es einen Dresscode?", "Wie komme ich hin?"];
@@ -139,7 +140,7 @@ function Rsvp() {
   return (
     <section aria-label="Zusage" className="w-full">
       <Divider title="Zusage" />
-      <p className="mt-3 font-serif italic text-ink/70">Wir freuen uns über deine Antwort bis zum 1. März 2027.</p>
+      <p className="mt-3 font-serif italic text-ink/70">Wir freuen uns über deine Antwort {variant.id === "kirche" ? "spätestens " : ""}bis zum {rsvpDeadlineLabel(variant.id)}.</p>
       <AnimatePresence mode="wait">
         {state === "done" ? (
           <motion.div key="done" initial={false} className="mx-auto mt-10 max-w-[24rem] text-center">

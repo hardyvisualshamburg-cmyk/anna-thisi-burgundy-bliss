@@ -1,3 +1,17 @@
+import type { VariantId } from "./variants";
+
+/** Informational reply deadlines; these do not close RSVP submissions. */
+export const RSVP_DEADLINES = {
+  standesamt: { year: 2027, month: 3, day: 1 },
+  kirche: { year: 2027, month: 6, day: 1 },
+} satisfies Record<VariantId, { year: number; month: number; day: number }>;
+
+export function rsvpDeadlineLabel(variant: VariantId): string {
+  const { year, month, day } = RSVP_DEADLINES[variant];
+  return new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(Date.UTC(year, month - 1, day)));
+}
+
 /** Guest-facing facts the Q&A assistant may state. Keep in sync with what the couple tells us; unknowns stay "wird noch verkündet". */
 export const EVENT_FACTS = `Paar: Anna-Lena & Matthias. Anlass: Hochzeit, standesamtliche Trauung.
 Datum: Freitag, 25. Juni 2027.
@@ -10,7 +24,7 @@ Ablauf:
 - danach Party im Garten Nandlstadt, mit Spotify-Playlist
 Dresscode: wird noch verkündet.
 Anreise: keine besonderen Hinweise; über den Link "Standort & Route öffnen" auf der Karte (Google Maps zum Standesamt Nandlstadt).
-Zusage bitte bis 1. März 2027 über den Bereich "Zusage" auf dieser Seite.`;
+Zusage bitte bis ${rsvpDeadlineLabel("standesamt")} über den Bereich "Zusage" auf dieser Seite.`;
 
 /** Church-wedding facts. Budget, per-person prices and guest count from the planning book stay private. */
 export const WEDDING_FACTS = `Paar: Anna-Lena & Matthias. Anlass: kirchliche Hochzeit.
@@ -23,4 +37,4 @@ Musik: Live-Band Groove Garage.
 Dresscode: wird noch verkündet.
 Anreise: über den Knopf "Anfahrt & Karte" auf der Karte (Google Maps zum Forster am See).
 Übernachtung: Gäste melden sich für ein Hotelzimmer bitte direkt beim Gasthaus Forster am See: E-Mail info@forster-am-see.de, Telefon 08709 / 1783, oder online buchen unter https://smartwebui.hs3.de/search/MiddleIndex/7315. Auf der Karte im Bereich "Übernachtung" gibt es dafür eine vorbereitete E-Mail. Den Zimmerbedarf bitte zusätzlich mit der Zusage angeben, damit das Brautpaar Bescheid weiß. Preise und Buchungsbedingungen klärt das Hotel.
-Zusage bitte bis 1. März 2027 über den Bereich "Zusage" auf dieser Seite.`;
+Zusage bitte spätestens bis ${rsvpDeadlineLabel("kirche")} über den Bereich "Zusage" auf dieser Seite.`;
