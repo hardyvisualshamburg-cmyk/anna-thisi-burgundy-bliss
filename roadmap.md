@@ -1,4 +1,5 @@
 # Feinschliff
+- [x] Personenanzahl für Einzelgäste und Begleitung sichtbar; Hotelzimmerfrage hervorgehoben und auf Desktop sowie 320/393 px geprüft.
 - [x] Hochzeitsadresse vollständig und gut lesbar auf der Karte zeigen.
 - [x] Hotelzimmerbedarf bei der Hochzeit erfassen; echte Zusage mit zwei Zimmern, ohne Zimmer und Absage geprüft, Testantworten entfernt.
 - [x] Anmeldeweg bestätigt: Zimmerbedarf mit der Zusage ans Brautpaar, Weitergabe ans Hotel durch das Brautpaar.

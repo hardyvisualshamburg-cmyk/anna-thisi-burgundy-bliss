@@ -145,36 +145,38 @@ function Rsvp() {
                 <button type="button" aria-pressed={attending === false} onClick={() => { setAttending(false); setPlus(false); }} className={chip(attending === false)}>Leider nicht</button>
               </div>
             </fieldset>
-            {attending && plus && (
+            {attending && (plus || variant.id === "kirche") && (
               <motion.div initial={false} className="space-y-8 overflow-hidden">
-                <div><span className={label}>Anzahl Personen</span>
+                <div><span className={label}>Personen für diese Einladung</span>
+                  <p className="mt-2 font-serif text-[17px] leading-relaxed text-ink">{plus ? "Wie viele Personen kommen insgesamt – dich eingeschlossen?" : "Du kommst allein: Deine Zusage zählt für eine Person."}</p>
                   <div className="mt-3 flex items-center justify-center gap-5">
-                    <button type="button" aria-label="Eine Person weniger" disabled={guests <= 2} onClick={() => changeGuests(guests - 1)} className={roundBtn}>−</button>
+                    <button type="button" aria-label="Eine Person weniger" disabled={!plus || guests <= 2} onClick={() => changeGuests(guests - 1)} className={roundBtn}>−</button>
                     <span aria-live="polite" className="min-w-[7rem] font-serif text-[18px] text-ink lining-nums">{guests} {guests === 1 ? "Person" : "Personen"}</span>
-                    <button type="button" aria-label="Eine Person mehr" disabled={guests >= 10} onClick={() => changeGuests(guests + 1)} className={roundBtn}>+</button>
+                    <button type="button" aria-label="Eine Person mehr" disabled={!plus || guests >= 10} onClick={() => changeGuests(guests + 1)} className={roundBtn}>+</button>
                   </div>
                   <input type="hidden" name="guests" value={guests} />
                 </div>
               </motion.div>
             )}
-            {variant.id === "kirche" && attending === true && (
-              <fieldset className="border-y border-taupe/50 py-6">
-                <legend className={`${label} mx-auto px-3`}>Übernachtung vor Ort</legend>
-                <p className="font-serif text-[18px] text-ink">Benötigst du ein Hotelzimmer?</p>
-                <p className="mt-2 font-serif text-[16px] italic leading-relaxed text-ink/80">Teile uns deinen Zimmerbedarf im Gasthaus Forster am See mit, damit wir die benötigte Anzahl sammeln können.</p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+            {variant.id === "kirche" && attending !== false && (
+              <fieldset className="border border-ink/45 bg-ink/[0.06] px-4 pb-6 pt-4 sm:px-6">
+                <legend className="mx-auto bg-ink px-4 py-2 font-serif text-[12px] uppercase tracking-[0.18em] text-cream">Hotelzimmer</legend>
+                <p className="font-serif text-[24px] leading-snug text-ink">Benötigst du ein Hotelzimmer?</p>
+                <p className="mt-2 font-serif text-[18px] text-ink">Übernachten im Gasthaus Forster am See</p>
+                <p className="mt-3 font-serif text-[16px] leading-relaxed text-ink/90">Bitte gib deinen Zimmerbedarf direkt mit deiner Zusage an. Wir sammeln die Anzahl und geben sie an das Hotel weiter.</p>
+                <div className="mt-5 grid grid-cols-1 gap-3">
                   <button type="button" aria-pressed={needsRoom === true} onClick={() => setNeedsRoom(true)} className={chip(needsRoom === true)}>Ja, ich benötige ein Zimmer</button>
                   <button type="button" aria-pressed={needsRoom === false} onClick={() => setNeedsRoom(false)} className={chip(needsRoom === false)}>Nein, kein Zimmer nötig</button>
                 </div>
                 {needsRoom === true && (
                   <label className="mx-auto mt-5 block max-w-[10rem]">
-                    <span className={label}>Anzahl Zimmer</span>
+                    <span className="font-serif text-[16px] text-ink">Wie viele Zimmer benötigst du?</span>
                     <select aria-label="Anzahl Zimmer" value={rooms} onChange={(e) => setRooms(Number(e.target.value))} className={centered}>
                       {Array.from({ length: partySize }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} Zimmer</option>)}
                     </select>
                   </label>
                 )}
-                <p className="mt-4 font-serif text-[14px] italic leading-relaxed text-ink/75">Deine Angabe ist noch keine bestätigte Zimmerbuchung.</p>
+                <p className="mt-4 font-serif text-[14px] italic leading-relaxed text-ink/85">Deine Angabe ist noch keine bestätigte Zimmerbuchung.</p>
               </fieldset>
             )}
             <label className="block"><span className={label}>Nachricht (optional)</span>
