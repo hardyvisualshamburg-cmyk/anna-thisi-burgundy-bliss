@@ -1,6 +1,10 @@
 import selfiePhoto from "@/assets/coast_selfie.jpg.asset.json";
 import ringPhoto from "@/assets/ring_coast.jpg.asset.json";
 import placePhoto from "@/assets/proposal_place.jpg.asset.json";
+import silkStandesamt from "@/assets/silk-ribbon.png.asset.json";
+import silkKirche from "@/assets/silk_ribbon_terracotta.png.asset.json";
+import washStandesamt from "@/assets/watercolor-ribbon-wash.jpg.asset.json";
+import washKirche from "@/assets/watercolor_wedding_wash.jpg.asset.json";
 import stripPhoto from "@/assets/wedding_photo_strip.jpg.asset.json";
 
 export type VariantId = "standesamt" | "kirche";
@@ -16,11 +20,14 @@ export type Variant = {
   mapsUrl: string; calendarFile: string;
   title: string; description: string; ogDescription: string;
   photos: Photo[];
+  /** Cover silk ribbon and the watercolor behind the names. */
+  silk: string; wash: string;
 };
 
 export const VARIANTS: Record<VariantId, Variant> = {
   standesamt: {
     id: "standesamt",
+    silk: silkStandesamt.url, wash: washStandesamt.url,
     date: { y: 2027, m: 6, d: 25 },
     weekday: "Freitag", day: "25", monthYear: "Juni 2027",
     coverDate: "Freitag · 25 · Juni 2027", coverVenue: "Standesamt Nandlstadt",
@@ -38,6 +45,7 @@ export const VARIANTS: Record<VariantId, Variant> = {
   },
   kirche: {
     id: "kirche",
+    silk: silkKirche.url, wash: washKirche.url,
     date: { y: 2027, m: 9, d: 4 },
     weekday: "Samstag", day: "04", monthYear: "Sept. 2027",
     coverDate: "Samstag · 04 · September 2027", coverVenue: "Forster am See",

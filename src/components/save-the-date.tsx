@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, MotionConfig, useMotionValue, useReducedMotion, useSpring, useMotionTemplate } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { PolaroidTriptych } from "./invitation/polaroid-triptych";
-import watercolorRibbon from "@/assets/watercolor-ribbon-wash.jpg.asset.json";
 import { daysUntil } from "@/lib/event-date";
 import { useVariant } from "./invitation/variant-context";
 import { RibbonCard } from "./invitation/ribbon-card";
@@ -88,7 +87,7 @@ function Invitation({ instant, revealed, onReplay }: { instant: boolean; reveale
   const [plural, setPlural] = useState(false);
   const lion = useLionAnthem();
   useEffect(() => { setPlural(new URLSearchParams(window.location.search).get("an") === "ihr"); }, []);
-  const cleanWatercolor = useWatercolorAlpha(watercolorRibbon.url);
+  const cleanWatercolor = useWatercolorAlpha(variant.wash);
   const startBeat = instant ? 0 : 3.66;
   const CADENCE = [0, 0, 0.24, 0.48, 0.48, 0.72, 0.72] as const;
   const CALM = [0.25, 0.1, 0.25, 1] as const;

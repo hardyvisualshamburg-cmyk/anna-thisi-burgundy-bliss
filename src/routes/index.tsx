@@ -3,8 +3,6 @@ import { SaveTheDate } from "@/components/save-the-date";
 import { VariantContext } from "@/components/invitation/variant-context";
 import { VARIANTS } from "@/lib/variants";
 import { resolveVariant } from "@/lib/variant.functions";
-import silkRibbonAsset from "@/assets/silk-ribbon.png.asset.json";
-import watercolorRibbon from "@/assets/watercolor-ribbon-wash.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -17,7 +15,7 @@ export const Route = createFileRoute("/")({
   head: ({ loaderData }) => {
     const v = VARIANTS[loaderData ?? "standesamt"];
     return {
-      links: [...v.photos.map((p) => p.src), silkRibbonAsset.url, watercolorRibbon.url].map((href) => ({
+      links: [...v.photos.map((p) => p.src), v.silk, v.wash].map((href) => ({
         rel: "preload",
         as: "image",
         href,

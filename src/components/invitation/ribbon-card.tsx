@@ -2,11 +2,9 @@ import { motion, type TargetAndTransition, type Transition } from "motion/react"
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useVariant } from "./variant-context";
-import silkRibbonAsset from "@/assets/silk-ribbon.png.asset.json";
 
 const SILK_EASE = [0.42, 0, 0.2, 1] as const;
 const WING_EASE = [0.45, 0.03, 0.2, 1] as const;
-const silkRibbonSrc = silkRibbonAsset.url;
 
 type SilkParts = { full: string; leftStrap: string; rightStrap: string; leftLoop: string; rightLoop: string; leftTail: string; rightTail: string; knot: string; cxPct: number; cyPct: number };
 const silkPartsCache = new Map<string, Promise<SilkParts | null>>();
@@ -188,7 +186,7 @@ const VELLUM_MATERIAL = `
 export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean; open: boolean; onOpen: () => void; onDone: () => void }) {
   const { variant } = useVariant();
   const revealed = opening || open;
-  const parts = useSilkRibbonParts(silkRibbonSrc);
+  const parts = useSilkRibbonParts(variant.silk);
   const instant = open ? { duration: 0 } : null;
   const silkClass = `absolute inset-0 h-full w-full object-contain drop-shadow-[0_6px_9px_var(--silk-shadow)] ${parts ? "" : "mix-blend-multiply"}`;
   const origin = parts ? `${parts.cxPct}% ${parts.cyPct}%` : "50% 50%";
@@ -269,7 +267,7 @@ export function RibbonCard({ opening, open, onOpen, onDone }: { opening: boolean
           {wing(false)}
           <div data-silk-clip aria-hidden className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[2px]" style={{ filter: "var(--silk-filter, none)" }}>
             <div className="absolute inset-x-[-2%] top-[55%] aspect-[16/9] w-[104%] -translate-y-1/2">
-              <motion.img data-silk="full" src={parts?.full ?? silkRibbonSrc} alt="" loading="eager" fetchPriority="high" className={silkClass}
+              <motion.img data-silk="full" src={parts?.full ?? variant.silk} alt="" loading="eager" fetchPriority="high" className={silkClass}
                 initial={false}
                 animate={revealed ? { opacity: 0, scale: 1 } : { opacity: 1, scale: [1, 1.006, 1] }}
                 transition={instant ?? (revealed ? { duration: 0.12 } : { duration: 8, repeat: Infinity, ease: "easeInOut" })} />
