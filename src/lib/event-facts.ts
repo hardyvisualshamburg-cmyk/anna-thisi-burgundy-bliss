@@ -1,10 +1,10 @@
 import type { VariantId } from "./variants";
 
-export const STANDESAMT_DRESSCODE = "Wir heiraten in Tracht und freuen uns, wenn du ebenfalls in Tracht kommst.";
+export const STANDESAMT_DRESSCODE = "Wir heiraten in Tracht und freuen uns, wenn du ebenfalls in Dirndl oder Lederhosen kommst.\n\nZitat Matthias: „Wer nicht in Tracht kommt ist ein Saupreiß“";
 
 /** Keep the couple's exact wording for civil-ceremony dresscode questions. */
 export function fixedDresscodeAnswer(question: string, variant: VariantId): string | null {
-  return variant === "standesamt" && /\b(dresscode|tracht|dirndl|lederhose|kleidung|anziehen|gekleidet)\b/i.test(question)
+  return variant === "standesamt" && /\b(dresscode|tracht|dirndl|lederhosen?|kleidung|anziehen|gekleidet)\b/i.test(question)
     ? STANDESAMT_DRESSCODE
     : null;
 }

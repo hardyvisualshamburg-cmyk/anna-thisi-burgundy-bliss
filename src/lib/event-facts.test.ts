@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { EVENT_FACTS, WEDDING_FACTS, RSVP_DEADLINES, rsvpDeadlineLabel, fixedDresscodeAnswer } from "./event-facts";
 
 describe("Standesamt-Dresscode", () => {
-  it.each(["Gibt es einen Dresscode?", "Soll ich in Tracht kommen?", "Was soll ich anziehen?"])("antwortet ohne Ausschmückungen auf %s", (question) => {
-    expect(fixedDresscodeAnswer(question, "standesamt")).toBe("Wir heiraten in Tracht und freuen uns, wenn du ebenfalls in Tracht kommst.");
+  it.each(["Gibt es einen Dresscode?", "Soll ich in Tracht kommen?", "Was soll ich anziehen?", "Sind Lederhosen erwünscht?"])("antwortet mit dem gewünschten Wortlaut auf %s", (question) => {
+    expect(fixedDresscodeAnswer(question, "standesamt")).toBe("Wir heiraten in Tracht und freuen uns, wenn du ebenfalls in Dirndl oder Lederhosen kommst.\n\nZitat Matthias: „Wer nicht in Tracht kommt ist ein Saupreiß“");
   });
 
   it("lässt die Hochzeitsantwort und andere Themen unverändert", () => {
