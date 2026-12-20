@@ -1,5 +1,14 @@
 import type { VariantId } from "./variants";
 
+export const STANDESAMT_DRESSCODE = "Wir heiraten in Tracht und freuen uns, wenn du ebenfalls in Tracht kommst.";
+
+/** Keep the couple's exact wording for civil-ceremony dresscode questions. */
+export function fixedDresscodeAnswer(question: string, variant: VariantId): string | null {
+  return variant === "standesamt" && /\b(dresscode|tracht|dirndl|lederhose|kleidung|anziehen|gekleidet)\b/i.test(question)
+    ? STANDESAMT_DRESSCODE
+    : null;
+}
+
 /** Informational reply deadlines; these do not close RSVP submissions. */
 export const RSVP_DEADLINES = {
   standesamt: { year: 2027, month: 3, day: 1 },
@@ -22,7 +31,7 @@ Ablauf:
 - 16:00 Uhr Kaffee und Kuchen, Garten Nandlstadt
 - 19:00 Uhr Gemeinsames Grillen, Garten Nandlstadt (gern einen Salat mitbringen)
 - danach Party im Garten Nandlstadt, mit Spotify-Playlist
-Dresscode: wird noch verkündet.
+Dresscode: ${STANDESAMT_DRESSCODE}
 Anreise: keine besonderen Hinweise; über den Link "Standort & Route öffnen" auf der Karte (Google Maps zum Standesamt Nandlstadt).
 Zusage bitte bis ${rsvpDeadlineLabel("standesamt")} über den Bereich "Zusage" auf dieser Seite.`;
 

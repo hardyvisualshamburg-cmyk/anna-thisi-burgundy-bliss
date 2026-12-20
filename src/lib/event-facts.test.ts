@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { EVENT_FACTS, WEDDING_FACTS, RSVP_DEADLINES, rsvpDeadlineLabel } from "./event-facts";
+import { EVENT_FACTS, WEDDING_FACTS, RSVP_DEADLINES, rsvpDeadlineLabel, fixedDresscodeAnswer } from "./event-facts";
+
+describe("Standesamt-Dresscode", () => {
+  it.each(["Gibt es einen Dresscode?", "Soll ich in Tracht kommen?", "Was soll ich anziehen?"])("antwortet ohne Ausschmückungen auf %s", (question) => {
+    expect(fixedDresscodeAnswer(question, "standesamt")).toBe("Wir heiraten in Tracht und freuen uns, wenn du ebenfalls in Tracht kommst.");
+  });
+
+  it("lässt die Hochzeitsantwort und andere Themen unverändert", () => {
+    expect(fixedDresscodeAnswer("Gibt es einen Dresscode?", "kirche")).toBeNull();
+    expect(fixedDresscodeAnswer("Wie ist der Ablauf?", "standesamt")).toBeNull();
+  });
+});
 
 describe("Rückmeldefristen je Einladung", () => {
   it("setzt die Hochzeitsfrist auf spätestens 01.06.2027", () => {

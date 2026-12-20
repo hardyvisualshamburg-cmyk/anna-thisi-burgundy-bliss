@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { streamResponse, GatewayError } from "@lovable.dev/ai-gateway";
-import { EVENT_FACTS, WEDDING_FACTS } from "./event-facts";
+import { EVENT_FACTS, WEDDING_FACTS, fixedDresscodeAnswer } from "./event-facts";
 
 const instructions = (kirche: boolean) => `Du bist der freundliche Gäste-Assistent für die ${kirche ? "kirchliche Hochzeit" : "standesamtliche Trauung"} von Anna-Lena & Matthias.
 Antworte auf Deutsch, herzlich und knapp (höchstens 3 Sätze), ausschließlich auf Basis dieser Fakten:
@@ -19,6 +19,8 @@ Weitere geheime Löwen-Insider (nie von dir aus erwähnen, nur wenn jemand passe
 export const askGuestQuestion = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ question: z.string().trim().min(2).max(400), variant: z.enum(["standesamt", "kirche"]).default("standesamt") }).parse(d))
   .handler(async ({ data }) => {
+    const dresscode = fixedDresscodeAnswer(data.question, data.variant);
+    if (dresscode !== null) return { answer: dresscode, error: null };
     try {
       const stream = await streamResponse({
         model: "openai/gpt-6.1-sol",
