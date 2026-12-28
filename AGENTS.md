@@ -18,7 +18,7 @@
 - Tap anywhere skips to the finished card and reduced motion renders it finished, so no one waits on the animation.
 - Guest Q&A: askGuestQuestion server fn (src/lib/guest-qa.functions.ts) streams openai/gpt-6.1-sol and answers only from EVENT_FACTS (src/lib/event-facts.ts), so facts live in one place.
 - Keep variant-specific RSVP deadlines in event-facts.ts and derive both form labels and assistant facts from them to prevent conflicting dates; deadlines remain informational.
-- RSVPs go straight from the browser into public.rsvps (anon INSERT only, no reads), so guests never need an account and nobody can read others' answers.
+- RSVPs go through submitRsvp (src/lib/rsvp.functions.ts), which stores the row with the public key under the insert-only policy and then emails the fixed address in email-templates/rsvp-notification.tsx, keyed by row id; a failed email never fails the reply, so no answer is lost or readable by guests.
 - Hotel demand belongs to the RSVP: rsvp-hotel.ts validates wedding-only requests, NULL means uncollected, zero means no room, and the database mirrors the bounds; keep cached completion variant-scoped so one invitation cannot hide the other form.
 
 - Mobile memory: ribbon and watercolor canvas cleanup run at a capped working size, vellum wings skip backdrop-blur below sm, no deviceorientation listener — full-size copies crashed Android phones.

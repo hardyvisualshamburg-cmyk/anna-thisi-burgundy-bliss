@@ -14,6 +14,7 @@ import { Route as HochzeitRouteImport } from './routes/hochzeit'
 import { Route as StandesamtRouteImport } from './routes/standesamt'
 import { Route as VerlobungRouteImport } from './routes/verlobung'
 import { Route as ApiPublicKalenderDoticsRouteImport } from './routes/api/public/kalender[.]ics'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,12 @@ const ApiPublicKalenderDoticsRoute = ApiPublicKalenderDoticsRouteImport.update({
   path: '/api/public/kalender.ics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +54,7 @@ export interface FileRoutesByFullPath {
   '/standesamt': typeof StandesamtRoute
   '/verlobung': typeof VerlobungRoute
   '/api/public/kalender.ics': typeof ApiPublicKalenderDoticsRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +62,7 @@ export interface FileRoutesByTo {
   '/standesamt': typeof StandesamtRoute
   '/verlobung': typeof VerlobungRoute
   '/api/public/kalender.ics': typeof ApiPublicKalenderDoticsRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,6 +71,7 @@ export interface FileRoutesById {
   '/standesamt': typeof StandesamtRoute
   '/verlobung': typeof VerlobungRoute
   '/api/public/kalender.ics': typeof ApiPublicKalenderDoticsRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -71,6 +81,7 @@ export interface FileRouteTypes {
     | '/standesamt'
     | '/verlobung'
     | '/api/public/kalender.ics'
+    | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -78,6 +89,7 @@ export interface FileRouteTypes {
     | '/standesamt'
     | '/verlobung'
     | '/api/public/kalender.ics'
+    | '/lovable/email/transactional/preview'
   id:
     | '__root__'
     | '/'
@@ -85,6 +97,7 @@ export interface FileRouteTypes {
     | '/standesamt'
     | '/verlobung'
     | '/api/public/kalender.ics'
+    | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -93,6 +106,7 @@ export interface RootRouteChildren {
   StandesamtRoute: typeof StandesamtRoute
   VerlobungRoute: typeof VerlobungRoute
   ApiPublicKalenderDoticsRoute: typeof ApiPublicKalenderDoticsRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -132,6 +146,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicKalenderDoticsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -141,6 +162,7 @@ const rootRouteChildren: RootRouteChildren = {
   StandesamtRoute: StandesamtRoute,
   VerlobungRoute: VerlobungRoute,
   ApiPublicKalenderDoticsRoute: ApiPublicKalenderDoticsRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

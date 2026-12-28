@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useServerFn } from "@tanstack/react-start";
 import { askGuestQuestion } from "@/lib/guest-qa.functions";
-import { supabase } from "@/integrations/supabase/client";
+import { submitRsvp } from "@/lib/rsvp.functions";
 import { Button } from "@/components/ui/button";
 import { useVariant } from "./variant-context";
 import { hotelRoomsForRsvp } from "@/lib/rsvp-hotel";
@@ -91,6 +91,7 @@ function HotelContact({ hotel, name, guests, rooms }: { hotel: NonNullable<Varia
 
 function Rsvp() {
   const { variant } = useVariant();
+  const send = useServerFn(submitRsvp);
   const store = `am_rsvp_v2_${variant.id}`;
   const [attending, setAttending] = useState<boolean | null>(null);
   const [guests, setGuests] = useState(1);
@@ -134,11 +135,11 @@ function Rsvp() {
     setErr(""); setRoomMissing(false); setState("busy");
     const typed = String(f.get("note") ?? "").trim();
     const note = typed.slice(0, 1000) || null;
-    const { error } = await supabase.from("rsvps").insert({
-      name: name.slice(0, 120), attending, guests: partySize,
-      meal: null, note, variant: variant.id, hotel_rooms: hotelRooms,
-    });
-    if (error) return setState("error");
+    const { ok } = await send({ data: {
+      name: name.slice(0, 120), attending, guests: partySize, note, variant: variant.id, hotelRooms,
+      trap: String(f.get("am_leer") ?? ""),
+    } }).catch(() => ({ ok: false }));
+    if (!ok) return setState("error");
     try { localStorage.setItem(store, JSON.stringify({ name, attending })); } catch { /* private mode */ }
     setState("done");
   };
@@ -163,6 +164,7 @@ function Rsvp() {
           </motion.div>
         ) : (
           <motion.form key="form" id="rsvp-form" onSubmit={submit} exit={{ opacity: 0 }} className="mx-auto mt-8 w-full max-w-[24rem] space-y-8 text-center">
+            <input type="text" name="am_leer" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <label className="block"><span className={label}>Name</span>
               <input name="name" value={guestName} onChange={(e) => setGuestName(e.target.value)} maxLength={120} autoComplete="name" placeholder="Vor- und Nachname" className={centered} />
             </label>
