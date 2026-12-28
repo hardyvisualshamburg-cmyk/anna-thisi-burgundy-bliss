@@ -30,4 +30,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.search).toEqual({ open: true });
   });
+
+  it("omits ?open=false on clean invitation URLs", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/").at(-1)?.search).toEqual({});
+    expect(router.matchRoutes("/standesamt").at(-1)?.search).toEqual({});
+    expect(router.matchRoutes("/hochzeit").at(-1)?.search).toEqual({});
+  });
 });

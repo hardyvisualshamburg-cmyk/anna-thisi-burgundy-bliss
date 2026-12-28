@@ -2,9 +2,8 @@ import { SaveTheDate } from "@/components/save-the-date";
 import { VariantContext } from "@/components/invitation/variant-context";
 import { VARIANTS, type VariantId } from "@/lib/variants";
 
-export const validateInvitationSearch = (search: Record<string, unknown>): { open?: boolean } => ({
-  open: search["open"] === true || search["open"] === "true",
-});
+export const validateInvitationSearch = (search: Record<string, unknown>): { open?: boolean } =>
+  search["open"] === true || search["open"] === "true" ? { open: true } : {};
 
 export function invitationHead(id: VariantId) {
   const v = VARIANTS[id];

@@ -7,7 +7,7 @@ import { resolveVariant } from "@/lib/variant.functions";
 export const Route = createFileRoute("/")({
   ssr: false,
   validateSearch: (search: Record<string, unknown>): { open?: boolean; k?: string } => ({
-    open: search["open"] === true || search["open"] === "true",
+    ...(search["open"] === true || search["open"] === "true" ? { open: true } : {}),
     ...(typeof search["k"] === "string" && search["k"] ? { k: search["k"] } : {}),
   }),
   loaderDeps: ({ search }) => ({ k: search.k }),
