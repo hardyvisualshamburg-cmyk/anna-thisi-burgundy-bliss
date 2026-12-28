@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useServerFn } from "@tanstack/react-start";
 import { askGuestQuestion } from "@/lib/guest-qa.functions";
@@ -101,6 +101,9 @@ function Rsvp() {
   const partySize = attending && plus ? guests : 1;
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [err, setErr] = useState("");
+  const [roomMissing, setRoomMissing] = useState(false);
+  const roomBlock = useRef<HTMLFieldSetElement>(null);
+  const chooseRoom = (needed: boolean) => { setNeedsRoom(needed); if (roomMissing) setErr(""); };
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(store) ?? "null") as { name?: string; attending?: boolean } | null;
@@ -118,10 +121,17 @@ function Rsvp() {
     const name = String(f.get("name") ?? "").trim();
     if (!name) return setErr("Bitte gib deinen Namen an.");
     if (attending === null) return setErr("Kommst du? Bitte auswählen.");
+    if (variant.hotel && attending && needsRoom === null) {
+      setRoomMissing(true);
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      roomBlock.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+      roomBlock.current?.querySelector("button")?.focus({ preventScroll: true });
+      return setErr("Fast geschafft: Bitte wähle unten bei „Übernachtung“ noch aus, ob du ein Zimmer brauchst.");
+    }
     let hotelRooms: number | null;
     try { hotelRooms = hotelRoomsForRsvp(variant.id, attending, needsRoom, rooms, partySize); }
     catch (error) { return setErr(error instanceof Error ? error.message : "Bitte prüfe deinen Zimmerbedarf."); }
-    setErr(""); setState("busy");
+    setErr(""); setRoomMissing(false); setState("busy");
     const typed = String(f.get("note") ?? "").trim();
     const note = typed.slice(0, 1000) || null;
     const { error } = await supabase.from("rsvps").insert({
@@ -134,7 +144,7 @@ function Rsvp() {
   };
   const reopen = () => {
     try { localStorage.removeItem(store); } catch { /* ignore */ }
-    setAttending(null); setPlus(false); setGuests(1); setNeedsRoom(null); setRooms(1); setGuestName(""); setState("idle"); setErr("");
+    setAttending(null); setPlus(false); setGuests(1); setNeedsRoom(null); setRooms(1); setGuestName(""); setState("idle"); setErr(""); setRoomMissing(false);
   };
   const chip = (on: boolean) => `rounded-none border px-5 py-2 font-serif text-[16px] transition-colors cursor-pointer ${on ? "border-ink bg-ink text-cream" : "border-ink/30 bg-transparent text-ink hover:border-ink"}`;
   return (
@@ -152,7 +162,7 @@ function Rsvp() {
             </Button>
           </motion.div>
         ) : (
-          <motion.form key="form" onSubmit={submit} exit={{ opacity: 0 }} className="mx-auto mt-8 w-full max-w-[24rem] space-y-8 text-center">
+          <motion.form key="form" id="rsvp-form" onSubmit={submit} exit={{ opacity: 0 }} className="mx-auto mt-8 w-full max-w-[24rem] space-y-8 text-center">
             <label className="block"><span className={label}>Name</span>
               <input name="name" value={guestName} onChange={(e) => setGuestName(e.target.value)} maxLength={120} autoComplete="name" placeholder="Vor- und Nachname" className={centered} />
             </label>
@@ -189,13 +199,14 @@ function Rsvp() {
         )}
       </AnimatePresence>
       {variant.hotel && (
-        <fieldset className="mx-auto mt-14 w-full max-w-[24rem] text-center border border-ink/45 bg-ink/[0.06] px-4 pb-6 pt-4 sm:px-6">
+        <fieldset ref={roomBlock} className="mx-auto mt-14 w-full max-w-[24rem] text-center border border-ink/45 bg-ink/[0.06] px-4 pb-6 pt-4 sm:px-6">
           <legend className="mx-auto bg-ink px-4 py-2 font-serif text-[12px] uppercase tracking-[0.18em] text-cream">Übernachtung</legend>
           <p className="font-serif text-[24px] leading-snug text-ink">Benötigst du ein Hotelzimmer?</p>
           <p className="mt-2 font-serif text-[18px] text-ink">Im {variant.hotel.name}</p>
+          {roomMissing && needsRoom === null && <p role="alert" className="mt-3 font-serif text-[16px] italic text-destructive">Bitte wähle noch aus, dann kannst du deine Antwort absenden.</p>}
           <div className="mt-5 grid grid-cols-1 gap-3">
-            <button type="button" aria-pressed={needsRoom === true} onClick={() => setNeedsRoom(true)} className={chip(needsRoom === true)}>Ja, ich benötige ein Zimmer</button>
-            <button type="button" aria-pressed={needsRoom === false} onClick={() => setNeedsRoom(false)} className={chip(needsRoom === false)}>Nein, kein Zimmer nötig</button>
+            <button type="button" aria-pressed={needsRoom === true} onClick={() => chooseRoom(true)} className={chip(needsRoom === true)}>Ja, ich benötige ein Zimmer</button>
+            <button type="button" aria-pressed={needsRoom === false} onClick={() => chooseRoom(false)} className={chip(needsRoom === false)}>Nein, kein Zimmer nötig</button>
           </div>
           {needsRoom === true && (
             <>
@@ -207,6 +218,11 @@ function Rsvp() {
               </label>
               <HotelContact hotel={variant.hotel} name={guestName} guests={partySize} rooms={rooms} />
             </>
+          )}
+          {roomMissing && needsRoom !== null && state !== "done" && (
+            <Button type="submit" form="rsvp-form" disabled={state === "busy"} className="mt-6 h-[42px] rounded-none border border-ink bg-ink px-8 font-serif text-[11px] font-normal uppercase tracking-[0.26em] text-cream shadow-none hover:bg-ink/88 cursor-pointer">
+              Antwort absenden
+            </Button>
           )}
         </fieldset>
       )}
