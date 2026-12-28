@@ -6,6 +6,9 @@ import silkKirche from "@/assets/silk_ribbon_terracotta.png.asset.json";
 import washStandesamt from "@/assets/watercolor-ribbon-wash.jpg.asset.json";
 import washKirche from "@/assets/watercolor_wedding_wash.jpg.asset.json";
 import stripPhoto from "@/assets/wedding_photo_strip.jpg.asset.json";
+import standesamtPreview from "@/assets/standesamt_preview.jpg.asset.json";
+
+const SITE_ORIGIN = "https://annaundmatthias.life";
 
 export type VariantId = "standesamt" | "kirche";
 export type Photo = { src: string; caption: string; position: string; alt: string; aspect?: string };
@@ -22,6 +25,7 @@ export type Variant = {
   hotel?: { name: string; email: string; phone: string; tel: string; bookingUrl: string };
   mapsUrl: string; calendarFile: string;
   title: string; description: string; ogDescription: string;
+  ogImage?: { url: string; width: number; height: number; type: string; alt: string };
   photos: Photo[];
   /** Cover silk ribbon and the watercolor behind the names. */
   silk: string; wash: string;
@@ -40,6 +44,13 @@ export const VARIANTS: Record<VariantId, Variant> = {
     title: "Save the Date · Anna-Lena & Matthias · 25.06.2027",
     description: "Anna-Lena & Matthias heiraten – Freitag, 25. Juni 2027 · Standesamt Nandlstadt.",
     ogDescription: "Freitag, 25. Juni 2027 · Standesamt Nandlstadt",
+    ogImage: {
+      url: `${SITE_ORIGIN}${standesamtPreview.url}`,
+      width: 1200,
+      height: 630,
+      type: standesamtPreview.content_type,
+      alt: "Geschlossene Save-the-Date-Karte von Anna-Lena und Matthias mit blauem Seidenband",
+    },
     photos: [
       { src: placePhoto.url, caption: "Hier hat er gefragt", position: "20% 50%", alt: "Felsküste mit Leuchtturm, der Ort des Antrags" },
       { src: ringPhoto.url, caption: "Für immer du", position: "50% 55%", alt: "Anna-Lenas Hand mit dem Verlobungsring, im Hintergrund kommt Matthias den Hügel herunter" },

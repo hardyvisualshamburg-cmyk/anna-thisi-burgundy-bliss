@@ -7,6 +7,16 @@ export const validateInvitationSearch = (search: Record<string, unknown>): { ope
 
 export function invitationHead(id: VariantId) {
   const v = VARIANTS[id];
+  const imageMeta = v.ogImage
+    ? [
+        { property: "og:image", content: v.ogImage.url },
+        { property: "og:image:type", content: v.ogImage.type },
+        { property: "og:image:width", content: String(v.ogImage.width) },
+        { property: "og:image:height", content: String(v.ogImage.height) },
+        { property: "og:image:alt", content: v.ogImage.alt },
+        { name: "twitter:image", content: v.ogImage.url },
+      ]
+    : [];
   return {
     links: [...v.photos.map((p) => p.src), v.silk, v.wash].map((href) => ({ rel: "preload", as: "image", href }) as const),
     meta: [
@@ -17,6 +27,7 @@ export function invitationHead(id: VariantId) {
       { property: "og:description", content: v.ogDescription },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...imageMeta,
     ],
   };
 }

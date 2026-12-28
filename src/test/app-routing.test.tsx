@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
 import { Route as invitationRoute } from "@/routes/index";
+import { Route as standesamtRoute } from "@/routes/standesamt";
+import { Route as hochzeitRoute } from "@/routes/hochzeit";
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
@@ -37,5 +39,24 @@ describe("App routing", () => {
     expect(router.matchRoutes("/").at(-1)?.search).toEqual({});
     expect(router.matchRoutes("/standesamt").at(-1)?.search).toEqual({});
     expect(router.matchRoutes("/hochzeit").at(-1)?.search).toEqual({});
+  });
+
+  it("serves a dedicated absolute JPEG share image for Standesamt only", async () => {
+    const standesamtMeta = (await standesamtRoute.options.head?.({} as never))?.meta ?? [];
+    const ogImage = standesamtMeta.find((m) => m && "property" in m && m.property === "og:image");
+    const twImage = standesamtMeta.find((m) => m && "name" in m && m.name === "twitter:image");
+    expect(ogImage).toMatchObject({
+      property: "og:image",
+      content: expect.stringMatching(/^https:\/\/annaundmatthias\.life\/__l5e\/assets-v1\/.*standesamt_preview\.jpg$/),
+    });
+    expect(twImage).toMatchObject({
+      name: "twitter:image",
+      content: (ogImage as { content: string }).content,
+    });
+    expect(standesamtMeta).toContainEqual({ property: "og:image:width", content: "1200" });
+    expect(standesamtMeta).toContainEqual({ property: "og:image:height", content: "630" });
+
+    const hochzeitMeta = (await hochzeitRoute.options.head?.({} as never))?.meta ?? [];
+    expect(hochzeitMeta.some((m) => m && "property" in m && m.property === "og:image")).toBe(false);
   });
 });
