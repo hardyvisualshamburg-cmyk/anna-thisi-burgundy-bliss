@@ -24,7 +24,7 @@ export async function storeRsvp(row: Row): Promise<boolean> {
   return !error;
 }
 
-/** The reply is already stored: a failed email is logged with the row id and can be resent under the same key. */
+/** The reply is already stored: a failed email is logged with the row id. A failed key stays used, so a resend needs a new one. */
 export async function notifyCouple(row: Row): Promise<void> {
   const { id, ...rsvp } = row;
   try {

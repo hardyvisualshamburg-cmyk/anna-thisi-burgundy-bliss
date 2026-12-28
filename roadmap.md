@@ -1,13 +1,8 @@
 # Zusagen & Hotel
 - [x] Eigenständiger Übernachtungsblock mit vorbereiteter Hotel-Mail, Telefon und Online-Buchung (nur Hochzeit).
 
-## Stufe 1: Zusage-E-Mails Standesamt (Vorrang) an annalenaundmatthiashochzeit@gmail.com
-- [x] Betreff und Felder festgelegt und getestet (src/lib/rsvp-email.ts).
-- [ ] Absenderdomain annaundmatthias.life einrichten – wartet auf den Nutzer.
-- [ ] Danach: Vorlage, submitRsvp-Server-Funktion, Testmails, veröffentlichen.
-- [ ] Bereits gespeicherte Standesamt-Zusagen einmalig nachreichen (eigene Tests der Nutzer weglassen).
-
-## Stufe 2: Hochzeit
+## Zusage-E-Mails an annalenaundmatthiashochzeit@gmail.com
+- [x] Absenderdomain annaundmatthias.life aktiv, Versand für Standesamt und Hochzeit eingebaut und mit Testmails geprüft.
 - [x] Klarer Hinweis, wenn der Übernachtungsblock beim Absenden ausgelassen wurde.
-- [ ] Zusage-E-Mails mit Zimmerzahl; gespeicherte Hochzeitszusage nachreichen – wartet auf die Absenderdomain.
-- [ ] Anleitung für Gmail-Filter und Gemini-Frage – wartet auf die ersten Test-Mails.
+- [ ] Veröffentlichen – wartet auf den Nutzer.
+- [ ] 5 bereits gespeicherte Zusagen (4 Standesamt, 1 Hochzeit) und alle bis zum Veröffentlichen eingehenden nachreichen – wartet auf die Angabe, welche davon Tests sind.
